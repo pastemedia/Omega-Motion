@@ -432,10 +432,9 @@ body #inspector {
 }
 @media (min-width: 931px) and (min-height: 516px) {
   main {
-    grid-template-columns: min(
-        var(--left, clamp(270px, 23vw, 370px)),
-        32vw
-      ) minmax(0, 1fr) min(var(--right, clamp(262px, 21vw, 335px)), 32vw);
+    grid-template-columns:
+      min(var(--left, clamp(270px, 23vw, 370px)), 32vw)
+      minmax(0, 1fr) min(var(--right, clamp(262px, 21vw, 335px)), 32vw);
   }
   #timeline {
     max-height: 60dvh;
@@ -586,4 +585,100 @@ body #inspector {
   #reviewRail {
     height: 12px;
   }
+}
+.trimEdge {
+  position: absolute;
+  inset-block: 0;
+  width: 13px;
+  z-index: 4;
+  touch-action: none;
+  cursor: ew-resize;
+  background: #ffce75;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+}
+.trimEdge:after {
+  content: "";
+  height: 44%;
+  width: 3px;
+  border-radius: 3px;
+  background: #5b3915;
+}
+.trimStart {
+  left: 0;
+}
+.trimEnd {
+  right: 0;
+}
+.trimHint {
+  position: absolute;
+  top: 0;
+  left: 14px;
+  z-index: 5;
+  background: #151820;
+  color: white;
+  font: 11px monospace;
+}
+#snapLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #4bebd4;
+  pointer-events: none;
+  z-index: 18;
+}
+#motionCurve svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #121626;
+  color: #c2cbdd;
+  border-radius: 12px;
+  touch-action: none;
+}
+#motionCurve circle {
+  cursor: ns-resize;
+  touch-action: none;
+}
+#motionCurve,
+#mixTransport,
+.channel {
+  border-bottom: 1px solid var(--desk-hair);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+#mixTransport meter,
+.channel label {
+  flex: 1;
+  min-width: 0;
+}
+#buses input,
+#mixTransport input,
+#motionCurve input {
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+}
+#buses label,
+#mixTransport label,
+#motionCurve label {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+#buses button[aria-pressed="true"] {
+  background: #2269cb;
+  color: white;
+}
+#bindings label {
+  display: flex;
+  justify-content: space-between;
+}
+#bindings button {
+  min-width: 100px;
+}
+#reframe[hidden] {
+  display: none;
 }

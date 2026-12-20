@@ -197,7 +197,7 @@ function fitTimeline() {
   lanes();
   $("#tools input").value = zoom;
 }
-function bindDeskKeys(e) {
+function bindDeskKeys(e, code) {
   if (e.altKey || e.metaKey || e.ctrlKey) return false;
   const run = {
     KeyI: setIn.onclick,
@@ -213,7 +213,7 @@ function bindDeskKeys(e) {
       closePanels();
       if (root.classList.contains("focusView")) focusView.click();
     },
-  }[e.code];
+  }[code];
   if (!run) return false;
   e.preventDefault();
   run();
@@ -325,6 +325,12 @@ function deskLayouts() {
   <h3>My workspaces</h3><div class="row"><input id="deskName" class="grow" maxlength="32" placeholder="Layout name" aria-label="Layout name"><button id="saveDesk">Save</button></div>
   <div id="deskList"></div>`;
   $("#remember").before(box);
+  const keys = document.createElement("button");
+  keys.id = "shortcutMenu";
+  keys.className = "wide";
+  keys.textContent = "Keyboard shortcuts";
+  keys.onclick = shortcutMenu;
+  box.before(keys);
   $("#laneSize").value = deskPrefs.density;
   $("#followHead").value = deskPrefs.follow ? "On" : "Off";
   $("#laneSize").onchange = (e) => {

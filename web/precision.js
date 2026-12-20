@@ -1,0 +1,311 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+function nearestEdge(value, clip, length = 0, bypass = false) {
+  const line = $("#snapLine");
+  line.hidden = true;
+  if (!snap || bypass) return value;
+  let distance = 7 / zoom,
+    result = value;
+  const targets = [0, t, ...(project.markers || []).map((m) => m.time)];
+  for (const other of project.clips) {
+    if (
+      other === clip ||
+      (length && !project.magnetic && clip.group && other.group === clip.group)
+    )
+      continue;
+    targets.push(other.at, other.at + other.len);
+  }
+  for (const target of targets)
+    for (const candidate of [target, target - length]) {
+      const delta = Math.abs(value - candidate);
+      if (candidate >= 0 && delta < distance) {
+        distance = delta;
+        result = candidate;
+        line.hidden = false;
+        line.style.left = 85 + target * zoom + "px";
+      }
+    }
+  return result;
+}
+function trimHandles(el, c) {
+  if (c.id !== selected || c.len * zoom < 42) return;
+  for (const left of [true, false]) {
+    const handle = document.createElement("i");
+    handle.className = "trimEdge " + (left ? "trimStart" : "trimEnd");
+    handle.title = left ? "Drag right to trim start" : "Drag left to trim end";
+    el.append(handle);
+    handle.onpointerdown = (e) => {
+      e.stopPropagation();
+      if (rendering) return;
+      pause();
+      handle.setPointerCapture(e.pointerId);
+      const start = c.at,
+        finish = c.at + c.len;
+      let edge = left ? start : finish;
+      const hint = document.createElement("output");
+      hint.className = "trimHint";
+      el.append(hint);
+      handle.onpointermove = (ev) => {
+        const delta = (ev.clientX - e.clientX) / zoom;
+        const proposed = nearestEdge(
+          (left ? start : finish) + delta,
+          c,
+          0,
+          ev.altKey,
+        );
+        const min = Math.min(c.len, 0.05);
+        edge = left
+          ? clamp(proposed, start, finish - min)
+          : clamp(proposed, start + min, finish);
+        const duration = left ? finish - edge : edge - start;
+        hint.textContent = fmt(duration);
+        el.style.left = 85 + (left ? edge : start) * zoom + "px";
+        el.style.width = Math.max(8, duration * zoom) + "px";
+      };
+      handle.onpointerup = () => {
+        if (edge <= start + 0.04 || edge >= finish - 0.04) return lanes();
+        t = edge;
+        split(left ? "in" : "out");
+      };
+      handle.onpointercancel = () => lanes();
+    };
+  }
+}
+function curvePanel(c) {
+  const box = document.createElement("section");
+  box.id = "motionCurve";
+  box.innerHTML =
+    '<label>Clip easing<select id="easeStyle"><option>Linear</option><option>Ease in</option><option>Ease out</option><option>Ease both</option><option>Custom</option></select></label><svg viewBox="0 0 300 138" aria-label="Motion progress over time"><path d="M15 12H285V126H15Z M15 69H285 M150 12V126" stroke="currentColor" opacity=".2" fill="none"/><path id="tangents" stroke="#afa9de" stroke-dasharray="4 4" fill="none"/><path id="easingPath" stroke="#509bff" stroke-width="3" fill="none"/><circle cx="105" r="8" fill="#edab5b"/><circle cx="195" r="8" fill="#ba87ff"/></svg><small>Drag either handle vertically. This curve applies between all keys on this clip.</small>';
+  $("#keyList").before(box);
+  const style = $("#easeStyle"),
+    svg = box.querySelector("svg");
+  const presets = {
+    Linear: [1 / 3, 2 / 3],
+    "Ease in": [0, 0.33],
+    "Ease out": [0.67, 1],
+    "Ease both": [0, 1],
+  };
+  let values = c.smooth ? [...(c.curve || [0, 1])] : presets.Linear.slice();
+  const knobs = [...svg.querySelectorAll("circle")];
+  const sliders = knobs.map((node, i) => {
+    const label = document.createElement("label");
+    label.innerHTML =
+      (i ? "End" : "Start") +
+      '<input type="range" min="0" max="100"><output></output>';
+    box.append(label);
+    const input = label.querySelector("input");
+    input.oninput = () => {
+      values[i] = +input.value / 100;
+      paint();
+    };
+    input.onchange = commit;
+    node.onpointerdown = (e) => {
+      node.setPointerCapture(e.pointerId);
+      node.onpointermove = (ev) => {
+        const y = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(
+          svg.getScreenCTM().inverse(),
+        ).y;
+        values[i] = clamp(Math.round((126 - y) / 1.14), 0, 100) / 100;
+        paint();
+      };
+      node.onpointerup = node.onpointercancel = () => {
+        node.onpointermove = null;
+        commit();
+      };
+    };
+    return input;
+  });
+  function paint() {
+    const [a, b] = values.map((v, i) => {
+      const y = 126 - v * 114;
+      knobs[i].setAttribute("cy", y);
+      sliders[i].value = Math.round(v * 100);
+      sliders[i].nextElementSibling.textContent = sliders[i].value + "%";
+      return y;
+    });
+    $("#easingPath").setAttribute(
+      "d",
+      "M15 126 C105 " + a + " 195 " + b + " 285 12",
+    );
+    $("#tangents").setAttribute("d", "M15 126L105 " + a + " M285 12L195 " + b);
+    style.value =
+      Object.keys(presets).find((k) =>
+        presets[k].every((v, i) => v === values[i]),
+      ) || "Custom";
+  }
+  function commit() {
+    checkpoint();
+    c.smooth = style.value !== "Linear";
+    c.curve = values.slice();
+    refresh();
+  }
+  style.onchange = () => {
+    if (presets[style.value]) values = presets[style.value].slice();
+    paint();
+    commit();
+  };
+  paint();
+}
+const shortcutDefaults = {
+  KeyI: "Mark in",
+  KeyO: "Mark out",
+  KeyL: "Loop",
+  KeyF: "Focus",
+  KeyS: "Split",
+  KeyM: "Marker",
+  ArrowUp: "Previous cut",
+  ArrowDown: "Next cut",
+  ArrowLeft: "Previous frame",
+  ArrowRight: "Next frame",
+  Backslash: "Fit timeline",
+};
+let bindings = {};
+try {
+  const saved = JSON.parse(localStorage.motionKeys || "{}");
+  if (saved && typeof saved === "object") bindings = saved;
+} catch {}
+function mappedKey(e) {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return e.code;
+  return (
+    Object.keys(shortcutDefaults).find((k) => (bindings[k] || k) === e.code) ||
+    (shortcutDefaults[e.code] ? "" : e.code)
+  );
+}
+function shortcutMenu() {
+  modal(
+    "Keyboard shortcuts",
+    '<p>Select an action and press a letter or number. Escape cancels assignment.</p><div id="bindings"></div><p id="keyStatus" role="status"></p><button id="resetKeys">Restore defaults</button>',
+  );
+  function list() {
+    $("#bindings").replaceChildren();
+    for (const [code, label] of Object.entries(shortcutDefaults)) {
+      const row = document.createElement("label"),
+        button = document.createElement("button");
+      row.textContent = label;
+      button.id = "bind" + code;
+      button.textContent = (bindings[code] || code).replace(/^(Key|Digit)/, "");
+      row.append(button);
+      $("#bindings").append(row);
+      button.onclick = () => {
+        button.textContent = "Press key";
+        button.onblur = () => {
+          button.onkeydown = null;
+          button.textContent = (bindings[code] || code).replace(
+            /^(Key|Digit)/,
+            "",
+          );
+        };
+        button.onkeydown = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.code === "Escape") return list();
+          if (
+            e.ctrlKey ||
+            e.altKey ||
+            e.metaKey ||
+            e.shiftKey ||
+            !/^(Key[A-Z]|Digit[0-9])$/.test(e.code)
+          )
+            return ($("#keyStatus").textContent =
+              "Use a single letter or digit");
+          const used = Object.keys(shortcutDefaults).find(
+            (k) => k !== code && (bindings[k] || k) === e.code,
+          );
+          if (used)
+            return ($("#keyStatus").textContent =
+              "Already used by " + shortcutDefaults[used]);
+          bindings[code] = e.code;
+          localStorage.motionKeys = JSON.stringify(bindings);
+          $("#keyStatus").textContent = "Saved on this device";
+          list();
+        };
+      };
+    }
+  }
+  $("#resetKeys").onclick = () => {
+    bindings = {};
+    localStorage.removeItem("motionKeys");
+    list();
+    $("#keyStatus").textContent = "Defaults restored";
+  };
+  list();
+}
+function stereoPosition(c) {
+  const balance = project.balance?.[c.track];
+  return clamp(
+    ((c.pan || 0) + (Number.isFinite(balance) ? balance : 0)) / 100,
+    -1,
+    1,
+  );
+}
+function mixerControls() {
+  const panel = document.createElement("section");
+  panel.id = "mixTransport";
+  panel.innerHTML =
+    '<div class="row"><button id="listen">Play</button><meter min="0" max="1" high=".95" optimum=".5" aria-label="Master peak"></meter><output></output></div><label>Master<input type="range" min="0" max="150"><output></output></label><small>Mute and solo affect audio in playback and export. WAV stems bypass track mute and solo.</small>';
+  $("#buses").before(panel);
+  const master = panel.querySelector("input");
+  master.value = project.master;
+  master.nextElementSibling.textContent = master.value + "%";
+  master.oninput = () =>
+    (master.nextElementSibling.textContent = master.value + "%");
+  master.onchange = () => setMix(() => (project.master = +master.value));
+  $("#listen").onclick = play;
+  const data = new Float32Array(meter.fftSize);
+  function measure() {
+    if (!panel.isConnected || !$("#modal").open) return;
+    meter.getFloatTimeDomainData(data);
+    let peak = 0;
+    for (const v of data) peak = Math.max(peak, Math.abs(v));
+    panel.querySelector("meter").value = peak;
+    panel.querySelector("output").textContent =
+      peak > 0.0001 ? (20 * Math.log10(peak)).toFixed(1) + " dBFS" : "−∞ dBFS";
+    $("#listen").textContent = playing ? "Pause" : "Play";
+    requestAnimationFrame(measure);
+  }
+  measure();
+}
+function setMix(update) {
+  const resume = playing;
+  checkpoint();
+  update();
+  draw();
+  save();
+  if (resume) play();
+}
+function trackStrip(row, i) {
+  const tools = document.createElement("div");
+  tools.className = "row channel";
+  tools.innerHTML =
+    '<label>Pan<input type="range" min="-100" max="100" value="0"><output></output></label>';
+  const pan = tools.querySelector("input");
+  pan.value = project.balance?.[i] || 0;
+  pan.oninput = () =>
+    (pan.nextElementSibling.textContent =
+      +pan.value === 0
+        ? "C"
+        : (+pan.value < 0 ? "L" : "R") + Math.abs(+pan.value));
+  pan.oninput();
+  pan.onchange = () =>
+    setMix(() => {
+      if (!Array.isArray(project.balance)) project.balance = [];
+      project.balance[i] = +pan.value;
+    });
+  for (const [field, name] of [
+    ["audioMuted", "Mute"],
+    ["audioSolo", "Solo"],
+  ]) {
+    const button = document.createElement("button");
+    button.textContent = name;
+    const sync = () =>
+      button.setAttribute("aria-pressed", !!project[field]?.[i]);
+    sync();
+    button.onclick = () =>
+      setMix(() => {
+        if (!Array.isArray(project[field])) project[field] = [];
+        project[field][i] = !project[field][i];
+        sync();
+      });
+    tools.append(button);
+  }
+  row.after(tools);
+}

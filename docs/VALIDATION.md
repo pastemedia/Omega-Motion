@@ -97,3 +97,9 @@ The test inserts and resizes a silent hold on a variable-speed clip, packs and r
 The Linux Chromium test in `tests/workspace.cjs` checks cut navigation, 24 fps frame stepping, playback looping, focus view, named layout recall and deletion, filename search, type filtering and sorting. It opens the library at 820 × 1000, 320 × 700, 360 × 760 and 844 × 390, checks horizontal overflow and fits a 20-minute project into the timeline. These are simulated viewports.
 
 With a playback loop from 0.20 to 0.45 seconds, the test exports a one-second scene. FFprobe counted all 24 frames at the requested 24 fps. This covers the offline MP4 exporter.
+
+## 3.1 preview
+
+The Linux Chromium test in `tests/precision.cjs` drags both trim handles, undoes the first trim, snaps the second to the playhead and checks the next magnetic clip's position. It changes easing with a preset and pointer, rejects a duplicate shortcut, uses a reassigned shortcut and checks the 1080 × 1920 Reels / TikTok preset after reframing.
+
+The mixer test solos a separate track, checks stem isolation, then renders a two-second 440 Hz tone through the offline mixer with pan set fully right. The absolute 16-bit sample peaks were 0 left and 4274 right. It also checks the mixer for horizontal overflow at 360 pixels. Device audio latency and hardware encoding were not measured.

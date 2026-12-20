@@ -129,6 +129,7 @@ async function activate(p) {
   undo = [];
   redo = [];
   project = p;
+  rememberedDelivery = null;
   mediaQuery = "";
   mediaFilter = "All";
   clearReview();
@@ -581,6 +582,10 @@ function split(mode) {
       ...rateSlice(c, d, c.len),
     };
     if (!mode) delete right.join;
+    if (c.beats) {
+      right.beats = c.beats.filter((b) => b >= d).map((b) => b - d);
+      c.beats = c.beats.filter((b) => b < d);
+    }
     right.keyframes.forEach((k) => (k.time -= d));
     shorten(c, d);
     if (mode === "in") Object.assign(c, right, { id: c.id });
@@ -744,19 +749,7 @@ function lanes() {
             moved = true;
           }
           c.at = Math.max(0, at + (ev.clientX - start) / zoom);
-          if (snap)
-            for (const n of [
-              0,
-              t,
-              ...(project.markers || []).map((m) => m.time),
-              ...project.clips
-                .filter((x) => x !== c)
-                .flatMap((x) => [x.at, x.at + x.len]),
-            ]) {
-              if (Math.abs(c.at - n) * zoom < 7) c.at = n;
-              else if (n >= c.len && Math.abs(c.at + c.len - n) * zoom < 7)
-                c.at = n - c.len;
-            }
+          c.at = nearestEdge(c.at, c, c.len, ev.altKey);
           if (group.length) {
             const delta = Math.max(
               c.at - at,
@@ -787,12 +780,16 @@ function lanes() {
           refresh();
         };
       };
+      trimHandles(b, c);
       row.append(b);
     }
     box.append(row);
   });
   cutButtons();
-  box.insertAdjacentHTML("beforeend", '<div id="head"></div>');
+  box.insertAdjacentHTML(
+    "beforeend",
+    '<div id="head"></div><div id="snapLine" hidden></div>',
+  );
   $("#head").style.left = 85 + t * zoom + "px";
   box.onpointerdown = (e) => {
     if (e.target.closest("button,b")) return;
@@ -847,14 +844,15 @@ document.onkeydown = (e) => {
   )
     return;
   if (rendering || !project) return;
-  if (bindDeskKeys(e)) return;
+  const code = mappedKey(e);
+  if (bindDeskKeys(e, code)) return;
   if ((e.ctrlKey || e.metaKey) && e.code === "KeyK") {
     e.preventDefault();
     actions();
     return;
   }
   if (!e.altKey && !e.ctrlKey && !e.metaKey) {
-    if (e.code === "KeyM") {
+    if (code === "KeyM") {
       e.preventDefault();
       if (e.shiftKey) markerList();
       else markerEditor();
@@ -871,9 +869,9 @@ document.onkeydown = (e) => {
     play();
   }
   if (e.key === "Delete") removeClip();
-  if (e.key === "ArrowRight") $("#next").click();
-  if (e.key === "ArrowLeft") $("#prev").click();
-  if (e.key === "s" && !e.ctrlKey) split();
+  if (code === "ArrowRight") $("#next").click();
+  if (code === "ArrowLeft") $("#prev").click();
+  if (code === "KeyS" && !e.ctrlKey && !e.metaKey && !e.altKey) split();
   if (e.ctrlKey && e.key === "z") historyStep(undo, redo);
   if (e.ctrlKey && e.key === "y") historyStep(redo, undo);
 };

@@ -275,7 +275,7 @@ function captionStudio(createNew = false) {
     }
     choice.onchange = showWord;
     $("#wordEditor").ontoggle = (e) => {
-      if (e.target.open) showWord();
+      if (e.target.open && document.activeElement !== start) showWord();
     };
     start.onchange = () => updateWord(start.valueAsNumber);
     $("#useTime").onclick = () => updateWord(local);

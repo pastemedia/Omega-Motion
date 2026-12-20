@@ -1,5 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-function trackGain(track) {
+function trackGain(track, stem = false) {
+  if (
+    !stem &&
+    (project.audioMuted?.[track] ||
+      (Array.isArray(project.audioSolo) &&
+        project.audioSolo.some(Boolean) &&
+        !project.audioSolo[track]))
+  )
+    return 0;
   const value = project.levels?.[track];
   return Number.isFinite(value) ? clamp(value, 0, 200) / 100 : 1;
 }
@@ -8,6 +16,7 @@ function mixing() {
     "Track mixer",
     '<p>Track levels apply to playback and both export modes. Save individual stereo WAV stems with the current mix processing.</p><div id="buses"></div>',
   );
+  mixerControls();
   project.tracks.forEach((name, i) => {
     const row = document.createElement("div");
     row.className = "row";
@@ -18,17 +27,15 @@ function mixing() {
     input.type = "range";
     input.min = 0;
     input.max = 200;
-    input.value = 100 * trackGain(i);
+    input.value = 100 * trackGain(i, true);
     const display = document.createElement("output");
     display.textContent = input.value + "%";
     input.oninput = () => (display.textContent = input.value + "%");
-    input.onchange = () => {
-      checkpoint();
-      if (!Array.isArray(project.levels)) project.levels = [];
-      project.levels[i] = +input.value;
-      draw();
-      save();
-    };
+    input.onchange = () =>
+      setMix(() => {
+        if (!Array.isArray(project.levels)) project.levels = [];
+        project.levels[i] = +input.value;
+      });
     const button = document.createElement("button");
     button.textContent = "WAV";
     button.onclick = async () => {
@@ -71,6 +78,7 @@ function mixing() {
     label.append(input);
     row.append(label, display, button);
     $("#buses").append(row);
+    trackStrip(row, i);
   });
 }
 function numericKeys() {
@@ -78,6 +86,7 @@ function numericKeys() {
   if (!c?.keyframes.length)
     throw Error("Add a keyframe on the selected clip first");
   modal("Keyframe editor", '<div id="keyList"></div>');
+  curvePanel(c);
   for (const key of c.keyframes) {
     const group = document.createElement("details"),
       summary = document.createElement("summary");

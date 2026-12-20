@@ -1,13 +1,26 @@
-# Omega Motion 3.0.0-preview.1 • developer preview
+# Omega Motion 3.1.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.0.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.1.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
 
-## New in the 3.0 preview
+## 3.1 • Timeline, motion and audio
+
+- Select a clip and drag a gold handle inward to trim it. Zoom in if the clip is too narrow for handles. Snap picks the closest edge, marker or playhead within seven pixels. Hold Alt to bypass it. Magnetic mode closes gaps on the Footage track.
+- In **Tools → Track mixer**, pan each track, mute or solo its audio, adjust master gain and monitor peak levels. These mix settings affect preview and export. Individual WAV stems bypass mute and solo.
+- In **Tools → Keyframe editor**, choose an easing preset or drag the two curve handles vertically. The curve shapes motion between every pair of keys on the selected clip.
+- Open **Workspace → Keyboard shortcuts** to reassign 11 actions to letters or digits. Settings stay on this device.
+- Export presets now include YouTube HD, Shorts, Reels / TikTok, Instagram portrait and square posts. If the aspect ratio differs, use the review button to change the project, check framing and reopen Export. Undo restores the previous ratio.
+- Fixed a timing issue that could replace an entered caption word start when opening the editor.
+
+[Track mixer](docs/Mixer.png) · [Easing editor](docs/Easing.png)
+
+Trim handles shorten clips. Use Undo to restore a trim. The mixer adds track pan to clip pan and limits the result to hard left or hard right. Track audio mute leaves the picture visible. The timeline's existing track switch hides both picture and audio.
+
+## Workspace and playback
 
 [Large media thumbnails](docs/Media.png) · [Tablet library](docs/Tablet.png)
 

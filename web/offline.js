@@ -54,10 +54,12 @@ async function offlineSound(duration, solo) {
     high.type = "highshelf";
     high.frequency.value = 5000;
     high.gain.value = c.treble;
-    pan.pan.value = c.pan / 100;
+    pan.pan.value = stereoPosition(c);
     const start = c.at,
       stop = start + c.len,
-      v = (c.volume * project.master * trackGain(c.track)) / 10000,
+      v =
+        (c.volume * project.master * trackGain(c.track, solo !== undefined)) /
+        10000,
       fade = Math.min(c.fade, c.len / 2);
     scheduleRates(src.playbackRate, c, start);
     if (fade > 0) {

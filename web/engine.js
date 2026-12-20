@@ -227,7 +227,7 @@ function draw() {
         el.playbackRate = clamp(clipRate(c, local), 0.25, 3);
         p.gain.gain.value =
           held || c.freeze ? 0 : (fade * c.volume * trackGain(c.track)) / 100;
-        p.pan.pan.value = c.pan / 100;
+        p.pan.pan.value = stereoPosition(c);
         p.low.gain.value = c.bass;
         p.high.gain.value = c.treble;
         if (playing && !held && !c.freeze && el.paused && !el.ended)

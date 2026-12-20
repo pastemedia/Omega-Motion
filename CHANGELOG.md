@@ -157,3 +157,12 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - Search media by filename, filter by type and sort by name or duration. Switch between a list, grid and large thumbnails.
 - Save named workspaces on this device with panel sizes, track height, playhead following, thumbnail mode, stepping rate and preview quality.
 - Updated phone and tablet controls, sharper project covers and less repeated canvas work during playback and export.
+
+## 3.1 • Timeline, motion and audio
+
+- Select a clip and drag a gold handle inward to trim it. Zoom in if the clip is too narrow for handles. Snap picks the closest edge, marker or playhead within seven pixels. Hold Alt to bypass it. Magnetic mode closes gaps on the Footage track.
+- In **Tools → Track mixer**, pan each track, mute or solo its audio, adjust master gain and monitor peak levels. These mix settings affect preview and export. Individual WAV stems bypass mute and solo.
+- In **Tools → Keyframe editor**, choose an easing preset or drag the two curve handles vertically. The curve shapes motion between every pair of keys on the selected clip.
+- Open **Workspace → Keyboard shortcuts** to reassign 11 actions to letters or digits. Settings stay on this device.
+- Export presets now include YouTube HD, Shorts, Reels / TikTok, Instagram portrait and square posts. If the aspect ratio differs, use the review button to change the project, check framing and reopen Export. Undo restores the previous ratio.
+- Fixed a timing issue that could replace an entered caption word start when opening the editor.

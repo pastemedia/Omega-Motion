@@ -129,9 +129,15 @@ function markerList() {
     $("#cueList").append(row);
   }
 }
+let rememberedDelivery;
 function deliverySettings() {
   const presets = {
     "Review copy": [540, 24, 2],
+    "YouTube HD": [1080, 30, 12, "16:9"],
+    "YouTube Shorts": [1080, 60, 16, "9:16"],
+    "Reels / TikTok": [1080, 30, 10, "9:16"],
+    "Instagram portrait": [1080, 30, 8, "4:5"],
+    "Square post": [1080, 30, 8, "1:1"],
     "Social HD": [1080, 30, 8],
     "Fast motion": [1080, 60, 16],
     "4K quality": [2160, 30, 40],
@@ -145,7 +151,25 @@ function deliverySettings() {
     );
   const select = $("#delivery");
   for (const name of Object.keys(presets)) select.add(new Option(name, name));
+  const reframe = document.createElement("button");
+  reframe.id = "reframe";
+  reframe.className = "wide";
+  $("#estimate").after(reframe);
+  reframe.onclick = () => {
+    const name = select.value,
+      ratio = presets[name]?.[3];
+    if (!ratio) return;
+    edit(() => (project.ratio = ratio));
+    $("#modal").close();
+    toast("Review " + ratio + " framing, then reopen Export");
+    rememberedDelivery = name;
+  };
   function details() {
+    const ratio = presets[select.value]?.[3];
+    reframe.hidden = !ratio || ratio === project.ratio;
+    reframe.textContent = "Change project to " + ratio + " and review";
+    for (const button of all("#start,#queuePreset"))
+      button.disabled = !reframe.hidden;
     const [height, fps, rate] = fields.map((f) => +f.value);
     const [w, h] = outputDimensions(height);
     const size = (end() * (clamp(rate, 1, 80) + 0.16)) / 8;
@@ -170,6 +194,7 @@ function deliverySettings() {
       select.value = "Custom";
       details();
     };
-  select.value = "Social HD";
-  details();
+  select.value = rememberedDelivery || "Social HD";
+  rememberedDelivery = null;
+  select.onchange();
 }
