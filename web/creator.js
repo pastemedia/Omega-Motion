@@ -12,6 +12,7 @@ function actions() {
     ["Portrait cutout", cutout],
     ["Find scenes", scenes],
     ["Track title", trackTitle],
+    ["Stabilize", () => trackTitle(true)],
     ["Auto captions", transcribe],
     ["Extract audio", extract],
     ["Switch camera", multicam],
@@ -129,7 +130,8 @@ async function silence() {
       id: uid(),
       at,
       len: b - a,
-      offset: c.offset + a * c.speed,
+      offset: sourceTime(c, a),
+      speed: c.speed + (c.ramp || 0) * a,
     };
     for (const key of clip.keyframes) key.time -= a;
     at += clip.len;
@@ -217,7 +219,8 @@ function multicam() {
                 id: uid(),
                 at: t,
                 len: x.len - d,
-                offset: x.offset + x.speed * d,
+                offset: sourceTime(x, d),
+                speed: x.speed + (x.ramp || 0) * d,
                 opacity: c === x ? 100 : 0,
                 keyframes: [],
               };
@@ -235,7 +238,7 @@ function multicam() {
     );
 }
 // Track a small image patch across the selected shot and animate a title.
-async function trackTitle() {
+async function trackTitle(lock = false) {
   const c = current();
   if (c?.kind !== "video") throw Error("Select a video to track");
   pause();
@@ -272,7 +275,7 @@ async function trackTitle() {
       for (let at = 0; at < c.len; at += 0.125) {
         if (!$("#modal").open) return;
         $("#tracking").value = at / c.len;
-        const ts = c.offset + at * c.speed;
+        const ts = sourceTime(c, at);
         if (Math.abs(ts - v.currentTime) > 0.001)
           await new Promise((ok, no) => {
             v.onseeked = ok;
@@ -334,7 +337,8 @@ async function trackTitle() {
           opacity: 100,
         });
       }
-      add(text);
+      if (lock) edit(() => stabilize(c, text.keyframes));
+      else add(text);
     } catch (e) {
       toast("Tracking failed");
     } finally {
@@ -367,7 +371,7 @@ async function scenes() {
     for (let local = 0; local < c.len; local += 0.2) {
       if (!$("#modal").open) return;
       $("#detect").value = local / c.len;
-      const target = c.offset + c.speed * local;
+      const target = sourceTime(c, local);
       if (Math.abs(target - v.currentTime) > 0.002)
         await new Promise((ok, no) => {
           v.onseeked = ok;
@@ -395,7 +399,8 @@ async function scenes() {
         ...structuredClone(c),
         id: uid(),
         at: c.at + a,
-        offset: c.offset + c.speed * a,
+        offset: sourceTime(c, a),
+        speed: c.speed + (c.ramp || 0) * a,
         len: (marks[i + 1] ?? c.len) - a,
       };
       part.keyframes.forEach((k) => (k.time -= a));

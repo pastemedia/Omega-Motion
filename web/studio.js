@@ -137,6 +137,28 @@ async function unpack(file) {
       c.speed > 3
     )
       throw Error("Invalid clip");
+    if (
+      c.ramp !== undefined &&
+      (!Number.isFinite(c.ramp) ||
+        c.speed + c.ramp * c.len < 0.2499 ||
+        c.speed + c.ramp * c.len > 3.0001)
+    )
+      throw Error("Invalid speed ramp");
+    if (
+      c.polygon &&
+      (!Array.isArray(c.polygon) ||
+        !c.polygon.every(
+          (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite),
+        ))
+    )
+      throw Error("Invalid mask");
+    if (
+      c.curve &&
+      (!Array.isArray(c.curve) ||
+        c.curve.length !== 2 ||
+        !c.curve.every(Number.isFinite))
+    )
+      throw Error("Invalid curve");
     if (c.nodes && !validateChain(c.nodes)) throw Error("Invalid effects");
     if (c.beats && (!Array.isArray(c.beats) || !c.beats.every(Number.isFinite)))
       throw Error("Invalid beat data");
@@ -292,7 +314,9 @@ async function decoded(c) {
   const offline = new OfflineAudioContext(1, Math.ceil(16000 * c.len), 16000),
     node = offline.createBufferSource();
   node.buffer = source;
-  node.playbackRate.value = c.speed;
+  node.playbackRate.setValueAtTime(c.speed, 0);
+  if (c.ramp)
+    node.playbackRate.linearRampToValueAtTime(c.speed + c.ramp * c.len, c.len);
   node.connect(offline.destination);
   node.start(0, c.offset);
   return (await offline.startRendering()).getChannelData(0);

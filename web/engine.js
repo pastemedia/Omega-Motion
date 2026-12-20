@@ -80,7 +80,7 @@ function motion(c, local) {
   const a = keys.filter((k) => k.time <= local).at(-1) || keys[0],
     b = keys.find((k) => k.time > local) || a;
   let f = a === b ? 0 : clamp((local - a.time) / (b.time - a.time), 0, 1);
-  if (c.smooth) f = f * f * (3 - 2 * f);
+  if (c.smooth) f = bezier(c, f);
   const m = { ...c };
   for (const k of ["x", "y", "scale", "angle", "opacity"])
     m[k] = a[k] + (b[k] - a[k]) * f;
@@ -191,14 +191,14 @@ function draw() {
       : 1;
     if (p?.gain) {
       live.add(c.id);
-      const target = sourceTime(c,local),
+      const target = sourceTime(c, local),
         el = p.el;
       if (
         !el.seeking &&
         Math.abs(el.currentTime - target) > (playing ? 0.16 : 0.012)
       )
         el.currentTime = target;
-      el.playbackRate = clamp(c.speed+(c.ramp||0)*local,.25,3);
+      el.playbackRate = clamp(c.speed + (c.ramp || 0) * local, 0.25, 3);
       p.gain.gain.value = (fade * c.volume) / 100;
       p.pan.pan.value = c.pan / 100;
       p.low.gain.value = c.bass;
@@ -207,13 +207,16 @@ function draw() {
     }
     if (c.kind === "audio") continue;
     g.save();
-    const enter = clamp(local / 0.55, 0, 1),
+    const enter = clamp(local / (c.intro || 0.55), 0, 1),
       ease = (1 - enter) ** 3;
     g.translate(
       w * (0.5 + m.x / 100 - (c.transition === "Slide" ? ease : 0)),
       h * (0.5 + m.y / 100),
     );
-    g.rotate((m.angle * Math.PI) / 180);
+    g.rotate(
+      (m.angle * Math.PI) / 180 +
+        (c.transition === "Spin" ? ease * Math.PI * 2 : 0),
+    );
     const scale =
       (m.scale / 100) * (c.transition === "Zoom" ? 1 + 0.45 * ease : 1);
     g.scale(scale, scale);
@@ -223,19 +226,44 @@ function draw() {
       0,
       1,
     );
-    if(c.brightness!==100||c.contrast!==100||c.saturation!==100||c.hue||c.blur||c.nodes?.length)g.filter =
-      "brightness(" +
-      c.brightness +
-      "%) contrast(" +
-      c.contrast +
-      "%) saturate(" +
-      c.saturation +
-      "%) hue-rotate(" +
-      c.hue +
-      "deg) blur(" +
-      (c.blur * h) / 540 +
-      "px) " +
-      nodeFilter(c, h);
+    if (
+      c.brightness !== 100 ||
+      c.contrast !== 100 ||
+      c.saturation !== 100 ||
+      c.hue ||
+      c.blur ||
+      c.nodes?.length
+    )
+      g.filter =
+        "brightness(" +
+        c.brightness +
+        "%) contrast(" +
+        c.contrast +
+        "%) saturate(" +
+        c.saturation +
+        "%) hue-rotate(" +
+        c.hue +
+        "deg) blur(" +
+        (c.blur * h) / 540 +
+        "px) " +
+        nodeFilter(c, h);
+    if (c.transition === "Wipe" || c.transition === "Iris") {
+      g.beginPath();
+      if (c.transition === "Wipe") g.rect(-w / 2, -h / 2, w * enter, h);
+      else g.arc(0, 0, (Math.hypot(w, h) * enter) / 2, 0, 7);
+      g.clip();
+    }
+    if (c.mask === "Letterbox") {
+      g.beginPath();
+      g.rect(-w / 2, -h * 0.37, w, h * 0.74);
+      g.clip();
+    }
+    if (c.mask === "Polygon" && c.polygon) {
+      g.beginPath();
+      for (const [x, y] of c.polygon) g.lineTo(x * w, y * h);
+      g.closePath();
+      g.clip();
+    }
     if (c.mask === "Circle") {
       g.beginPath();
       g.arc(0, 0, Math.min(w, h) / 2, 0, 7);
@@ -253,7 +281,11 @@ function draw() {
       g.fillStyle = c.color;
       g.shadowBlur = h * 0.012;
       g.shadowColor = "#0009";
-      const rows = c.text.split("\n");
+      const rows = (
+        c.transition === "Typewriter"
+          ? c.text.slice(0, Math.ceil(enter * c.text.length))
+          : c.text
+      ).split("\n");
       rows.forEach((r, i) =>
         g.fillText(
           r,
@@ -270,13 +302,24 @@ function draw() {
       if (sw && sh && (c.kind === "image" || e.readyState >= 2)) {
         const f = (c.fit === "Fit" ? Math.min : Math.max)(w / sw, h / sh);
         const graded = grade(e, c, sw, sh);
-        g.drawImage(
-          c.cutout && segmenter ? portrait(graded) : graded,
-          (-sw * f) / 2,
-          (-sh * f) / 2,
-          sw * f,
-          sh * f,
-        );
+        const input = c.cutout && segmenter ? portrait(graded) : graded;
+        const copies = c.shutter && c.keyframes.length > 1 ? 6 : 1;
+        for (let i = copies - 1; i >= 0; i--) {
+          const earlier = motion(
+            c,
+            Math.max(0, local - (i * c.shutter) / 150 || local),
+          );
+          g.save();
+          if (i) {
+            g.translate(
+              ((earlier.x - m.x) * w) / (scale * 100),
+              ((earlier.y - m.y) * h) / (scale * 100),
+            );
+            g.globalAlpha *= 0.18;
+          } else if (copies > 1) g.globalAlpha *= 0.8;
+          g.drawImage(input, (-sw * f) / 2, (-sh * f) / 2, sw * f, sh * f);
+          g.restore();
+        }
       }
     }
     g.restore();

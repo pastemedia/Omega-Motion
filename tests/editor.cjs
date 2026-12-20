@@ -53,6 +53,22 @@ const { chromium } = require("playwright"),
     await p.waitForFunction(
       () => assets.values().next().value.frames.length === 10,
     );
+    await p.evaluate(() => {
+      const c = current(),
+        saved = structuredClone(c);
+      changeRate(c, 0.5, 1.5);
+      if (sourceTime(c, c.len) !== 2) throw Error("Ramp lost media");
+      seek(1);
+      split();
+      if (current().offset !== 0.75 || current().speed !== 1)
+        throw Error("Discontinuous ramp");
+      historyStep(undo, redo);
+      Object.assign(project.clips[0], saved, { ramp: 0 });
+      selected = project.clips[0].id;
+      refresh();
+      const sample = { curve: [0, 1] };
+      if (bezier(sample, 0.5) !== 0.5) throw Error("Curve");
+    });
     await p.evaluate(() => seek(1));
     await p.click("[title=Split]");
     assert.equal(await p.locator(".clip").count(), 2);
@@ -99,7 +115,7 @@ const { chromium } = require("playwright"),
     await p.waitForSelector(".clip.video");
     assert.equal(await p.locator(".clip.text").count(), 1);
     await p.click("#export");
-    await p.selectOption("#codec","offline");
+    await p.selectOption("#codec", "offline");
     await p.selectOption("#resolution", "540");
     file = p.waitForEvent("download");
     await p.click("#start");

@@ -438,7 +438,16 @@ function inspector() {
       range("Type size", "font", 2, 30);
   if (c.kind !== "audio") {
     html +=
-      opts("transition", ["None", "Fade", "Slide", "Zoom"]) +
+      opts("transition", [
+        "None",
+        "Fade",
+        "Slide",
+        "Zoom",
+        "Wipe",
+        "Iris",
+        "Spin",
+        "Typewriter",
+      ]) +
       range("Scale", "scale", 5, 350) +
       range("Opacity", "opacity", 0, 100);
     if (studio)
@@ -447,7 +456,12 @@ function inspector() {
         range("Y", "y", -100, 100) +
         range("Rotate", "angle", -180, 180) +
         opts("fit", ["Fit", "Fill"]) +
-        opts("mask", ["None", "Circle"]) +
+        opts("mask", [
+          "None",
+          "Circle",
+          "Letterbox",
+          ...(c.polygon ? ["Polygon"] : []),
+        ]) +
         opts("blend", ["source-over", "screen", "multiply", "overlay"]) +
         '<div class="row"><button id="key">' +
         icon("diamond") +
@@ -489,7 +503,8 @@ function inspector() {
       }
       const k = el.dataset.key,
         v = el.type === "range" || k === "track" ? +el.value : el.value;
-      if (k === "speed") c.len *= c.speed / v;
+      if (k === "speed")
+        changeRate(c, v, c.ramp ? c.speed + c.ramp * c.len : v);
       c[k] = v;
       if (el.nextElementSibling?.tagName === "OUTPUT")
         el.nextElementSibling.value = v;
@@ -502,6 +517,7 @@ function inspector() {
       delete el.dataset.active;
     };
   });
+  if (studio) creativeUI(c);
   if ($("#key")) {
     if (c.keyframes.length) graph(c);
     if (["video", "image"].includes(c.kind)) gradeUI(c);
@@ -529,7 +545,8 @@ function split(mode) {
       id: uid(),
       at: t,
       len: c.len - d,
-      offset: c.offset + d * c.speed,
+      offset: sourceTime(c, d),
+      speed: c.speed + (c.ramp || 0) * d,
     };
     right.keyframes.forEach((k) => (k.time -= d));
     c.len = d;

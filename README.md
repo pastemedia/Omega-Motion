@@ -1,4 +1,4 @@
-# Omega Motion 0.3 • developer preview
+# Omega Motion 0.4 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
