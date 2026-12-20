@@ -9,7 +9,9 @@
     <title>Omega Motion</title>
     <link rel="icon" href="mark.png" />
     <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="workspace.css"></head>
+    <link rel="stylesheet" href="workspace.css" />
+    <link rel="stylesheet" href="design.css" />
+  </head>
   <body>
     <header>
       <img src="mark.png" width="34" /><b>Omega Motion</b
@@ -18,14 +20,28 @@
         id="saved"
       ></span>
       <div class="grow"></div>
-      <button id="theme" aria-label="Switch theme"></button><select id="mode" aria-label="Editing mode">
+      <button
+        id="layout"
+        data-icon="layout"
+        aria-label="Workspace"
+        title="Workspace"
+      ></button
+      ><button id="theme" aria-label="Switch theme"></button
+      ><select id="mode" aria-label="Editing mode">
         <option>Studio</option>
         <option>Quick</option>
       </select>
       <button id="bundle" title="Save portable project" data-icon="package">
         Pack
       </button>
-      <button id="export" data-icon="share" class="primary">Export</button>
+      <button
+        id="export"
+        aria-label="Export video"
+        data-icon="share"
+        class="primary"
+      >
+        Export
+      </button>
     </header>
     <main>
       <aside id="library">
@@ -76,10 +92,18 @@
     <div id="toast"></div>
     <script src="vendor/zip.js"></script>
     <script src="icons.js"></script>
+    <script src="glyphs.js"></script>
     <script src="engine.js"></script>
     <script src="app.js"></script>
     <script src="grade.js"></script>
     <script src="creator.js"></script>
-    <script src="workspace.js"></script><script src="offline.js"></script><script src="creative.js"></script><script src="intelligence.js"></script><script src="finishing.js"></script><script src="releases.js"></script><script src="studio.js"></script>
+    <script src="workspace.js"></script>
+    <script src="offline.js"></script>
+    <script src="creative.js"></script>
+    <script src="intelligence.js"></script>
+    <script src="finishing.js"></script>
+    <script src="releases.js"></script>
+    <script src="home.js"></script>
+    <script src="studio.js"></script>
   </body>
 </html>

@@ -1,9 +1,9 @@
-# Omega Motion 1.0.0-preview.1 • developer preview
+# Omega Motion 1.1.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v1.0.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v1.1.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
 
@@ -13,8 +13,10 @@ A free offline editor for short projects. Original application code and artwork 
 - Android 10+ — the APK is signed with a development key. A current Android System WebView is required. App permissions cover optional voice recording. All media access uses system pickers. No Internet permission is requested.
 - To run directly from source use Python 3 from this directory with `python -m http.server 8778 --bind 127.0.0.1 -d web` and open http://127.0.0.1:8778 in a current Chromium browser. Use the same address each time.
 
-First launch opens an animated sample. Choose Projects → New project and import MP4 video, images or sound. Each file is added to the timeline and remains in the media bin. Select clips, drag them between tracks, or click the ruler to seek. Higher numbered tracks are composited last. Mute disables both sound and picture on that track. Tap Library or Adjust on a phone. Swipe the toolbar horizontally for more controls.
+First launch opens the [Projects dashboard](docs/Dashboard.png). Choose Resume to explore the animated sample, or choose New project, enter a name and select a format. Import MP4 video, images or sound. Each file is added to the timeline and remains in the media bin. Select clips, drag them between tracks, or click the ruler to seek. Higher numbered tracks are composited last. Mute disables both sound and picture on that track. Tap Library or Adjust on a phone. Swipe the toolbar horizontally for more controls.
 
+- Search Projects by name or use the star to save favourites. Choose Recovery to open a snapshot as a new project. Set a cover from the current frame in Workspace.
+- Open Workspace beside the theme switch to choose a panel layout, save custom panel sizes, rename a project or enter full screen where supported. Swipe horizontally on the preview to seek. Hover over imported video thumbnails to scrub sampled frames.
 - Space plays or pauses. Left and right step 1/30 second. S splits. In and Out trim to the playhead. Delete removes. Ctrl+Z and Ctrl+Y step through the edit history.
 - In Studio, set a transform, click Keyframe, move to another time, adjust and click Keyframe again. The curve view shows scale, horizontal position and opacity. Ease switches interpolation. Quick mode hides advanced controls.
 - **Tools** includes automatic montage, scene detection, beat sync, pause removal, portrait cutout, preview proxies, camera switching, tracked text, effect chains and other helpers. To track a title, choose a video and click a distinct point in the preview. For camera cuts, stack aligned clips on separate layers and select the preferred angle at the playhead. Mute duplicate audio separately.
@@ -30,7 +32,7 @@ First launch opens an animated sample. Choose Projects → New project and impor
 - Studio → Motion & timing provides speed ramps, Bézier controls, transform trails, polygon masking and picture-in-picture. Select an image or video to use the three colour wheels. Click the histogram for waveform and vectorscope displays.
 - Use Tools for speech cleanup, subject reframing, highlights, stabilization, 3× AI detail, layer graphs, camera sync and effect plug-ins. AI detail is limited to small inputs up to 720p and applies only during frame export. RNNoise is intended for speech. The highlight detector ranks audio energy. Patch object uses a fixed rectangle and surrounding pixels.
 - Use the Audio tab for master dynamics and Titles for Ribbon or Countdown graphics. To change transcription language temporarily, load a trusted Vosk browser model.tar.gz through Media. Only English is bundled.
-- Projects → About & updates offers a local Coast effects pack and a link to GitHub releases. Additional [community packs](community/README.md) can be submitted by pull request. Optional desktop startup checks contact the GitHub releases API at most daily. Android uses the external browser. Install updates manually after making a backup.
+- Projects → About offers a local Coast effects pack and a link to GitHub releases. Additional [community packs](community/README.md) can be submitted by pull request. Optional desktop startup checks contact the GitHub releases API at most daily. Android uses the external browser. Install updates manually after making a backup.
 - A recovery snapshot appears on edits after roughly 30 seconds. Opening it creates a separate project. The same IndexedDB store holds all copies and original media.
 
 ## Preview status
@@ -39,7 +41,7 @@ Windows packages are unsigned. The APK is debug-signed. No physical Windows or A
 
 ## Limitations
 
-This is experimental software. Browser codec support and device resources determine whether source files play. Real-time capture can drop frames or drift. Previews use a 540-pixel short edge. Multiple video layers, long recordings, 4K, portrait segmentation and transcoding are memory intensive. Reducing resolution may help. The packer and unpacker buffer entire projects and reject bundles beyond about 1 GB. Use much smaller projects on phones. Voice recording requires microphone consent. Speech and beat detection are approximate. Proxies expire on restart. Preview and export may differ when a GPU feature is unavailable. Mobile and Windows screenshots are Chromium viewport tests. The packaged applications need real hardware testing.
+This is experimental software. Browser codec support and device resources determine whether source files play. Real-time capture can drop frames or drift. Previews use a 540-pixel short edge by default. Workspace → Preview quality → Low memory halves each canvas dimension while retaining your selected export resolution. Source decoding can still use considerable memory. Multiple video layers, long recordings, 4K, portrait segmentation and transcoding are memory intensive. Reducing resolution may help. The packer and unpacker buffer entire projects and reject bundles beyond about 1 GB. Use much smaller projects on phones. Voice recording requires microphone consent. Speech and beat detection are approximate. Proxies expire on restart. Preview and export may differ when a GPU feature is unavailable. Mobile and Windows screenshots are Chromium viewport tests. The packaged applications need real hardware testing.
 
 ## Build and test
 

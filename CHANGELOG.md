@@ -39,3 +39,10 @@
 - Projects → About & updates can install the included Coast pack. Import other community JSON packs using Media.
 - The desktop editor can check GitHub releases once a day at startup when enabled. Installation is manual. Android opens the release page in the system browser.
 - The packages are development builds. Production signing and physical device validation are outstanding.
+
+## 1.1.0-preview.1 • Projects and workspace
+
+- The first launch opens a project dashboard. Resume the most recently modified project, create a project with a chosen aspect ratio, open a portable project or browse recent edits, favourites and recovery copies.
+- Pin a frame as a project cover, rename projects and save custom panel sizes from Workspace. Presets include Balanced, Cut, Colour and Monitor.
+- Refreshed toolbar artwork, animated tile previews, hover scrubbing for video thumbnails and one-finger seeking on the monitor. Full-screen mode depends on host support.
+- Choose a 270p preview to reduce the canvas memory footprint. Export quality remains independently selectable.

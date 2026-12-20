@@ -34,7 +34,7 @@ function toast(msg) {
   clearTimeout(timer);
   timer = setTimeout(() => ($("#toast").textContent = ""), 3500);
 }
-function size(height = 540) {
+function size(height = localStorage.previewHeight === "270" ? 270 : 540) {
   const [a, b] = project.ratio.split(":").map(Number),
     r = a / b;
   canvas.width = 2 * Math.round((height * Math.max(1, r)) / 2);

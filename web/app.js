@@ -25,9 +25,10 @@ function save() {
   }
   project.modified = now;
   const req = store("projects", true).put(project, project.id);
+  const savedId = project.id;
   req.transaction.oncomplete = () => {
     $("#saved").textContent = "Saved locally";
-    localStorage.last = project.id;
+    localStorage.last = savedId;
   };
   req.transaction.onabort = () => toast("Storage full. Pack your project now.");
 }
@@ -65,11 +66,8 @@ function refresh() {
   const target = project;
   setTimeout(() => {
     if (target !== project || rendering) return;
-    const thumb = document.createElement("canvas");
-    thumb.width = 160;
-    thumb.height = 90;
-    thumb.getContext("2d").drawImage(canvas, 0, 0, 160, 90);
-    project.cover = thumb.toDataURL("image/jpeg", 0.7);
+    if (project.pinned) return;
+    project.cover = captureCover();
     save();
   }, 400);
 }
@@ -87,6 +85,7 @@ function fresh(demo = false) {
     version: 1,
   };
   if (demo) {
+    p.cover = art[0];
     p.clips = [0, 1, 2].map((scene, i) => ({
       ...baseClip("scene", i * 4, 0),
       scene,
@@ -134,6 +133,7 @@ async function activate(p) {
 }
 function modal(title, html) {
   const m = $("#modal");
+  m.classList.remove("dashboard");
   m.innerHTML =
     '<div class="row"><h2 class="grow">' +
     escapeHTML(title) +
@@ -149,37 +149,9 @@ async function projects() {
   const list = await request(store("projects").getAll());
   modal(
     "Projects",
-    '<div class="row"><button class="primary" id="new">New project</button><button id="demo">Sample</button><button id="openPack">Open .omotion</button></div><hr><button id="about">About & updates</button><div id="recent"></div>',
+    '<div class="row"><button class="primary" id="new">New project</button><button id="demo">Sample</button><button id="openPack">Open .omotion</button></div><button id="about">About</button><div id="recent"></div>',
   );
-  for (const p of list.sort((a, b) => b.modified - a.modified)) {
-    const b = document.createElement("button");
-    b.className = "wide";
-    b.textContent = p.name + " · " + p.clips.length + " clips";
-    if (p.cover) {
-      const picture = document.createElement("img");
-      picture.src = p.cover;
-      picture.style = "width:88px;border-radius:6px;margin-right:8px";
-      b.prepend(picture);
-    }
-    b.onclick = () => {
-      activate(p);
-      $("#modal").close();
-    };
-    $("#recent").append(b);
-  }
-  $("#about").onclick = about;
-  $("#new").onclick = () => {
-    activate(fresh());
-    $("#modal").close();
-  };
-  $("#demo").onclick = () => {
-    activate(fresh(true));
-    $("#modal").close();
-  };
-  $("#openPack").onclick = () => {
-    $("#modal").close();
-    $("#files").click();
-  };
+  dashboard(list);
 }
 async function loadAsset(file, id) {
   const kind = file.type.split("/")[0];
@@ -332,12 +304,7 @@ function library() {
     if (!assets.size)
       $("#bin").innerHTML =
         '<small style="grid-column:1/-1">Drop video, audio or photos here.</small>';
-    for (const a of assets.values())
-      $("#bin").append(
-        tile(a.file.name, '<img src="' + a.thumb + '">', () =>
-          appendAsset(a.id),
-        ),
-      );
+    for (const a of assets.values()) $("#bin").append(mediaTile(a));
     names.forEach((n, i) =>
       $("#scenes").append(
         tile(n, '<img src="' + art[i] + '">', () => {
@@ -825,9 +792,11 @@ async function boot() {
     opening.result.createObjectStore("media");
   };
   db = await request(opening);
+  const first = !localStorage.last;
   await activate(
     (localStorage.last &&
       (await request(store("projects").get(localStorage.last)))) ||
       fresh(true),
   );
+  if (first) await projects();
 }

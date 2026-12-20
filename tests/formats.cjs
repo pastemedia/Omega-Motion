@@ -10,7 +10,9 @@ const assert = require("assert");
     const p = await b.newPage();
     await p.goto(process.env.EDITOR_URL || "http://127.0.0.1:8778");
     await p.waitForSelector(".clip");
+    await p.click(".welcome button");
     await p.evaluate(() => {
+      localStorage.previewHeight = "270";
       project.clips = project.clips.slice(0, 1);
       project.clips[0].len = 0.1;
       project.clips[0].transition = "None";
@@ -36,6 +38,10 @@ const assert = require("assert");
             : document.querySelector("#toast").textContent;
         },
         { height, ratio },
+      );
+      assert.equal(
+        await p.evaluate(() => Math.min(canvas.height, canvas.width)),
+        270,
       );
       if (typeof result === "string") throw Error(result);
       const path = "/tmp/motion-format-" + height + ".mp4";

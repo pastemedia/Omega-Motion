@@ -25,6 +25,35 @@ const { chromium } = require("playwright"),
     });
     await p.goto(process.env.EDITOR_URL || "http://127.0.0.1:8778");
     await p.waitForSelector(".clip");
+    await p.waitForSelector(".welcome");
+    await p.screenshot({ path: "dist/Dashboard.png" });
+    await p.click(".star");
+    await p.selectOption("#view", "Favourites");
+    assert.equal(await p.locator(".projectTile:visible").count(), 1);
+    await p.fill("#find", "unknown title");
+    assert.equal(await p.locator(".projectTile:visible").count(), 0);
+    await p.fill("#find", "");
+    await p.selectOption("#view", "Recovery");
+    await p.click(".welcome button");
+    await p.click("#layout");
+    await p.selectOption("#quality", "270");
+    assert.equal(await p.evaluate(() => canvas.height), 270);
+    await p.selectOption("#quality", "540");
+    await p.click("#cover");
+    await p.click("#projects");
+    await p.selectOption("#view", "Recovery");
+    const before = await p.evaluate(() => project.id);
+    await p.click(".projectTile:visible");
+    assert.notEqual(await p.evaluate(() => project.id), before);
+    await p.click("#layout");
+    await p.click("#rename");
+    await p.fill("#renameText", "Into the wild");
+    await p.click("#renameSave");
+    await p.click("#layout");
+    await p.click("#remember");
+    await p.waitForFunction(
+      () => !document.querySelector("#toast").textContent,
+    );
     await p.screenshot({ path: "dist/Studio.png" });
     await p.click("#theme");
     await p.waitForTimeout(220);
@@ -43,6 +72,30 @@ const { chromium } = require("playwright"),
     });
     await p.setViewportSize({ width: 390, height: 844 });
     await p.screenshot({ path: "dist/Phone.png" });
+    await p.evaluate(() => {
+      const stage = document.querySelector("#stage"),
+        before = t;
+      function dispatch(type, x) {
+        const touches = x
+          ? [
+              new Touch({
+                identifier: 1,
+                target: stage,
+                clientX: x,
+                clientY: 100,
+              }),
+            ]
+          : [];
+        stage.dispatchEvent(
+          new TouchEvent(type, { touches, cancelable: true }),
+        );
+      }
+      dispatch("touchstart", 80);
+      dispatch("touchmove", 150);
+      dispatch("touchend");
+      if (t <= before) throw Error("Swipe did not seek");
+      seek(before);
+    });
     await p.click("[data-open=library]");
     await p.waitForSelector("#import");
     await p.click("#stage", { position: { x: 365, y: 100 } });
@@ -53,11 +106,21 @@ const { chromium } = require("playwright"),
     await p.waitForFunction(() => localStorage.effectPacks?.includes("Coast"));
     await p.click("#projects");
     await p.click("#new");
+    await p.click("#create");
     await p.setInputFiles("#files", "/tmp/clip.mp4");
     await p.waitForSelector(".clip.video");
     await p.waitForSelector(".clip.video .frames canvas");
     await p.waitForFunction(
       () => assets.values().next().value.frames.length === 10,
+    );
+    const tile = p.locator("#bin .tile:has(i)").first();
+    await tile.hover({ position: { x: 2, y: 8 } });
+    assert(
+      await tile.evaluate(
+        (el) =>
+          el.querySelector("img").src ===
+          assets.values().next().value.frames[0],
+      ),
     );
     await p.evaluate(() => {
       const c = current(),
@@ -115,6 +178,7 @@ const { chromium } = require("playwright"),
     await (await file).saveAs("/tmp/demo.omotion");
     await p.click("#projects");
     await p.click("#new");
+    await p.click("#create");
     await p.setInputFiles("#files", "/tmp/demo.omotion");
     await p.waitForSelector(".clip.video");
     await p.reload();
