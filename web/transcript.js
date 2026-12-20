@@ -1,0 +1,162 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+function rippleSegment(start, stop) {
+  const clips = [];
+  for (const c of project.clips) {
+    const last = c.at + c.len;
+    if (last <= start) {
+      clips.push(c);
+      continue;
+    }
+    if (c.at >= stop) {
+      clips.push({ ...c, at: c.at - (stop - start) });
+      continue;
+    }
+    if (c.at < start) clips.push({ ...c, len: start - c.at });
+    if (last > stop) {
+      const d = stop - c.at;
+      clips.push({
+        ...structuredClone(c),
+        id: uid(),
+        at: start,
+        len: last - stop,
+        offset: sourceTime(c, d),
+        speed: c.speed + (c.ramp || 0) * d,
+        keyframes: c.keyframes.map((k) => ({ ...k, time: k.time - d })),
+      });
+    }
+  }
+  checkpoint();
+  project.clips = clips;
+  selected = null;
+  t = start;
+  refresh();
+}
+function suggestFootage(text) {
+  const words = new Set(
+    text
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((s) => s.length > 2),
+  );
+  const score = (a) =>
+    a.file.name
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((s) => words.has(s)).length;
+  return [...assets.values()]
+    .filter((a) => a.kind !== "audio" && score(a))
+    .sort((a, b) => score(b) - score(a))[0];
+}
+function transcript() {
+  const lines = project.clips
+    .filter((c) => c.kind === "text" && (c.caption || c.y === 36))
+    .sort((a, b) => a.at - b.at);
+  modal(
+    "Transcript",
+    '<p>Use Auto captions or import SRT first. Cut removes the caption interval across all tracks. Undo restores it. Suggestions match words in local media filenames.</p><div id="lines"></div>',
+  );
+  for (const line of lines) {
+    const row = document.createElement("div"),
+      field = document.createElement("input");
+    field.value = line.text;
+    field.className = "wide";
+    field.setAttribute("aria-label", "Caption at " + fmt(line.at));
+    row.append(field);
+    function action(title, fn) {
+      const b = document.createElement("button");
+      b.textContent = title;
+      b.onclick = fn;
+      row.append(b);
+    }
+    action(fmt(line.at), () => {
+      $("#modal").close();
+      selected = line.id;
+      seek(line.at);
+      inspector();
+    });
+    action("Save text", () => {
+      checkpoint();
+      line.text = field.value;
+      refresh();
+      transcript();
+    });
+    const a = suggestFootage(line.text);
+    if (a)
+      action("Overlay " + a.file.name, () => {
+        const c = {
+          ...baseClip(a.kind, line.at, 1, Math.min(line.len, a.len)),
+          asset: a.id,
+          volume: 0,
+        };
+        checkpoint();
+        project.clips.push(c);
+        refresh();
+        $("#modal").close();
+        seek(line.at);
+      });
+    action("Cut " + line.len.toFixed(1) + "s", () => {
+      rippleSegment(line.at, line.at + line.len);
+      transcript();
+    });
+    $("#lines").append(row, document.createElement("hr"));
+  }
+}
+async function speechModels() {
+  const file = await request(store("media").get("vosk-language"));
+  modal(
+    "Local models",
+    '<p>Bundled models include English speech recognition, portrait segmentation, 3× restoration and speech cleanup.</p><p id="language"></p><input aria-label="Vosk model archive" type="file" id="languageFile" accept=".gz"><button class="wide" id="defaultVoice">Restore bundled English</button>',
+  );
+  $("#language").textContent = file
+    ? "Installed speech pack · " + file.name
+    : "Bundled English";
+  async function update(next) {
+    try {
+      const s = store("media", true);
+      await request(
+        next ? s.put(next, "vosk-language") : s.delete("vosk-language"),
+      );
+      if (speechPack) URL.revokeObjectURL(speechPack);
+      speechPack = next ? URL.createObjectURL(next) : null;
+      await speechModels();
+    } catch (e) {
+      toast(e.message);
+    }
+  }
+  $("#languageFile").onchange = (e) => {
+    const f = e.target.files[0];
+    if (f?.name.endsWith(".tar.gz")) update(f);
+    else toast("Choose a Vosk .tar.gz archive");
+  };
+  $("#defaultVoice").onclick = () => update(null);
+}
+async function stereoParts() {
+  const c = current();
+  if (!c?.asset) throw Error("Select stereo audio or video");
+  const buffer = await ac.decodeAudioData(
+    await assets.get(c.asset).file.arrayBuffer(),
+  );
+  if (buffer.numberOfChannels < 2) throw Error("Stereo audio required");
+  const left = buffer.getChannelData(0),
+    right = buffer.getChannelData(1);
+  for (const [name, sign] of [
+    ["Centre", 1],
+    ["Sides", -1],
+  ]) {
+    const samples = new Float32Array(Math.floor(buffer.duration * 48000));
+    for (let i = 0; i < samples.length; i++) {
+      const j = Math.floor((i * buffer.sampleRate) / 48000);
+      samples[i] = (left[j] + sign * right[j]) * 16383;
+    }
+    const file = new File([monoWav(samples)], name + ".wav", {
+      type: "audio/wav",
+    });
+    const id = uid();
+    await loadAsset(file, id);
+    await request(store("media", true).put(file, id));
+    project.assets.push(id);
+  }
+  library();
+  save();
+  toast("Centre and sides added to Media");
+}

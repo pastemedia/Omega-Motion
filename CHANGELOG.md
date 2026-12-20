@@ -56,3 +56,7 @@ For optional desktop finishing with an installed FFmpeg, compile `c++ -std=c++17
 ## 1.3 • Studio collection
 
 Choose Tools → Studio collection for 1,550 procedural variations across nine categories. These combine 100 entrance timings, 100 title designs, 100 colour grades, 150 effects, 100 ribbons, 300 synthesized sounds, 100 short music loops, 500 symbol and colour combinations and 100 sample-based templates. These are parameter combinations, not individually recorded or hand-drawn assets. Symbol rendering varies by device. Listen before adding audio. Templates create separate editable projects.
+
+## 1.4 • Local speech and editing
+
+Tools → Transcript edits captions, cuts their time ranges across all layers and suggests overlays from matching local filenames. Local models persists a Vosk language archive and can restore bundled English. Stereo centre and sides produces two mono library assets from a stereo source. This is mid-side processing. It cannot isolate arbitrary instruments. Existing portrait cutout, patch fill and restoration remain available. Generative inpainting, general rotoscoping and neural music separation are outstanding.

@@ -795,6 +795,8 @@ async function boot() {
     opening.result.createObjectStore("media");
   };
   db = await request(opening);
+  const installed = await request(store("media").get("vosk-language"));
+  if (installed) speechPack = URL.createObjectURL(installed);
   const first = !localStorage.last;
   await activate(
     (localStorage.last &&

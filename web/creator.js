@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 function actions() {
   const buttons = [
+    ["Transcript", transcript],
+    ["Local models", speechModels],
+    ["Stereo centre and sides", stereoParts],
     ["Studio collection", collection],
     ["Render queue", queuePanel],
     ["Layer graph", nodeStudio],

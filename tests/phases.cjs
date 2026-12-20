@@ -53,6 +53,16 @@ const { chromium } = require("playwright"),
     await p.selectOption("#category", "Stickers");
     await p.click("#choices button");
     assert(await p.evaluate(() => current().text === marks[0]));
+    await p.evaluate(() => {
+      project.clips = [{...baseClip("scene", 0, 0, 5),scene:0}];
+      captions([[1, 2, "sample line"]]);
+      transcript();
+    });
+    await p.click("#lines button:last-child");
+    assert(
+      await p.evaluate(() => end() === 4 && project.clips[1].offset === 2),
+    );
+    await p.click("#close");
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

@@ -402,6 +402,7 @@ function captions(rows) {
           ...baseClip("text", a, 2, b - a),
           text,
           font: 4.6,
+          caption: true,
           y: 36,
         });
   });
