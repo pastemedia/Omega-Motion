@@ -138,6 +138,8 @@ async function unpack(file) {
       (c.kind !== "video" || !validSubject(c.subject))
     )
       throw Error("Invalid motion path");
+    if (c.privacy !== undefined && !validPrivacy(c.privacy, c))
+      throw Error("Invalid privacy settings");
     if (c.colour !== undefined && (!validColour(c.colour) || !canGrade(c)))
       throw Error("Invalid colour settings");
     if (!validCaption(c)) throw Error("Invalid subtitle style or timing");
@@ -525,7 +527,10 @@ function exportMenu() {
     return toast("Video recording unavailable in this browser");
   modal(
     "Export video",
-    "<p>" +
+    (project.clips.some((c) => c.privacy)
+      ? "<p>Privacy masks active. Review the exported video for missed details before sharing. Project packs contain original media.</p>"
+      : "") +
+      "<p>" +
       escapeHTML(project.name) +
       " · " +
       project.ratio +

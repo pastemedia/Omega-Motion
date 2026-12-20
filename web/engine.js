@@ -338,12 +338,20 @@ function draw() {
           enhanced.has(c.id) ? raw.width / sw : 1,
           f * Math.max(1, scale),
         );
-        const input = colourPass(
+        const coloured = colourPass(
           source,
           c,
           Math.max(1, Math.round(sw * ratio)),
           Math.max(1, Math.round(sh * ratio)),
           local,
+        );
+        const input = privacyPass(
+          coloured,
+          e,
+          c,
+          local,
+          Math.max(1, Math.round(sw * ratio)),
+          Math.max(1, Math.round(sh * ratio)),
         );
         const copies = c.shutter && c.keyframes.length > 1 ? 6 : 1;
         for (let i = copies - 1; i >= 0; i--) {

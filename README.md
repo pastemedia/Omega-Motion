@@ -1,13 +1,28 @@
-# Omega Motion 2.6.0-preview.1 • developer preview
+# Omega Motion 2.7.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.6.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.7.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
 
-## New in the 2.6 preview
+## New in the 2.7 preview
+
+![Privacy panel with a mosaic over a sample plate](docs/Privacy.png)
+
+Select a video or image and choose **Tools → Privacy**. Use the source preview to position masks. Scrub the video to check coverage. Apply saves one undoable edit.
+
+- **Faces** and **Plates** detect regions locally on each frame. Short-range faces and wide, single-line plates work best. Small, angled, dark or partially hidden targets can be missed. Unrelated details may be covered.
+- **Background** uses portrait segmentation. Choose Blur and adjust Intensity. Check hair and edges against the background.
+- **Box** and **Ellipse** let you cover missed details. Tap to position a region and use the sliders to resize it. For motion, save a path with **Motion tracker → Path only**, then enable **Follow path** on a manual mask. Each clip supports one shared path and up to 32 manual masks.
+- **Blur**, **Pixelate** and **Mosaic** reduce detail. **Solid** covers the region. Feather softens the boundary.
+
+**Before sharing**, use a generously sized solid mask with zero feather for sensitive details. Check the entire exported video, especially around cuts and fast motion. Preview proxies may produce different detections from full-resolution exports. Source files, thumbnails and packed projects can still reveal the original content.
+
+[Phone layout](docs/PrivacyPhone.png) · Automatic detection runs on the device and may slow playback. Try a short 540p export first.
+
+## Motion tracker
 
 ![Motion tracker with the spotlight and confidence strip](docs/Tracking.png)
 
@@ -60,7 +75,7 @@ To correct just part of a shot, select an ellipse, box or gradient under Mask. S
 
 Open **Titles → Motion packs** to preview 16 editable graphics across four original design packs. Add an intro, lower third or chapter card at the playhead. Place a transition over a cut. Choose New starter for a separate editable sample project in the current aspect ratio.
 
-[Watch the 28-second showcase](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.6.0-preview.1/docs/Motion-Packs.mp4) · [Desktop gallery](docs/MotionPacks.png) · [Phone layout](docs/MotionPhone.png)
+[Watch the 28-second showcase](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.7.0-preview.1/docs/Motion-Packs.mp4) · [Desktop gallery](docs/MotionPacks.png) · [Phone layout](docs/MotionPhone.png)
 
 ## Caption Studio
 

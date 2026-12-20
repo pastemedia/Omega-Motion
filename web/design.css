@@ -834,3 +834,68 @@ dialog:has(#tracker) {
   border-radius: 4px;
   cursor: pointer;
 }
+dialog:has(#privacyDesk) {
+  width: min(968px, 96vw);
+  max-height: 94dvh;
+}
+#privacyDesk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+  gap: 22px;
+  margin: 16px 0;
+}
+#privacyDesk [hidden] {
+  display: none;
+}
+#privateFrame {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 48dvh;
+  margin: auto;
+  border-radius: 12px;
+  cursor: crosshair;
+}
+#privacyDesk .row {
+  margin: 12px 0;
+}
+#privacyDesk p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+#privacyDesk #privacyStatus {
+  color: var(--blue);
+}
+#privacyDesk .row button {
+  padding: 8px 10px;
+}
+#privacyAuto button {
+  flex: 1;
+}
+#privacyMasks select,
+#privacyTime {
+  min-width: 0;
+}
+#privateClock {
+  font: 11px monospace;
+}
+@media (max-width: 740px) {
+  #privacyDesk {
+    display: block;
+  }
+  #privateFrame {
+    max-height: 26dvh;
+  }
+  dialog:has(#privacyDesk) {
+    padding: 12px;
+  }
+  #privacyDesk .row button {
+    padding: 7px;
+  }
+  #privacyDesk label {
+    margin: 8px 0;
+  }
+}

@@ -59,6 +59,13 @@ function actions() {
     ["Smart reframe", reframe, "Design", "sparkles", "vertical portrait crop"],
     ["Patch object", removeRegion, "Design", "sparkles", ""],
     ["AI upscale", setUpscale, "Design", "sparkles", ""],
+    [
+      "Privacy",
+      privacyStudio,
+      "Design",
+      "sparkles",
+      "blur pixelate mosaic face plate background redact mask tracking",
+    ],
     ["Portrait cutout", cutout, "Design", "sparkles", "remove background"],
     ["Stabilize", () => trackSubject("Stabilize"), "Design", "sparkles", ""],
     ["Podcast mix", podcastMix, "Audio", "music", ""],
@@ -329,6 +336,7 @@ function extract() {
     const audio = { ...structuredClone(c), kind: "audio", track: 3, id: uid() };
     delete audio.colour;
     delete audio.subject;
+    delete audio.privacy;
     project.clips.push(audio);
     c.volume = 0;
     selected = audio.id;

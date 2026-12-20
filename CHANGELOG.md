@@ -123,3 +123,11 @@ Select a video, open **Tools → Motion tracker**, tap a distinct detail on the 
 Tracking uses local image patches. Fast movement, occlusion and repeating patterns can cause drift. Review the result before applying. Spotlight replaces the Colour Studio grade. Titles use independent position keys.
 
 [Desktop](https://github.com/pastemedia/Omega-Motion/blob/v2.6.0-preview.1/docs/Tracking.png) · [Phone](https://github.com/pastemedia/Omega-Motion/blob/v2.6.0-preview.1/docs/TrackingPhone.png)
+
+## 2.7 • Privacy tools
+
+Select a video or image and open **Tools → Privacy**. Detect faces or licence plates offline, blur portrait backgrounds, or place manual boxes and ellipses. Choose Blur, Pixelate, Mosaic or Solid. Use **Follow path** with a saved Motion tracker path.
+
+**Review every exported frame before sharing.** Detection and tracking can miss targets or cover unrelated areas. The plate detector is designed for wide, single-line plates. For sensitive details, use an oversized solid cover with zero feather. Project packs include unmodified source media.
+
+[Desktop](https://github.com/pastemedia/Omega-Motion/blob/v2.7.0-preview.1/docs/Privacy.png) · [Phone](https://github.com/pastemedia/Omega-Motion/blob/v2.7.0-preview.1/docs/PrivacyPhone.png)

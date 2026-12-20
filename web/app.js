@@ -121,6 +121,7 @@ async function activate(p) {
     URL.revokeObjectURL(a.url);
     if (a.proxy) URL.revokeObjectURL(a.proxy);
   }
+  for (const c of p.clips) if (c.privacy) await preparePrivacy(c.privacy);
   if (p.clips.some((c) => c.cutout)) await portraitModel();
   assets.clear();
   undo = [];

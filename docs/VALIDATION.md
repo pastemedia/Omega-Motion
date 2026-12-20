@@ -71,3 +71,9 @@ The Linux Chromium test in tests/match.cjs captures a graded still, reopens Matc
 The Linux Chromium test in tests/tracking.cjs generates one second of H.264 footage with a small moving target. It checks low-confidence pausing on a plain area, Cancel, tracking across the shot, 360-pixel phone layout, confidence strip seeking, manual correction, invalid timestamps, undo, redo, Pack, reopening and reuse for title keys.
 
 FFmpeg decodes the spotlight MP4 at 0.25 and 0.75 seconds. The test samples two background locations just below the motion path. It requires the brighter location to switch sides by more than 35 green-channel levels. This synthetic test does not measure tracking accuracy on real scenes or performance on physical devices.
+
+## 2.7 preview
+
+The Linux Chromium test in tests/privacy.cjs draws a synthetic plate and verifies automatic detection, mobile layout, background model loading, Cancel, Apply, tracked mask editing, undo, redo and project reopening. FFmpeg decodes an exported frame and checks that a solid mask covers the plate while a sample of sky stays bright. A second export uses a saved path on a uniform clip. The dark location must move between 0.25 and 0.75 seconds.
+
+During development the detector placed an ellipse on the [MediaPipe portrait](https://storage.googleapis.com/mediapipe-assets/portrait.jpg). Plate boxes overlapped the labelled plate in images eu1 through eu6 from [OpenALPR benchmarks](https://github.com/openalpr/benchmarks/tree/master/endtoend/eu). These examples informed tuning and are not an independent accuracy benchmark. The fixtures are not bundled. Detection can miss targets and produce false positives. Always review the delivered video.
