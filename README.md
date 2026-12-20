@@ -1,11 +1,24 @@
-# Omega Motion 3.1.0-preview.1 • developer preview
+# Omega Motion 3.2.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.1.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.2.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
+
+## 3.2 • Multicam and compound editing
+
+- **Switch camera** shows overlapping video sources side by side. Scrub and tap an angle at each cut, remove unwanted marks and apply the sequence in one edit. Switching pictures leaves all angles audible. Use the mixer to choose the audio.
+- **Compound clip** collapses selected clips into one movable block. Open it to edit the original layers, return with Main timeline or choose Unpack. This preview supports one nesting level and uses the project clock and tracks. Creating a compound or applying multicam cuts turns off magnetic mode to preserve sync.
+- **Audio ducking** analyses the voice track and lowers music above a chosen threshold. Set reduction, lead-in and recovery. Run analysis again after changing voice timing. The detector measures audio level and can also respond to non-speech sounds.
+- **Title designer** previews Rise, Pop and Fade animations with adjustable typeface, size, colours and timing.
+- **LUT browser** compares imported 3D .cube files on the selected source thumbnail. LUTs stay in the project and require WebGL 2.
+- **Render queue** supports pausing after the current MP4, prioritising a waiting job and retrying a cancelled or failed job. Keep the app open and save completed videos before closing it.
+
+[Multicam viewer](docs/Multicam.png) · [Phone](docs/MulticamPhone.png) · [Animated title designer](docs/Designer.png)
+
+Open **Tools** and search for the names above. For multicam, align the clips on separate tracks first. Place the playhead where the angles overlap. The viewer shows the source footage before effects and ends at the first angle's out point. For titles, select a designer title to revise it, or select another clip to create a new title.
 
 ## 3.1 • Timeline, motion and audio
 

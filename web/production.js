@@ -1,0 +1,522 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Keep member clips in the render plan. The parent timeline collapses each sequence.
+let insideSequence = null;
+function compoundMenu() {
+  if (insideSequence) return leaveSequence();
+  modal(
+    "Compound clip",
+    '<p>Choose two or more layers. They keep their timing and track positions. Open the compound to edit its timeline.</p><input class="wide" id="seqName" maxlength="48" placeholder="Sequence name"><div id="members"></div><button id="nest" class="wide primary">Create compound</button>',
+  );
+  const options = [];
+  for (const c of project.clips.filter((c) => !c.sequence)) {
+    const row = document.createElement("label"),
+      check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = c.at <= t && t < c.at + c.len;
+    row.append(check, document.createTextNode(fmt(c.at) + " · " + label(c)));
+    $("#members").append(row);
+    options.push([check, c]);
+  }
+  $("#nest").onclick = () => {
+    const members = options
+      .filter(([check]) => check.checked)
+      .map(([, c]) => c);
+    if (members.length < 2) return toast("Select at least two clips");
+    const id = uid(),
+      name = $("#seqName").value.trim() || "Sequence";
+    $("#modal").close();
+    edit(() => {
+      project.magnetic = false;
+      selected = null;
+      for (const c of members) {
+        c.sequence = id;
+        c.sequenceName = name;
+      }
+    });
+  };
+}
+function leaveSequence(unpack = false) {
+  const id = insideSequence;
+  insideSequence = null;
+  selected = null;
+  if (unpack)
+    edit(() => {
+      for (const c of project.clips)
+        if (c.sequence === id) {
+          delete c.sequence;
+          delete c.sequenceName;
+        }
+    });
+  else refresh();
+}
+function sequenceTools(btn) {
+  if (!project.clips.some((c) => c.sequence === insideSequence))
+    insideSequence = null;
+  if (insideSequence) {
+    btn(
+      "layers",
+      "Return to main timeline",
+      () => leaveSequence(),
+      "Main timeline",
+    );
+    btn("layers", "Unpack compound", () => leaveSequence(true), "Unpack");
+  }
+}
+function sequenceBlocks(box) {
+  if (insideSequence) return;
+  for (const id of new Set(
+    project.clips.filter((c) => c.sequence).map((c) => c.sequence),
+  )) {
+    const clips = project.clips.filter((c) => c.sequence === id);
+    const row = document.createElement("div");
+    row.className = "lane compoundLane";
+    row.innerHTML = "<b>Sequence</b>";
+    box.append(row);
+    const at = Math.min(...clips.map((c) => c.at)),
+      len = Math.max(...clips.map((c) => c.at + c.len)) - at;
+    const b = document.createElement("button");
+    b.className = "clip compound";
+    b.style.left = 85 + zoom * at + "px";
+    b.style.width = Math.max(16, len * zoom) + "px";
+    b.textContent = "▤ " + clips[0].sequenceName + " · " + clips.length;
+    b.title = "Open sequence or drag to move all layers";
+    b.onpointerdown = (e) => {
+      pause();
+      b.setPointerCapture(e.pointerId);
+      let delta = 0;
+      b.onpointermove = (v) => {
+        delta = Math.max(-at, (v.clientX - e.clientX) / zoom);
+        b.style.left = 85 + (at + delta) * zoom + "px";
+      };
+      b.onpointercancel = () => lanes();
+      b.onpointerup = () => {
+        if (Math.abs(delta * zoom) < 5) {
+          b.style.left = 85 + zoom * at + "px";
+          return;
+        }
+        checkpoint();
+        project.magnetic = false;
+        for (const c of clips) c.at += delta;
+        refresh();
+      };
+    };
+    b.onclick = () => {
+      if (!b.isConnected) return;
+      insideSequence = id;
+      selected = clips[0].id;
+      t = at;
+      refresh();
+    };
+    row.append(b);
+  }
+}
+function multicam() {
+  const clips = project.clips.filter(
+    (c) =>
+      c.kind === "video" &&
+      !project.mute.includes(c.track) &&
+      c.at <= t &&
+      t < c.at + c.len,
+  );
+  if (clips.length < 2)
+    throw Error("Stack at least two videos at the playhead");
+  const start = t,
+    stop = Math.min(...clips.map((c) => c.at + c.len));
+  if (stop - start < 0.05) throw Error("Move earlier in the overlap");
+  modal(
+    "Multicam",
+    '<p>Scrub the overlap and tap an angle to mark a cut. Audio stays continuous on all tracks.</p><div id="angles" class="grid"></div><label><input id="angleTime" type="range" step=".001"><output></output></label><div id="switches"></div><button class="primary wide" id="applyAngles">Apply cuts</button>',
+  );
+  const slider = $("#angleTime"),
+    cuts = [];
+  slider.min = start;
+  slider.max = stop - 0.04;
+  slider.value = start;
+  const videos = clips.map((c, i) => {
+    const b = document.createElement("button"),
+      v = document.createElement("video");
+    v.src = assets.get(c.asset).url;
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = "auto";
+    b.append(v, document.createTextNode(i + 1 + " · " + label(c)));
+    $("#angles").append(b);
+    b.onclick = () => {
+      const time = +slider.value;
+      const near = cuts.findIndex((x) => Math.abs(x.time - time) < 0.04);
+      if (near >= 0) cuts.splice(near, 1);
+      cuts.push({ time, i });
+      cuts.sort((a, b) => a.time - b.time);
+      update();
+    };
+    return v;
+  });
+  function update() {
+    const time = +slider.value;
+    slider.nextElementSibling.textContent = fmt(time);
+    videos.forEach((v, i) => {
+      v.currentTime = sourceTime(clips[i], time - clips[i].at);
+      v.parentElement.classList.toggle(
+        "active",
+        cuts.filter((x) => x.time <= time).at(-1)?.i === i,
+      );
+    });
+    $("#switches").replaceChildren();
+    cuts.forEach((cut, index) => {
+      const b = document.createElement("button");
+      b.textContent = fmt(cut.time) + " · " + (cut.i + 1) + " ×";
+      b.onclick = () => {
+        cuts.splice(index, 1);
+        update();
+      };
+      $("#switches").append(b);
+    });
+    $("#applyAngles").disabled = !cuts.length;
+  }
+  slider.oninput = update;
+  update();
+  $("#applyAngles").onclick = () => {
+    $("#modal").close();
+    edit(() => {
+      project.magnetic = false;
+      clips.forEach((c, index) => {
+        const original = structuredClone(c);
+        const points = [
+          ...new Set([c.at, ...cuts.map((x) => x.time), stop, c.at + c.len]),
+        ].sort((a, b) => a - b);
+        for (let j = 0; j < points.length - 1; j++) {
+          const at = points[j],
+            a = at - original.at,
+            b = points[j + 1] - original.at;
+          const part = j ? structuredClone(original) : c;
+          if (j) {
+            part.id = uid();
+            delete part.join;
+            part.transition = "None";
+            project.clips.push(part);
+          }
+          Object.assign(
+            part,
+            {
+              at,
+              len: b - a,
+              offset: sourceTime(original, a),
+              speed: clipRate(original, a),
+            },
+            rateSlice(original, a, b),
+          );
+          part.keyframes.forEach((k) => (k.time -= a));
+          if (original.beats)
+            part.beats = original.beats
+              .filter((x) => x >= a && x < b)
+              .map((x) => x - a);
+          const cut = cuts.find((x) => x.time === at);
+          if (cut) {
+            part.angleHidden = cut.i !== index;
+            if (!part.angleHidden) selected = part.id;
+          }
+        }
+      });
+      t = cuts.at(-1).time;
+    });
+  };
+}
+function paintTitle(g, c, w, h, local) {
+  const style = c.titleDesign,
+    span = Math.min(c.len / 2, style.duration);
+  const f = clamp(Math.min(local, c.len - local) / span, 0, 1),
+    ease = (1 - f) ** 3;
+  g.save();
+  g.globalAlpha *= 1 - ease;
+  if (style.motion === "Rise") g.translate(0, ease * h * 0.14);
+  if (style.motion === "Pop") g.scale(1 - ease * 0.55, 1 - ease * 0.55);
+  const size = (Math.min(w, h) * c.font) / 100;
+  g.font =
+    "700 " +
+    size +
+    "px " +
+    (style.face === "Serif"
+      ? "Georgia,serif"
+      : style.face === "Mono"
+        ? "monospace"
+        : "Arial");
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillStyle = c.color;
+  const width = Math.min(w * 0.88, g.measureText(c.text).width);
+  g.fillText(c.text, 0, 0, w * 0.88);
+  g.fillStyle = style.accent;
+  g.fillRect(
+    -width / 2,
+    size * 0.72,
+    width * (1 - ease),
+    Math.max(2, size * 0.055),
+  );
+  g.restore();
+}
+function titleDesigner() {
+  const old = current()?.titleDesign ? current() : null;
+  const draft = old
+    ? structuredClone(old)
+    : {
+        ...baseClip("text", t, 2, 4),
+        text: "Your story",
+        font: 10,
+        transition: "None",
+        titleDesign: {
+          motion: "Rise",
+          face: "Sans",
+          duration: 0.6,
+          accent: "#5ca7ff",
+        },
+      };
+  modal(
+    "Title designer",
+    '<canvas id="titlePreview" width="640" height="360"></canvas><input id="headline" class="wide" maxlength="160" aria-label="Headline"><label>Animation<select id="animation"><option>Rise</option><option>Pop</option><option>Fade</option></select></label><label>Typeface<select id="typeface"><option>Sans</option><option>Serif</option><option>Mono</option></select></label><label>Text<input id="ink" type="color"></label><label>Underline<input id="accent" type="color"></label><label>Size<input id="titleSize" type="range" min="3" max="30"></label><label>Entrance / exit (s)<input id="timing" type="range" min=".1" max="2" step=".1"></label><button id="makeTitle" class="wide primary"></button>',
+  );
+  const preview = $("#titlePreview"),
+    g = preview.getContext("2d");
+  const [w, h] = outputDimensions(360);
+  preview.width = w;
+  preview.height = h;
+  let tick = performance.now();
+  for (const [id, obj, key] of [
+    ["headline", draft, "text"],
+    ["animation", draft.titleDesign, "motion"],
+    ["typeface", draft.titleDesign, "face"],
+    ["ink", draft, "color"],
+    ["accent", draft.titleDesign, "accent"],
+    ["titleSize", draft, "font"],
+    ["timing", draft.titleDesign, "duration"],
+  ]) {
+    const field = $("#" + id);
+    field.value = obj[key];
+    field.oninput = () => {
+      obj[key] = field.type === "range" ? +field.value : field.value;
+      tick = performance.now();
+    };
+  }
+  function show() {
+    if (!preview.isConnected || !$("#modal").open) return;
+    g.fillStyle = "#141926";
+    g.fillRect(0, 0, w, h);
+    g.save();
+    g.translate(w / 2, h / 2);
+    paintTitle(g, draft, w, h, ((performance.now() - tick) / 1000) % draft.len);
+    g.restore();
+    requestAnimationFrame(show);
+  }
+  show();
+  $("#makeTitle").textContent = old ? "Update title" : "Insert title";
+  $("#makeTitle").onclick = () => {
+    if (!draft.text.trim()) return toast("Enter a headline");
+    $("#modal").close();
+    if (old) edit(() => Object.assign(old, draft));
+    else add(draft);
+  };
+}
+function lutBrowser() {
+  const c = current();
+  if (!c || !["video", "image"].includes(c.kind))
+    throw Error("Select a video or image first");
+  const asset = assets.get(c.asset);
+  modal(
+    "LUT browser",
+    '<p>Compare colour on the source thumbnail. Import standard 3D .cube files to keep them in this project.</p><input type="file" id="cubeFiles" multiple accept=".cube"><div class="grid" id="cubeGrid"></div>',
+  );
+  const source = new Image();
+  source.src = asset.thumb;
+  const grid = $("#cubeGrid");
+  async function paint() {
+    await source.decode();
+    if (!grid.isConnected) return;
+    grid.replaceChildren();
+    for (const id of ["", ...Object.keys(project.luts || {})]) {
+      const button = document.createElement("button"),
+        image = document.createElement("canvas");
+      image.width = 192;
+      image.height = 108;
+      const frame = id ? grade(source, { lut: id }, 192, 108) : source;
+      if (id && !gpu) {
+        toast("WebGL 2 required for LUTs");
+        return;
+      }
+      image.getContext("2d").drawImage(frame, 0, 0, 192, 108);
+      button.append(
+        image,
+        document.createTextNode(
+          id ? project.luts[id].name || "Imported LUT" : "Original",
+        ),
+      );
+      button.classList.toggle("active", (c.lut || "") === id);
+      button.onclick = () => {
+        edit(() => {
+          if (id) c.lut = id;
+          else delete c.lut;
+        });
+        $("#modal").close();
+      };
+      grid.append(button);
+    }
+  }
+  $("#cubeFiles").onchange = async (e) => {
+    const files = [...e.target.files];
+    try {
+      const cubes = [];
+      for (const f of files) {
+        if (f.size > 16000000) throw Error("LUT file too large");
+        cubes.push({ ...parseCube(await f.text()), name: f.name });
+      }
+      if (!grid.isConnected || !$("#modal").open) return;
+      edit(() => {
+        project.luts ??= {};
+        for (const cube of cubes) project.luts[uid()] = cube;
+      });
+      await paint();
+    } catch (err) {
+      toast(err.message);
+    }
+  };
+  paint().catch((e) => toast(e.message));
+}
+function duckGain(track, time) {
+  const d = project.duck;
+  if (
+    !d ||
+    d.target !== track ||
+    project.mute.includes(d.voice) ||
+    !trackGain(d.voice)
+  )
+    return 1;
+  let lo = 0,
+    hi = d.regions.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (d.regions[mid][1] + d.release < time) lo = mid + 1;
+    else hi = mid;
+  }
+  const region = d.regions[lo];
+  if (!region) return 1;
+  const amount = clamp(
+    Math.min(
+      1 + (time - region[0]) / d.attack,
+      1 + (region[1] - time) / d.release,
+    ),
+    0,
+    1,
+  );
+  return 1 - amount * (1 - 10 ** (-d.depth / 20));
+}
+function scheduleDucking(audio, destination, c) {
+  const d = project.duck;
+  if (!d || d.target !== c.track) return destination;
+  const node = audio.createGain(),
+    end = c.at + c.len;
+  node.connect(destination);
+  node.gain.setValueAtTime(duckGain(c.track, c.at), c.at);
+  for (const [a, b] of d.regions)
+    for (const time of [a - d.attack, a, b, b + d.release]) {
+      if (time > c.at && time < end)
+        node.gain.linearRampToValueAtTime(duckGain(c.track, time), time);
+    }
+  node.gain.linearRampToValueAtTime(duckGain(c.track, end), end);
+  return node;
+}
+function duckPanel() {
+  modal(
+    "Audio ducking",
+    '<p>Analyse the voice track to lower music during loud passages. Reanalyse after editing voice timing.</p><label>Voice<select id="voiceTrack"></select></label><label>Music<select id="bedTrack"></select></label><div id="duckParams"></div><p id="duckInfo" role="status"></p><button class="primary wide" id="analyseDuck">Analyse and apply</button><button id="clearDuck" class="wide">Remove ducking</button>',
+  );
+  for (const field of [$("#voiceTrack"), $("#bedTrack")])
+    project.tracks.forEach((name, i) => field.add(new Option(name, i)));
+  $("#voiceTrack").value = project.duck?.voice ?? 0;
+  $("#bedTrack").value = project.duck?.target ?? 3;
+  const fields = {};
+  for (const [key, title, min, max, step, val] of [
+    ["threshold", "Threshold (dBFS)", -60, -6, 1, -32],
+    ["depth", "Reduction (dB)", 1, 36, 1, 12],
+    ["attack", "Lead-in (s)", 0.01, 1, 0.01, 0.12],
+    ["release", "Recovery (s)", 0.05, 2, 0.05, 0.45],
+  ]) {
+    const label = document.createElement("label");
+    label.innerHTML = title + '<input type="range"><output></output>';
+    const input = (fields[key] = label.querySelector("input"));
+    Object.assign(input, { min, max, step, value: project.duck?.[key] ?? val });
+    input.oninput = () => (input.nextElementSibling.textContent = input.value);
+    input.oninput();
+    $("#duckParams").append(label);
+  }
+  const info = $("#duckInfo"),
+    button = $("#analyseDuck");
+  info.textContent = project.duck
+    ? project.duck.regions.length + " active regions"
+    : "";
+  $("#clearDuck").onclick = () => {
+    edit(() => delete project.duck);
+    $("#modal").close();
+  };
+  button.onclick = async () => {
+    const d = {
+      voice: +$("#voiceTrack").value,
+      target: +$("#bedTrack").value,
+      regions: [],
+    };
+    if (d.voice === d.target)
+      return (info.textContent = "Choose different tracks");
+    for (const key in fields) d[key] = +fields[key].value;
+    button.disabled = true;
+    info.textContent = "Analysing audio…";
+    try {
+      const regions = [];
+      for (const c of project.clips.filter(
+        (c) =>
+          c.track === d.voice &&
+          c.volume &&
+          !c.freeze &&
+          ["video", "audio"].includes(c.kind),
+      )) {
+        const buffer = await ac.decodeAudioData(
+          await assets.get(c.asset).file.arrayBuffer(),
+        );
+        const channels = Array.from(
+          { length: buffer.numberOfChannels },
+          (_, i) => buffer.getChannelData(i),
+        );
+        for (let i = 0; i < c.len; i += 0.05) {
+          const a = Math.floor(sourceTime(c, i) * buffer.sampleRate),
+            b = Math.min(
+              buffer.length,
+              Math.floor(
+                sourceTime(c, Math.min(i + 0.05, c.len)) * buffer.sampleRate,
+              ),
+            );
+          let power = 0;
+          for (const ch of channels)
+            for (let j = a; j < b; j += 4) power += ch[j] * ch[j];
+          if (
+            b > a &&
+            ((power * 4) / ((b - a) * channels.length)) *
+              (c.volume / 100) ** 2 >=
+              10 ** (d.threshold / 10)
+          )
+            regions.push([c.at + i, c.at + Math.min(c.len, i + 0.05)]);
+        }
+      }
+      for (const r of regions.sort((a, b) => a[0] - b[0])) {
+        const last = d.regions.at(-1);
+        if (last && r[0] - last[1] <= d.attack + d.release)
+          last[1] = Math.max(last[1], r[1]);
+        else d.regions.push(r);
+      }
+      if (!button.isConnected || !$("#modal").open) return;
+      if (!d.regions.length)
+        return (info.textContent = "No audio above threshold");
+      edit(() => (project.duck = d));
+      info.textContent = d.regions.length + " active regions · Applied";
+    } catch (err) {
+      info.textContent = "Cannot analyse this source. " + err.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+}

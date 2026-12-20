@@ -682,3 +682,90 @@ body #inspector {
 #reframe[hidden] {
   display: none;
 }
+.lane .clip.compound {
+  background: linear-gradient(115deg, #16646d, #265392);
+  padding: 6px 12px;
+  color: white;
+  text-align: left;
+  touch-action: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.lane .clip.angleOff {
+  opacity: 0.45;
+}
+#angles video,
+#titlePreview,
+#cubeGrid canvas {
+  display: block;
+  position: static;
+  width: 100%;
+  height: auto;
+  max-height: 33vh;
+  object-fit: contain;
+  border-radius: 9px;
+  margin: 0 auto 7px;
+  background: #131621;
+}
+#angles button,
+#cubeGrid button {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+#angles .active,
+#cubeGrid .active {
+  outline: 2px solid #57b6ff;
+}
+#members label {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+#members input {
+  width: auto;
+}
+#switches,
+#jobs .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+#jobs .row span {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+#duckParams input {
+  min-width: 0;
+  flex: 1;
+}
+#cubeFiles {
+  max-width: 100%;
+  margin: 12px 0;
+}
+#modal:has(#angles),
+#modal:has(#cubeGrid) {
+  width: min(720px, 94vw);
+}
+#modal #angles,
+#modal #cubeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#modal #angles button,
+#modal #cubeGrid button {
+  width: 100%;
+  white-space: nowrap;
+}
+#angleTime {
+  flex: 1;
+  min-width: 0;
+}
+#angleTime + output {
+  width: auto;
+  flex: 0 0 12ch;
+}

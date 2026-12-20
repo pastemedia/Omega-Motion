@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 const batchFrame = window !== top && location.hash === "#batch";
 const jobs = [];
-let activeJob;
+let activeJob,
+  queuePaused = false;
 async function runSnapshot(snapshot, settings, report) {
   db = await request(indexedDB.open("omega-motion", 1));
   await activate(structuredClone(snapshot));
@@ -17,7 +18,7 @@ function enqueue(settings) {
   queuePanel();
 }
 function advanceQueue() {
-  if (activeJob) return;
+  if (activeJob || queuePaused) return;
   const job = jobs.find((j) => j.state === "Waiting");
   if (!job) return;
   activeJob = job;
@@ -26,14 +27,15 @@ function advanceQueue() {
   frame.hidden = true;
   frame.title = "Video renderer";
   frame.src = "index.html#batch";
+  const attempt = (job.attempt = uid());
   job.cancel = () => finish("Cancelled");
   function finish(state) {
-    if (activeJob !== job) return;
+    if (activeJob !== job || job.attempt !== attempt) return;
     frame.remove();
     job.state = state;
     activeJob = null;
-    if ($("#jobs")) paintQueue();
     advanceQueue();
+    if ($("#jobs")) paintQueue();
   }
   frame.onload = async () => {
     try {
@@ -41,11 +43,12 @@ function advanceQueue() {
         job.snapshot,
         job.settings,
         (state) => {
+          if (activeJob !== job || job.attempt !== attempt) return;
           job.state = state;
           if ($("#jobs")) paintQueue();
         },
       );
-      if (activeJob !== job) return;
+      if (activeJob !== job || job.attempt !== attempt) return;
       if (!output) throw Error("Export interrupted");
       job.output = output;
       finish("Ready");
@@ -59,11 +62,22 @@ function advanceQueue() {
 function queuePanel() {
   modal(
     "Render queue",
-    '<p>Keep the app open. Save finished videos before closing. Jobs use the edit captured when added.</p><div id="jobs"></div>',
+    '<p>Keep the app open. Save finished videos before closing. Jobs use the edit captured when added.</p><button id="holdQueue" class="wide"></button><div id="jobs"></div>',
   );
   paintQueue();
 }
 function paintQueue() {
+  const toggle = $("#holdQueue");
+  toggle.textContent = queuePaused
+    ? "Resume queue"
+    : activeJob
+      ? "Pause after current job"
+      : "Pause queue";
+  toggle.onclick = () => {
+    queuePaused = !queuePaused;
+    advanceQueue();
+    paintQueue();
+  };
   const el = $("#jobs");
   el.replaceChildren();
   if (!jobs.length)
@@ -82,6 +96,25 @@ function paintQueue() {
       b.onclick = fn;
       row.append(b);
     }
+    if (
+      job.state === "Waiting" &&
+      jobs.find((j) => j.state === "Waiting") !== job
+    )
+      button("Run next", () => {
+        jobs.splice(jobs.indexOf(job), 1);
+        jobs.splice(
+          jobs.findIndex((j) => j.state === "Waiting"),
+          0,
+          job,
+        );
+        paintQueue();
+      });
+    if (job.state === "Cancelled" || job.state.startsWith("Failed"))
+      button("Retry", () => {
+        job.state = "Waiting";
+        advanceQueue();
+        paintQueue();
+      });
     if (job.output)
       button("Insert", () => insertRender(job).catch((e) => toast(e.message)));
     if (job.output)

@@ -21,7 +21,7 @@ function cutPairs() {
   const last = new Map(),
     pairs = [];
   for (const b of project.clips
-    .filter(visualClip)
+    .filter((c) => visualClip(c) && !c.angleHidden)
     .sort((x, y) => x.at - y.at)) {
     const a = last.get(b.track);
     if (
@@ -165,6 +165,7 @@ let cutSession = null;
 function cutButtons() {
   for (const el of all(".cutPoint")) el.remove();
   for (const { b } of cutPairs()) {
+    if ((b.sequence || null) !== insideSequence || b.angleHidden) continue;
     if (!b.join && !cutSession) continue;
     const row = $('.lane[data-track="' + b.track + '"]');
     if (!row) continue;

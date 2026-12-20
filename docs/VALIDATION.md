@@ -103,3 +103,9 @@ With a playback loop from 0.20 to 0.45 seconds, the test exports a one-second sc
 The Linux Chromium test in `tests/precision.cjs` drags both trim handles, undoes the first trim, snaps the second to the playhead and checks the next magnetic clip's position. It changes easing with a preset and pointer, rejects a duplicate shortcut, uses a reassigned shortcut and checks the 1080 × 1920 Reels / TikTok preset after reframing.
 
 The mixer test solos a separate track, checks stem isolation, then renders a two-second 440 Hz tone through the offline mixer with pan set fully right. The absolute 16-bit sample peaks were 0 left and 4274 right. It also checks the mixer for horizontal overflow at 360 pixels. Device audio latency and hardware encoding were not measured.
+
+## 3.2 preview
+
+The Linux Chromium workflow in `tests/production.cjs` stacks two video layers, marks two camera cuts and verifies source offsets. It checks the multicam viewer at a simulated width of 360 pixels, imports a 2 × 2 × 2 identity LUT and measures offline audio using a 440 Hz tone. The music stem peak after 12 dB of ducking was 0.251 of its original value.
+
+The same project receives a Pop title and a compound clip. The test opens the nested timeline, returns to the main timeline and reopens a portable pack. It pauses the queue, prioritises a job, resumes, cancels and retries. FFprobe counted 60 frames in the two-second 30 fps MP4. This checks the render workflow and duration. It does not establish hardware performance or gapless audio on real devices.

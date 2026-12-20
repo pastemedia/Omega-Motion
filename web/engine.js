@@ -226,14 +226,17 @@ function draw() {
         el.preservesPitch = !c.rates;
         el.playbackRate = clamp(clipRate(c, local), 0.25, 3);
         p.gain.gain.value =
-          held || c.freeze ? 0 : (fade * c.volume * trackGain(c.track)) / 100;
+          held || c.freeze
+            ? 0
+            : (fade * c.volume * trackGain(c.track) * duckGain(c.track, t)) /
+              100;
         p.pan.pan.value = stereoPosition(c);
         p.low.gain.value = c.bass;
         p.high.gain.value = c.treble;
         if (playing && !held && !c.freeze && el.paused && !el.ended)
           el.play().catch(() => {});
       }
-      if (c.kind === "audio") continue;
+      if (c.kind === "audio" || c.angleHidden) continue;
       const targetLayer = routed ? layer("T" + c.track) : ctx;
       g = pair ? cutLayer(c === pair.a ? 0 : 1, w, h) : targetLayer;
       g.save();
@@ -305,7 +308,8 @@ function draw() {
         if (c.colour) g.drawImage(colourPass(null, c, w, h, local), 0, 0);
         else scene(g, w, h, c.scene, local);
       }
-      if (c.graphic === "Motion") paintPack(g, c, w, h, local);
+      if (c.kind === "text" && c.titleDesign) paintTitle(g, c, w, h, local);
+      else if (c.graphic === "Motion") paintPack(g, c, w, h, local);
       else if (c.kind === "text" && c.subtitle) paintCaption(g, c, w, h, local);
       else if (c.kind === "text") {
         g.font =

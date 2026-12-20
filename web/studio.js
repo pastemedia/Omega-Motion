@@ -110,6 +110,26 @@ async function unpack(file) {
     throw Error("Invalid timeline markers");
   if (p.graph && !validGraph(p.graph, p.tracks.length))
     throw Error("Invalid layer graph");
+  const duck = p.duck;
+  if (
+    duck &&
+    (![duck.target, duck.voice].every(
+      (i) => Number.isInteger(i) && i >= 0 && i < p.tracks.length,
+    ) ||
+      ![duck.depth, duck.attack, duck.release].every(
+        (n) => Number.isFinite(n) && n > 0 && n <= 36,
+      ) ||
+      !Array.isArray(duck.regions) ||
+      !duck.regions.every(
+        (r) =>
+          Array.isArray(r) &&
+          r.length === 2 &&
+          r.every(Number.isFinite) &&
+          r[0] >= 0 &&
+          r[0] < r[1],
+      ))
+  )
+    throw Error("Invalid ducking settings");
   const ids = new Map();
   for (const m of p.media) {
     if (
@@ -157,6 +177,20 @@ async function unpack(file) {
       throw Error("Invalid privacy settings");
     if (c.colour !== undefined && (!validColour(c.colour) || !canGrade(c)))
       throw Error("Invalid colour settings");
+    if (
+      c.sequence !== undefined &&
+      (typeof c.sequence !== "string" ||
+        !c.sequence ||
+        typeof c.sequenceName !== "string")
+    )
+      throw Error("Invalid sequence");
+    if (
+      c.titleDesign &&
+      (!Number.isFinite(c.titleDesign.duration) ||
+        c.titleDesign.duration <= 0 ||
+        typeof c.text !== "string")
+    )
+      throw Error("Invalid animated title");
     if (!validCaption(c)) throw Error("Invalid subtitle style or timing");
     if (c.kind === "scene" && ![0, 1, 2].includes(c.scene))
       throw Error("Invalid background");

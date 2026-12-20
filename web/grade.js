@@ -177,9 +177,7 @@ function gradeUI(c) {
   wheels(c, panel);
   $("#inspector").append(panel);
 }
-function loadLUT(text) {
-  const c = current();
-  if (!c) throw Error("Select footage first");
+function parseCube(text) {
   const n = Number(text.match(/LUT_3D_SIZE\s+(\d+)/)?.[1]);
   if (!(n >= 2 && n <= 65)) throw Error("Expected a 2–65 point 3D LUT");
   let data = "";
@@ -191,10 +189,16 @@ function loadLUT(text) {
       );
   }
   if (data.length !== 3 * n ** 3) throw Error("Invalid cube size");
+  return { n, data: btoa(data) };
+}
+function loadLUT(text, name = "Imported LUT") {
+  const c = current();
+  if (!c) throw Error("Select footage first");
+  const cube = parseCube(text);
   edit(() => {
     project.luts ??= {};
     c.lut = uid();
-    project.luts[c.lut] = { n, data: btoa(data) };
+    project.luts[c.lut] = { ...cube, name };
   });
 }
 function graph(c) {

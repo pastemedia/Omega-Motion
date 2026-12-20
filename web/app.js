@@ -129,13 +129,14 @@ async function activate(p) {
   undo = [];
   redo = [];
   project = p;
+  insideSequence = null;
   rememberedDelivery = null;
   mediaQuery = "";
   mediaFilter = "All";
   clearReview();
   t = p.clips.length ? Math.min(1.2, end() * 0.5) : 0;
   if (p.clips.length) zoom = fittedZoom(160);
-  selected = p.clips[0]?.id;
+  selected = p.clips.find((c) => !c.sequence)?.id;
   for (const id of p.assets) {
     const file = await request(store("media").get(id));
     if (file) await loadAsset(file, id);
@@ -223,6 +224,12 @@ function appendAsset(id) {
   );
   const c = { ...baseClip(a.kind, at, track, a.len), asset: id };
   edit(() => {
+    if (insideSequence) {
+      c.sequence = insideSequence;
+      c.sequenceName = project.clips.find(
+        (x) => x.sequence === insideSequence,
+      )?.sequenceName;
+    }
     project.clips.push(c);
     t = at;
     selected = c.id;
@@ -243,7 +250,7 @@ async function importFiles(files) {
         continue;
       }
       if (/\.cube$/i.test(f.name)) {
-        loadLUT(await f.text());
+        loadLUT(await f.text(), f.name);
         continue;
       }
       if (/\.srt$/i.test(f.name)) {
@@ -352,6 +359,11 @@ function library() {
           () => graphic(name),
         ),
       );
+    $("#packs").insertAdjacentHTML(
+      "beforebegin",
+      '<button class="wide" id="designTitle">Title designer</button>',
+    );
+    $("#designTitle").onclick = titleDesigner;
     $("#packs").onclick = () => motionPacks();
     $("#speech").onclick = transcribe;
     $("#styleCaptions").onclick = captionStudio;
@@ -360,6 +372,12 @@ function library() {
   else audioPanel(s);
 }
 function add(c) {
+  if (insideSequence) {
+    c.sequence = insideSequence;
+    c.sequenceName = project.clips.find(
+      (x) => x.sequence === insideSequence,
+    )?.sequenceName;
+  }
   edit(() => {
     project.clips.push(c);
     selected = c.id;
@@ -618,6 +636,7 @@ function timeline() {
     tools.append(b);
     return b;
   }
+  sequenceTools(btn);
   btn("undo-2", "Undo", () => historyStep(undo, redo)).disabled = !undo.length;
   btn("redo-2", "Redo", () => historyStep(redo, undo)).disabled = !redo.length;
   btn("wand-sparkles", "Creator tools", actions, "Tools");
@@ -685,6 +704,7 @@ function lanes() {
   drawMarkers();
   $(".ruler").insertAdjacentHTML("beforeend", '<i id="loopStrip" hidden></i>');
   reviewDisplay();
+  sequenceBlocks(box);
   project.tracks.forEach((name, i) => {
     const row = document.createElement("div");
     row.className = "lane";
@@ -701,9 +721,16 @@ function lanes() {
           ? project.mute.filter((x) => x !== i)
           : [...project.mute, i];
       });
-    for (const c of project.clips.filter((c) => c.track === i)) {
+
+    for (const c of project.clips.filter(
+      (c) => c.track === i && (c.sequence || null) === insideSequence,
+    )) {
       const b = document.createElement("button");
-      b.className = "clip " + c.kind + (selected === c.id ? " selected" : "");
+      b.className =
+        "clip " +
+        (c.angleHidden ? "angleOff " : "") +
+        c.kind +
+        (selected === c.id ? " selected" : "");
       b.style.left = 85 + zoom * c.at + "px";
       b.style.width = Math.max(8, c.len * zoom) + "px";
       b.innerHTML = '<span class="caption">' + escapeHTML(label(c)) + "</span>";
@@ -768,7 +795,7 @@ function lanes() {
           if (moved) {
             const lane = document
               .elementFromPoint(ev.clientX, ev.clientY)
-              ?.closest(".lane");
+              ?.closest(".lane[data-track]");
             if (lane && !group.length) c.track = +lane.dataset.track;
             compactFootage(c);
           } else

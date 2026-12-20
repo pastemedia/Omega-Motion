@@ -35,7 +35,17 @@ function actions() {
     ["Find scenes", scenes, "Edit", "scissors", ""],
     ["Reverse video", () => processClip("reverse"), "Edit", "scissors", ""],
     ["Sync cameras", syncCameras, "Edit", "scissors", ""],
-    ["Switch camera", multicam, "Edit", "scissors", ""],
+    ["Switch camera", multicam, "Edit", "camera", "multicam angles"],
+    [
+      "Compound clip",
+      compoundMenu,
+      "Edit",
+      "layers",
+      "nested sequence timeline",
+    ],
+    ["Title designer", titleDesigner, "Text", "type", "animated headline"],
+    ["Audio ducking", duckPanel, "Audio", "music", "voice music"],
+    ["LUT browser", lutBrowser, "Design", "image", "cube colour grade"],
     ["Preview proxy", () => processClip("proxy"), "Edit", "scissors", ""],
     ["Highlight reel", highlights, "Edit", "scissors", ""],
     [
@@ -378,46 +388,6 @@ function extract() {
     c.volume = 0;
     selected = audio.id;
   });
-}
-function multicam() {
-  const clips = project.clips.filter(
-    (c) => c.kind === "video" && c.at <= t && t < c.at + c.len,
-  );
-  if (clips.length < 2) throw Error("Stack two or more videos at the playhead");
-  modal(
-    "Switch camera at playhead",
-    '<p>Choose the visible angle from this point. Audio continues on each track.</p><div class="grid" id="angles"></div>',
-  );
-  for (const c of clips)
-    $("#angles").append(
-      tile(label(c), '<img src="' + assets.get(c.asset).thumb + '">', () => {
-        edit(() => {
-          for (const x of clips) {
-            const d = t - x.at;
-            if (d > 0.03) {
-              const after = {
-                ...structuredClone(x),
-                id: uid(),
-                at: t,
-                len: x.len - d,
-                offset: sourceTime(x, d),
-                speed: clipRate(x, d),
-                ...rateSlice(x, d, x.len),
-                opacity: c === x ? 100 : 0,
-                keyframes: [],
-              };
-              shorten(x, d);
-              project.clips.push(after);
-              if (c === x) selected = after.id;
-            } else {
-              x.opacity = c === x ? 100 : 0;
-              x.keyframes = [];
-            }
-          }
-        });
-        $("#modal").close();
-      }),
-    );
 }
 async function scenes() {
   const c = current();

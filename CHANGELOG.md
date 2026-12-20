@@ -166,3 +166,12 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - Open **Workspace → Keyboard shortcuts** to reassign 11 actions to letters or digits. Settings stay on this device.
 - Export presets now include YouTube HD, Shorts, Reels / TikTok, Instagram portrait and square posts. If the aspect ratio differs, use the review button to change the project, check framing and reopen Export. Undo restores the previous ratio.
 - Fixed a timing issue that could replace an entered caption word start when opening the editor.
+
+## 3.2 • Multicam and compound editing
+
+- **Switch camera** shows overlapping video sources side by side. Scrub and tap an angle at each cut, remove unwanted marks and apply the sequence in one edit. Switching pictures leaves all angles audible. Use the mixer to choose the audio.
+- **Compound clip** collapses selected clips into one movable block. Open it to edit the original layers, return with Main timeline or choose Unpack. This preview supports one nesting level and uses the project clock and tracks. Creating a compound or applying multicam cuts turns off magnetic mode to preserve sync.
+- **Audio ducking** analyses the voice track and lowers music above a chosen threshold. Set reduction, lead-in and recovery. Run analysis again after changing voice timing. The detector measures audio level and can also respond to non-speech sounds.
+- **Title designer** previews Rise, Pop and Fade animations with adjustable typeface, size, colours and timing.
+- **LUT browser** compares imported 3D .cube files on the selected source thumbnail. LUTs stay in the project and require WebGL 2.
+- **Render queue** supports pausing after the current MP4, prioritising a waiting job and retrying a cancelled or failed job. Keep the app open and save completed videos before closing it.
