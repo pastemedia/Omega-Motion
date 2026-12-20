@@ -50,6 +50,13 @@ function actions() {
     ["Clean speech", () => denoise(false), "Audio", "music", "denoise voice"],
     ["Extract audio", extract, "Audio", "music", ""],
     ["Remove pauses", silence, "Audio", "music", ""],
+    [
+      "Caption studio",
+      captionStudio,
+      "Text",
+      "captions",
+      "karaoke animated styling subtitles highlight",
+    ],
     ["Auto captions", transcribe, "Text", "type", "subtitles speech srt"],
     ["Transcript", transcript, "Text", "type", "subtitles captions words"],
     ["Local models", speechModels, "Text", "type", "language vosk"],

@@ -81,3 +81,11 @@ The separate native finishing tool supports `./finish flow60 input.mp4 output.mp
 - Choose Markers on the timeline or press M to name and colour a time. Use Shift+M to manage markers and the bracket keys to jump. Snap includes markers. Transcript cuts remove markers inside the cut and shift later ones. Other edits keep markers at their project times.
 - Export offers Review copy, Social HD, Fast motion and 4K quality. Every preset preserves the project shape and shows dimensions, frame rate and a rough file size based on the target bitrate. Actual output size varies with content and encoder.
 - Back up with Pack before upgrading. Windows builds remain unsigned and Android builds use the development key. Physical device tests remain outstanding.
+
+## 2.2 • Caption Studio
+
+Open Tools → Caption studio or Titles → Caption studio. Select a caption to preview its animation. Choose Spotlight for karaoke, Pulse for pop emphasis, Editorial for a rising entrance, Reveal for progressive words or Classic for static subtitles. Set typeface, size, text colour, accent and background. Apply to a single clip or to all caption clips.
+
+New offline transcriptions retain word starts. Imported SRT, older clips and typed captions use even timing when word timings are unavailable or the word count changes. Use Word timing to refine the current clip in seconds or from the preview slider. The first word starts with the caption. Words are separated by whitespace. Pack retains styles and timing. Render video to include animation. SRT carries plain text and line times only.
+
+This preview uses the existing Windows and Android runtimes. Windows is unsigned and Android is development-signed. Back up projects using Pack before upgrading.

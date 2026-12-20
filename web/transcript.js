@@ -54,9 +54,7 @@ function suggestFootage(text) {
     .sort((a, b) => score(b) - score(a))[0];
 }
 function transcript() {
-  const lines = project.clips
-    .filter((c) => c.kind === "text" && (c.caption || c.y === 36))
-    .sort((a, b) => a.at - b.at);
+  const lines = project.clips.filter(isCaption).sort((a, b) => a.at - b.at);
   modal(
     "Transcript",
     '<p>Use Auto captions or import SRT first. Cut removes the caption interval across all tracks. Undo restores it. Suggestions match words in local media filenames.</p><div id="lines"></div>',

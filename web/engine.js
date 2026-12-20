@@ -286,7 +286,8 @@ function draw() {
       g.translate(-w / 2, -h / 2);
       scene(g, w, h, c.scene, local);
     }
-    if (c.kind === "text") {
+    if (c.kind === "text" && c.subtitle) paintCaption(g, c, w, h, local);
+    else if (c.kind === "text") {
       g.font =
         "700 " + Math.round((c.font * Math.min(w, h)) / 100) + "px Arial";
       g.textAlign = "center";

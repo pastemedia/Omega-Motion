@@ -45,3 +45,7 @@ A single headless Linux run rendered the sample background and title with one-pi
 ## 2.1 preview
 
 The Linux Chromium suite passed tool filtering and keyboard launch, marker creation, snapping by pointer drag, save and reload, portable project round trip, transcript ripple, undo and mobile preset selection. The format test exercised all four presets using a 0.1-second scene. FFprobe confirmed 540 × 960 at 24 fps, 1080 × 1080 at 30 fps, 1080 × 1920 at 60 fps and 3840 × 2160 at 30 fps. These are short functional checks. They do not establish long-form stability or target-device performance.
+
+## 2.2 preview
+
+Linux Chromium checks covered manual caption creation, a mobile preview, batch styling without changing an ordinary title, undo and redo, Pack and reopen, SRT text export and editing one word start. The English Vosk fixture produced three captions with word timing data. The MP4 test set a word change at 0.75 seconds, rendered at 960 × 540 and decoded frames with FFmpeg. The green highlight moved from the left word at 0.625 seconds to the right word at 0.875 seconds. Recognition accuracy and physical device behaviour have not been measured.

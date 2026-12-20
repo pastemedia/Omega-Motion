@@ -131,6 +131,7 @@ async function unpack(file) {
     for (const k of Object.keys(baseClip("", 0, 0)))
       if (typeof baseClip("", 0, 0)[k] === "number" && !Number.isFinite(c[k]))
         throw Error("Invalid settings");
+    if (!validCaption(c)) throw Error("Invalid subtitle style or timing");
     if (c.kind === "scene" && ![0, 1, 2].includes(c.scene))
       throw Error("Invalid background");
     if (
@@ -400,13 +401,14 @@ function scope() {
 function captions(rows) {
   if (!rows.length) return toast("No captions found");
   edit(() => {
-    for (const [a, b, text] of rows)
+    for (const [a, b, text, wordTimes] of rows)
       if (b > a)
         project.clips.push({
           ...baseClip("text", a, 2, b - a),
           text,
           font: 4.6,
           caption: true,
+          wordTimes,
           y: 36,
         });
   });
@@ -430,8 +432,14 @@ function addSRT(str) {
 function exportSRT() {
   const stamp = (n) =>
     new Date(n * 1000).toISOString().slice(11, 23).replace(".", ",");
-  const text = project.clips
-    .filter((c) => c.kind === "text")
+  const lines = project.clips.filter(isCaption);
+  const text = (
+    lines.length
+      ? lines
+      : project.clips.filter(
+          (c) => c.kind === "text" && !c.adjustment && !c.graphic,
+        )
+  )
     .sort((a, b) => a.at - b.at)
     .map((c, i) =>
       [i + 1, stamp(c.at) + " --> " + stamp(c.at + c.len), c.text].join("\n"),
@@ -485,6 +493,7 @@ async function transcribe() {
         c.at + a[0].start,
         c.at + a.at(-1).end,
         a.map((x) => x.word).join(" "),
+        a.map((x) => x.start - a[0].start),
       ]);
     }
     captions(rows);

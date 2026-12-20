@@ -370,3 +370,70 @@ dialog:has(#toolSearch) {
     min-height: 44px;
   }
 }
+#captionSample {
+  position: static;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  background:
+    radial-gradient(ellipse at top right, #6e4879, transparent 75%),
+    linear-gradient(115deg, #0b2139, #295782);
+  border-radius: 14px;
+  box-shadow: none;
+}
+#captionPanel #styleShelf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0;
+}
+#styleShelf button {
+  font-size: 12px;
+  flex: 1;
+  padding: 7px;
+}
+#captionPanel .row label {
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+  margin: 4px 0;
+}
+#captionPanel input[type="color"] {
+  width: 35px;
+  max-width: 60px;
+  height: 30px;
+}
+#captionPanel input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+#captionPanel #motionToggle {
+  width: 64px;
+}
+#captionPanel #timingInfo {
+  font-size: 12px;
+  color: var(--muted);
+}
+#captionPanel #applyScope[hidden] {
+  display: none;
+}
+#captionPanel .row {
+  margin-top: 8px;
+}
+#captionPanel #styleShelf button[aria-pressed="true"] {
+  background: #395fbd;
+  color: white;
+  border-color: #9fbdff;
+}
+#captionPanel #wordEditor {
+  margin-bottom: 10px;
+}
+#captionPanel #wordEditor summary {
+  color: var(--blue);
+  cursor: pointer;
+}
+#captionPanel #wordMessage {
+  font-size: 12px;
+}

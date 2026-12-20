@@ -209,6 +209,16 @@ const { chromium } = require("playwright"),
       await p.setInputFiles("#files", "/tmp/test.wav");
       await p.waitForSelector(".clip.audio");
       await p.evaluate(() => transcribe());
+      assert(
+        await p.evaluate(() =>
+          project.clips.some(
+            (c) =>
+              c.wordTimes?.length > 1 &&
+              c.wordTimes[0] === 0 &&
+              validCaption(c),
+          ),
+        ),
+      );
       console.log(
         "speech",
         await p.evaluate(() => [

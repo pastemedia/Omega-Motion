@@ -322,7 +322,7 @@ function library() {
     );
   } else if (tab === "Titles") {
     s.innerHTML =
-      '<h2>Titles</h2><div class="grid"></div><hr><button class="wide" id="speech">Auto captions</button><button class="wide" id="srt">Export subtitles</button><p>Select footage or sound before transcribing. English built in. Import a Vosk model.tar.gz for another language or import SRT through Media.</p>';
+      '<h2>Titles</h2><div class="grid"></div><hr><button class="wide" id="speech">Auto captions</button><button class="wide" id="styleCaptions">Caption studio</button><button class="wide" id="srt">Export subtitles</button><p>Select footage or sound before transcribing. English built in. Import a Vosk model.tar.gz for another language or import SRT through Media.</p>';
     ["Headline", "Lower third", "Subtitle", "Slide in", "Zoom in"].forEach(
       (n, i) =>
         $("#shelf .grid").append(
@@ -330,6 +330,7 @@ function library() {
             add({
               ...baseClip("text", t, 2, 3),
               text: n,
+              caption: i === 2,
               font: [11, 6, 4, 9, 8][i],
               y: [0, 28, 38, 0, 0][i],
               transition: ["Fade", "Slide", "None", "Slide", "Zoom"][i],
@@ -346,6 +347,7 @@ function library() {
         ),
       );
     $("#speech").onclick = transcribe;
+    $("#styleCaptions").onclick = captionStudio;
     $("#srt").onclick = exportSRT;
   } else if (tab === "Looks") looks(s);
   else audioPanel(s);
@@ -481,6 +483,13 @@ function inspector() {
         : "") +
       "</details>";
   s.innerHTML += html;
+  if (c.kind === "text" && !c.graphic && !c.adjustment) {
+    const b = document.createElement("button");
+    b.textContent = "Caption studio";
+    b.className = "wide";
+    b.onclick = captionStudio;
+    s.querySelector('[data-key="text"]').before(b);
+  }
   all("[data-key]").forEach((el) => {
     el.oninput = () => {
       if (!el.dataset.active) {

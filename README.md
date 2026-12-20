@@ -1,13 +1,19 @@
-# Omega Motion 2.1.0-preview.1 • developer preview
+# Omega Motion 2.2.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.1.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.2.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
 
-## New in the 2.1 preview
+## New in the 2.2 preview
+
+Open **Tools → Caption studio** for animated subtitles and karaoke. Try Spotlight, scrub the preview and choose Apply style. New offline captions use speech recognition timings. SRT and typed captions start with evenly spaced words. Refine individual starts under Word timing. Choose All captions to share the look while keeping each line’s timing. Use Pack to keep editing or export an MP4 to display the animation. SRT exports plain text with line times.
+
+[Phone preview](docs/Captions.png)
+
+## Editing shortcuts
 
 Search Tools with Ctrl+K, mark a time with M and check output dimensions before exporting. [Compare editing workflows](docs/WORKFLOWS.md) · [Tool finder](docs/Tools.png) · [Export presets](docs/Delivery.png)
 
