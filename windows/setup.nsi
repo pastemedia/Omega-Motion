@@ -5,7 +5,7 @@ RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\Omega Motion"
 Icon "icon.ico"
 UninstallIcon "icon.ico"
-SetCompressor /SOLID lzma
+SetCompressor /SOLID zlib
 Page license
 LicenseData "../LICENSE"
 Page instfiles
@@ -22,7 +22,7 @@ Section "Omega Motion"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\Omega Motion.lnk" "$INSTDIR\OmegaMotion.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\OmegaMotion" "DisplayName" "Omega Motion"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\OmegaMotion" "DisplayVersion" "1.1.0-preview.1"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\OmegaMotion" "DisplayVersion" "1.2.0-preview.1"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\OmegaMotion" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
 Section "Uninstall"

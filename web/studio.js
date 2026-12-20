@@ -516,6 +516,18 @@ function exportMenu() {
       types.map((v) => "<option>" + v + "</option>").join("") +
       '</select></label><label>Mbps<input id="rate" type="number" min="1" max="80" value="8"></label><p>Frame mode waits for each seek. Compatible mode records in real time. Large exports require more memory.</p><button id="start" class="primary wide">Export video</button>',
   );
+  if (window.VideoEncoder) {
+    const b = document.createElement("button");
+    b.className = "wide";
+    b.textContent = "Queue MP4";
+    b.onclick = () =>
+      enqueue([
+        +$("#resolution").value,
+        +$("#fps").value,
+        clamp(+$("#rate").value, 1, 80) * 1e6,
+      ]);
+    $("#start").after(b);
+  }
   $("#start").onclick = () =>
     record(
       +$("#resolution").value,
@@ -610,7 +622,7 @@ async function record(res, fps, mimeType, videoBitsPerSecond) {
   }
 }
 $("#export").onclick = exportMenu;
-boot().catch((e) => toast(e.message));
+if (!batchFrame) boot().catch((e) => toast(e.message));
 async function convertVideo(file, options) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const worker = new Worker("convert.js");

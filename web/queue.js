@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+const batchFrame = window !== top && location.hash === "#batch";
+const jobs = [];
+let activeJob;
+async function runSnapshot(snapshot, settings, report) {
+  db = await request(indexedDB.open("omega-motion", 1));
+  await activate(structuredClone(snapshot));
+  if (project.assets.some((id) => !assets.has(id)))
+    throw Error("Missing media");
+  return offlineExport(...settings, report);
+}
+function enqueue(settings) {
+  if (!end()) return toast("Add clips first");
+  if (jobs.length >= 5) return toast("Remove a job first");
+  jobs.push({ snapshot: structuredClone(project), settings, state: "Waiting" });
+  advanceQueue();
+  queuePanel();
+}
+function advanceQueue() {
+  if (activeJob) return;
+  const job = jobs.find((j) => j.state === "Waiting");
+  if (!job) return;
+  activeJob = job;
+  job.state = "Starting";
+  const frame = document.createElement("iframe");
+  frame.hidden = true;
+  frame.title = "Video renderer";
+  frame.src = "index.html#batch";
+  job.cancel = () => finish("Cancelled");
+  function finish(state) {
+    if (activeJob !== job) return;
+    frame.remove();
+    job.state = state;
+    activeJob = null;
+    if ($("#jobs")) paintQueue();
+    advanceQueue();
+  }
+  frame.onload = async () => {
+    try {
+      const output = await frame.contentWindow.runSnapshot(
+        job.snapshot,
+        job.settings,
+        (state) => {
+          job.state = state;
+          if ($("#jobs")) paintQueue();
+        },
+      );
+      if (activeJob !== job) return;
+      if (!output) throw Error("Export interrupted");
+      job.output = output;
+      finish("Ready");
+      toast("Export ready · Tools → Render queue");
+    } catch (e) {
+      finish("Failed · " + e.message);
+    }
+  };
+  document.body.append(frame);
+}
+function queuePanel() {
+  modal(
+    "Render queue",
+    '<p>Keep the app open. Save finished videos before closing. Jobs use the edit captured when added.</p><div id="jobs"></div>',
+  );
+  paintQueue();
+}
+function paintQueue() {
+  const el = $("#jobs");
+  el.replaceChildren();
+  if (!jobs.length)
+    el.textContent = "Choose Export → Queue MP4 to add an edit.";
+  for (const job of jobs) {
+    const row = document.createElement("div");
+    row.className = "row";
+    const label = document.createElement("span");
+    label.className = "grow";
+    label.textContent =
+      job.snapshot.name + " · " + job.settings[0] + "p · " + job.state;
+    row.append(label);
+    function button(name, fn) {
+      const b = document.createElement("button");
+      b.textContent = name;
+      b.onclick = fn;
+      row.append(b);
+    }
+    if (job.output)
+      button("Save", () => download(job.output, job.snapshot.name + ".mp4"));
+    button(job === activeJob ? "Cancel" : "Remove", () => {
+      if (job === activeJob) job.cancel();
+      else jobs.splice(jobs.indexOf(job), 1);
+      paintQueue();
+    });
+    el.append(row);
+  }
+}

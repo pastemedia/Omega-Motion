@@ -42,7 +42,7 @@ func main() {
 			return
 		}
 		w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
-		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 		if r.URL.Path == "/alive" {
 			w.Header().Set("X-Motion", "1")
 			ping.Store(time.Now().Unix())

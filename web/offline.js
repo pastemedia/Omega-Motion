@@ -104,7 +104,7 @@ function ivfHeader(width, height, fps, count) {
   view.setUint32(24, count, true);
   return data;
 }
-async function offlineExport(height, fps, bitrate) {
+async function offlineExport(height, fps, bitrate, report) {
   let encoder, worker, failed;
   const old = t;
   try {
@@ -194,10 +194,16 @@ async function offlineExport(height, fps, bitrate) {
       } finally {
         image.close();
       }
-      while (encoder.encodeQueueSize > 5 && !failed) await wait(5);
+      while (
+        encoder.encodeQueueSize >
+          (localStorage.previewHeight === "270" ? 1 : 5) &&
+        !failed
+      )
+        await wait(5);
       if (i % 5 === 0) {
         $("#renderStatus").textContent = "Frame " + (i + 1) + " of " + count;
         $("#count").value = i / count;
+        report?.($("#renderStatus").textContent);
         await wait(1);
       }
     }
@@ -243,8 +249,10 @@ async function offlineExport(height, fps, bitrate) {
         [bytes.buffer, audio.buffer],
       );
     });
+    if (report) return blob;
     if (dialog.open) download(blob, project.name + ".mp4");
   } catch (e) {
+    if (report) throw e;
     toast(e.message);
   } finally {
     enhanced.clear();

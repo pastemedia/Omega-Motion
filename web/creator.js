@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 function actions() {
   const buttons = [
+    ["Render queue", queuePanel],
     ["Layer graph", nodeStudio],
     ["Sync cameras", syncCameras],
     ["Extensions", pluginMenu],

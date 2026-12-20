@@ -15,11 +15,14 @@ function store(name, write = false) {
     .objectStore(name);
 }
 function save() {
+  if (batchFrame) return;
   const now = Date.now();
   if (project.modified && now - (project.snapshot || 0) > 30000) {
     const backup = structuredClone(project);
-    backup.id = "backup-" + project.id;
-    backup.name = "Recovery · " + project.name;
+    project.slot = ((project.slot || 0) + 1) % 3;
+    backup.id = "backup-" + project.id + "-" + project.slot;
+    backup.name =
+      "Recovery · " + new Date(now).toLocaleTimeString() + " · " + project.name;
     store("projects", true).put(backup, backup.id);
     project.snapshot = now;
   }

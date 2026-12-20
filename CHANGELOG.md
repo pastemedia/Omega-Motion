@@ -46,3 +46,9 @@
 - Pin a frame as a project cover, rename projects and save custom panel sizes from Workspace. Presets include Balanced, Cut, Colour and Monitor.
 - Refreshed toolbar artwork, animated tile previews, hover scrubbing for video thumbnails and one-finger seeking on the monitor. Full-screen mode depends on host support.
 - Choose a 270p preview to reduce the canvas memory footprint. Export quality remains independently selectable.
+
+## 1.2 • Rendering preview
+
+Use Export → Queue MP4 to render up to five snapshots sequentially while editing. Save completed files from Tools → Render queue before closing. Active jobs need the app open. Low memory mode limits pending frames. Recovery rotates three snapshots per project.
+
+For optional desktop finishing with an installed FFmpeg, compile `c++ -std=c++17 native/finish.cpp -o finish` and run `./finish libx264 input.mp4 output.mp4` or `./finish preview input.mp4`. An appropriate FFmpeg build and hardware are required for h264_nvenc, h264_amf, h264_qsv or h264_mediacodec. This separate command operates on rendered files. The application still uses WebCodecs. Native timeline playback, Direct3D, Vulkan and device-specific acceleration remain unverified or outstanding.

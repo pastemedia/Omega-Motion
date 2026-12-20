@@ -39,7 +39,7 @@ public class Main extends Activity {
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false);
         view.setWebViewClient(new WebViewClient(){
-            public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
+            public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return r.isForMainFrame() || !r.getUrl().toString().equals(ROOT+"index.html#batch");}
             public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
                 String u=r.getUrl().toString();
                 if(u.startsWith(ROOT)&&!u.contains("..")){
