@@ -18,6 +18,11 @@ function dashboard(list) {
   const modalBox = $("#modal");
   modalBox.classList.add("dashboard");
   $("#close").before($("#about"));
+  const learn = document.createElement("button");
+  learn.id = "learn";
+  learn.textContent = "Guide";
+  learn.onclick = () => guide();
+  $("#about").before(learn);
   const latest = list
     .filter((p) => !p.id.startsWith("backup-"))
     .sort((a, b) => b.modified - a.modified)[0];

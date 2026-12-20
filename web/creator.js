@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 function actions() {
   const buttons = [
+    ["Link at playhead / unlink", groupAtHead],
+    ["Podcast mix", podcastMix],
+    ["Accessibility", accessPanel],
     ["Device link", linkPanel],
     ["Project library", sharedLibrary],
     ["Track mixer", mixing],

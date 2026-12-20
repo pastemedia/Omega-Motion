@@ -9,5 +9,7 @@ python -m http.server "$port" --bind 127.0.0.1 -d web >/tmp/server.log 2>&1 &
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
 node tests/editor.cjs
+node tests/phases.cjs
+node tests/benchmark.cjs
 ffprobe -v error -show_entries stream=codec_name,duration,width,height /tmp/export.mp4
 test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 /tmp/export.mp4)" = 60

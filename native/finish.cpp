@@ -19,6 +19,9 @@ int main(int argc,char** argv) {
  const vector<string> codecs={"libx264","h264_nvenc","h264_amf","h264_qsv","h264_mediacodec"};
  vector<string> command;
  if(mode=="preview" && argc==3) command={"ffplay","-autoexit","-i",argv[2]};
+ else if(mode=="flow60" && argc==4 && argv[3][0]!='-'){
+    command={"ffmpeg","-n","-v","error","-i",argv[2],"-vf","minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1","-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac",argv[3]};
+ }
  else if(argc==4 && find(codecs.begin(),codecs.end(),mode)!=codecs.end() && argv[3][0]!='-'){
     command={"ffmpeg","-n","-v","error","-i",argv[2],"-map","0:v:0","-map","0:a?","-c:v",mode,
       "-b:v","12M","-pix_fmt","yuv420p","-c:a","aac","-movflags","+faststart",argv[3]};

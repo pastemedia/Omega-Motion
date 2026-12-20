@@ -19,6 +19,13 @@ const { chromium } = require("playwright"),
     await p.goto(process.env.EDITOR_URL);
     await p.click(".welcome button");
     await p.evaluate(() => {
+      groupAtHead();
+      if (project.clips.filter((c) => c.group).length !== 2)
+        throw Error("Group selection");
+      groupAtHead();
+      if (project.clips.some((c) => c.group)) throw Error("Unlink");
+    });
+    await p.evaluate(() => {
       project.clips = project.clips.slice(0, 1);
       project.clips[0].len = 0.2;
       refresh();

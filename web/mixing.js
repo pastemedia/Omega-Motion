@@ -176,3 +176,46 @@ async function insertRender(job) {
   save();
   $("#modal").close();
 }
+function groupAtHead() {
+  const c = current();
+  if (c?.group) {
+    const linkedId = c.group;
+    checkpoint();
+    for (const x of project.clips) if (x.group === linkedId) delete x.group;
+    refresh();
+    toast("Clips unlinked");
+    return;
+  }
+  const cross = project.clips.filter((x) => x.at <= t && t < x.at + x.len);
+  if (cross.length < 2) throw Error("Move the playhead over two or more clips");
+  if (cross.some((x) => x.group))
+    throw Error("Unlink the existing group first");
+  checkpoint();
+  const id = uid();
+  for (const x of cross) x.group = id;
+  project.magnetic = false;
+  selected = cross[0].id;
+  refresh();
+  toast("Linked " + cross.length + " clips · magnetic mode off");
+}
+async function podcastMix() {
+  const c = current(),
+    pcm = await decoded(c);
+  if (c !== current()) throw Error("Selection changed");
+  let peak = 0,
+    sum = 0;
+  for (const value of pcm) {
+    peak = Math.max(peak, Math.abs(value));
+    sum += value * value;
+  }
+  if (peak < 0.001) throw Error("No audible speech");
+  checkpoint();
+  c.volume = Math.round(
+    Math.min(2, 0.94 / peak, 0.13 / Math.sqrt(sum / pcm.length)) * 100,
+  );
+  c.bass = -3;
+  c.treble = 2;
+  project.mastering = "Dialogue";
+  refresh();
+  toast("Dialogue compression and voice levels applied");
+}

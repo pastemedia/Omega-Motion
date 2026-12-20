@@ -10,7 +10,7 @@ async function runSnapshot(snapshot, settings, report) {
   return offlineExport(...settings, report);
 }
 function enqueue(settings) {
-  if (!end()) return toast("Add clips first");
+  if (!project.clips.length) return toast("Add clips first");
   if (jobs.length >= 5) return toast("Remove a job first");
   jobs.push({ snapshot: structuredClone(project), settings, state: "Waiting" });
   advanceQueue();

@@ -18,3 +18,26 @@ Run the build and browser checks in the README. To repeat the format smoke test,
 ## Before production
 
 Test upgrade and uninstall on Windows x64 and Android 10 through current Android versions. Verify device file pickers, microphone, portrait and landscape rotation, external media access, recovery after interruption, long project A/V synchronization, thermal limits, accessibility, high DPI, weak GPUs and low memory. Sign with trusted publisher credentials and verify release notices before distributing a stable build.
+
+## 2.0 developer preview
+
+The tests use Chromium on Linux. Queued renders use isolated in-memory copies of the edit. The workflow suite exercises queued renders, the asset catalogue, caption ripple timing, mixer levels, adjustment layers, numeric keyframes and project exchange. WebRTC offer and answer creation worked. The test host supplied no ICE candidates. A Playwright relay exercised the data protocol and remote seek only. No relay is shipped.
+
+For a repeatable local test, serve web/ over localhost and set EDITOR_URL to the server. Run `node tests/phases.cjs`, `node tests/benchmark.cjs` and `node tests/formats.cjs`. Run `bash tests/run.sh` for the combined media, model, phase and benchmark checks.
+
+### Sample scene timings
+
+A single headless Linux run rendered the sample background and title with one-pixel canvas readback. The benchmark discards five warmup frames and measures 30 draws. It excludes media decoding, encoding, presentation and disk writes. These numbers cannot predict device playback performance.
+
+| Short edge in pixels | Median ms | 95th percentile ms |
+|---|---:|---:|
+| 270 | 1.20 | 1.80 |
+| 540 | 2.90 | 4.50 |
+| 1080 | 10.00 | 11.80 |
+
+### Production gates
+
+- Sign Windows binaries using the publisher certificate and windows/sign.ps1. On a trusted signed installation run windows/verify-update.ps1 with the candidate installer path to check both Authenticode signatures and certificate continuity. This helper does not install software or prevent rollback. No production certificate was available for this preview.
+- Android requires a protected release key, an app bundle, store declarations covering microphone and local peer permissions and installation tests on supported API levels. Use a separate application ID or a clean device for a different signing identity. Back up edits before changing signatures.
+- Pair two devices on a private network and verify transfer integrity, explicit remote permission, reconnect and disconnect. Test offline editing with networking disabled. Test low-storage recovery, long exports, portrait rotation, high DPI, screen-reader focus and keyboard navigation.
+- Direct3D and Vulkan rendering, verified native hardware encode integration, neural object removal and stem separation, HDR mastering, live nested timelines, surround output, conflict resolution and a community marketplace remain outside the tested preview.

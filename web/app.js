@@ -139,7 +139,7 @@ function modal(title, html) {
   const m = $("#modal");
   m.classList.remove("dashboard");
   m.innerHTML =
-    '<div class="row"><h2 class="grow">' +
+    '<div class="row"><h2 class="grow" id="dialogTitle">' +
     escapeHTML(title) +
     '</h2><button id="close" aria-label="Close">' +
     icon("x") +
@@ -657,6 +657,11 @@ function lanes() {
       b.innerHTML = '<span class="caption">' + escapeHTML(label(c)) + "</span>";
       paintStrip(c, b);
       b.title = label(c);
+      b.dataset.clip = c.id;
+      if (c.group) {
+        b.title += " · Linked";
+        b.classList.add("linked");
+      }
       for (const beat of c.beats || [])
         b.insertAdjacentHTML(
           "beforeend",
@@ -668,6 +673,16 @@ function lanes() {
         pause();
         const start = e.clientX,
           at = c.at;
+        const group =
+          c.group && !project.magnetic
+            ? project.clips
+                .filter((x) => x.group === c.group)
+                .map((x) => ({
+                  clip: x,
+                  at: x.at,
+                  element: all(".clip").find((el) => el.dataset.clip === x.id),
+                }))
+            : [];
         let moved = false;
         b.setPointerCapture(e.pointerId);
         selected = c.id;
@@ -694,6 +709,17 @@ function lanes() {
               else if (n >= c.len && Math.abs(c.at + c.len - n) * zoom < 7)
                 c.at = n - c.len;
             }
+          if (group.length) {
+            const delta = Math.max(
+              c.at - at,
+              -Math.min(...group.map((m) => m.at)),
+            );
+            for (const member of group) {
+              member.clip.at = member.at + delta;
+              if (member.element)
+                member.element.style.left = 85 + zoom * member.clip.at + "px";
+            }
+          }
           b.style.left = 85 + zoom * c.at + "px";
           draw();
         };
@@ -702,7 +728,7 @@ function lanes() {
             const lane = document
               .elementFromPoint(ev.clientX, ev.clientY)
               ?.closest(".lane");
-            if (lane) c.track = +lane.dataset.track;
+            if (lane && !group.length) c.track = +lane.dataset.track;
             compactFootage(c);
           } else
             t = clamp(
@@ -774,6 +800,7 @@ document.onkeydown = (e) => {
   if ($("#modal").open || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))
     return;
   if (e.code === "Space") {
+    if (e.target.closest("button")) return;
     e.preventDefault();
     play();
   }

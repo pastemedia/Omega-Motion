@@ -68,3 +68,9 @@ Tools → Track mixer sets independent gain and exports 48 kHz stereo WAV stems 
 ## 1.6 • Device link preview
 
 Tools → Device link pairs two trusted devices with WebRTC host candidates. Exchange private offer and answer codes by paste or an external QR reader. No relay or discovery service is configured. Both devices must support direct connections. Android now requests network permission. Send a project up to 64 MiB, optionally auto-send later saves and explicitly open received copies. Enable remote playback controls on the editor, then close its dialog. Disconnect after use. Project library reuses local media and saves dated versions. Template commerce and conflict merging remain outstanding. The included community extension format accepts declarative data only.
+
+## 2.0 • Developer preview
+
+This cumulative preview includes the 1.2–1.6 releases. Choose Projects → Guide for a four-step walkthrough or Tools → Accessibility for contrast, reduced interface motion and larger toolbar targets. Tools → Link at playhead links overlapping clips for horizontal movement with magnetic mode off. Select a linked clip and use the same command to unlink. Podcast mix sets voice gain and EQ and enables dialogue compression.
+
+The separate native finishing tool supports `./finish flow60 input.mp4 output.mp4` with FFmpeg motion-compensated interpolation. Inspect the last frames for edge loss. See docs/VALIDATION.md for test results and outstanding production requirements. This build is unsigned on Windows and development-signed on Android. Physical device testing, direct Wi-Fi validation and production distribution remain outstanding.
