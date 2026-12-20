@@ -151,11 +151,12 @@ const layouts = {
   Colour: [224, 340, "27%"],
   Monitor: [220, 235, "24%"],
 };
-function applyLayout(name) {
+function applyLayout(name, custom) {
   const dims =
-    name === "Custom"
+    custom ??
+    (name === "Custom"
       ? JSON.parse(localStorage.customLayout || "null")
-      : layouts[name];
+      : layouts[name]);
   if (!dims) return toast("Save a custom layout first");
   for (const button of all(".floating .undock")) button.click();
   ["left", "right", "height"].forEach((k, i) => {
@@ -190,6 +191,7 @@ function layoutMenu() {
     size();
     draw();
   };
+  deskLayouts();
   $("#remember").onclick = () => {
     localStorage.customLayout = JSON.stringify(
       ["left", "right", "height"].map((k) => localStorage[k] || null),

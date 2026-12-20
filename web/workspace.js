@@ -141,7 +141,7 @@ function workspace() {
     (e) => {
       if (!pinch || e.touches.length !== 2) return;
       e.preventDefault();
-      zoom = clamp(Math.round((pinch[1] * distance(e)) / pinch[0]), 4, 220);
+      zoom = clamp((pinch[1] * distance(e)) / pinch[0], fittedZoom(4), 220);
       lanes();
       $("#tools input").value = zoom;
       area.scrollLeft = pinch[2] * zoom + 85 - area.clientWidth / 2;
@@ -159,7 +159,7 @@ function analyzeAsset(a) {
   if (a.kind === "image") return;
   previewQueue = previewQueue
     .then(async () => {
-      if (!assets.has(a.id)) return;
+      if (assets.get(a.id) !== a) return;
       if (a.kind === "video") {
         const v = document.createElement("video");
         v.src = a.url;
@@ -167,12 +167,12 @@ function analyzeAsset(a) {
         v.muted = true;
         v.playsInline = true;
         const strip = document.createElement("canvas");
-        strip.width = 96;
-        strip.height = 54;
+        strip.width = 224;
+        strip.height = 126;
         a.frames = [];
         try {
           for (let i = 0; i < 10; i++) {
-            if (!assets.has(a.id)) break;
+            if (assets.get(a.id) !== a) break;
             await new Promise((ok, no) => {
               const timeout = setTimeout(no, 2500);
               v.onseeked = () => {
@@ -182,7 +182,7 @@ function analyzeAsset(a) {
               v.onerror = no;
               v.currentTime = (a.len * (i + 0.5)) / 10;
             });
-            strip.getContext("2d").drawImage(v, 0, 0, 96, 54);
+            strip.getContext("2d").drawImage(v, 0, 0, 224, 126);
             a.frames.push(strip.toDataURL("image/jpeg", 0.65));
           }
         } catch {
@@ -191,6 +191,7 @@ function analyzeAsset(a) {
           v.load();
         }
       }
+      if (assets.get(a.id) !== a) return;
       if (a.len < 600 && a.file.size < 120e6) {
         try {
           const decoded = await ac.decodeAudioData(await a.file.arrayBuffer()),
@@ -203,7 +204,7 @@ function analyzeAsset(a) {
           }
         } catch {}
       }
-      if (assets.has(a.id))
+      if (assets.get(a.id) === a)
         for (const el of all(".clip[data-source]")) {
           const c = project.clips.find((c) => c.id === el.dataset.source);
           if (c?.asset === a.id) paintStrip(c, el);
@@ -224,6 +225,8 @@ function paintStrip(c, b) {
     for (let i = 0; i < count; i++) {
       const img = new Image();
       img.draggable = false;
+      img.loading = "lazy";
+      img.decoding = "async";
       const pos =
         sourceTime(c, (c.len * (i + 0.5)) / count) / (a?.len || c.len);
       img.src = a?.frames?.[clamp(Math.floor(pos * 10), 0, 9)] || thumb;

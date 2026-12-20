@@ -28,14 +28,20 @@ mix.connect(meter);
 meter.connect(ac.destination);
 meter.connect(stream);
 const current = () => project.clips.find((c) => c.id === selected);
-const end = () => Math.max(0.1, ...project.clips.map((c) => c.at + c.len));
+function end() {
+  let duration = 0.1;
+  for (const c of project.clips) duration = Math.max(duration, c.at + c.len);
+  return duration;
+}
 function toast(msg) {
   $("#toast").textContent = msg;
   clearTimeout(timer);
   timer = setTimeout(() => ($("#toast").textContent = ""), 3500);
 }
 function size(height = localStorage.previewHeight === "270" ? 270 : 540) {
-  [canvas.width, canvas.height] = outputDimensions(height);
+  const [w, h] = outputDimensions(height);
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
 }
 function outputDimensions(height) {
   const [a, b] = project.ratio.split(":").map(Number),
@@ -396,6 +402,9 @@ function draw() {
   }
   if (routed) outputGraph(project.graph);
   for (const [id, p] of players) if (!live.has(id) || !playing) p.el.pause();
+  if (rendering) return;
+  scrubber.value = t;
+  followCursor();
   $("#clock").textContent = fmt(t);
   if ($("#head")) $("#head").style.left = 85 + t * zoom + "px";
   if (typeof scope === "function") scope();
@@ -404,6 +413,13 @@ let frame;
 function tick() {
   if (!playing) return;
   t = Math.min(end(), (performance.now() - origin) / 1000);
+  if (!rendering && review.loop) {
+    const [a, b] = reviewBounds(end());
+    if (t >= b) {
+      t = a;
+      origin = performance.now() - t * 1000;
+    }
+  }
   if (t >= end()) {
     pause();
     return;
@@ -426,7 +442,10 @@ function seek(n) {
 function play() {
   if (playing) return pause();
   ac.resume();
-  if (t >= end() - 0.01) t = 0;
+  if (!rendering && review.loop) {
+    const [a, b] = reviewBounds(end());
+    if (t < a || t >= b) t = a;
+  } else if (t >= end() - 0.01) t = 0;
   origin = performance.now() - t * 1000;
   playing = true;
   $("#play").innerHTML = icon("pause");

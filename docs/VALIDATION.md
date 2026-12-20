@@ -91,3 +91,9 @@ The [showcase](Transitions.mp4) uses generated scenes and labels on a separate t
 The Linux Chromium test in tests/speed.cjs checks all seven presets, curve editing by pointer and slider, split continuity, Cancel, preview playback and phone layout. A synthetic source contains red and blue sections with 440 Hz and 880 Hz tones, plus green frames outside the selected trim.
 
 The test inserts and resizes a silent hold on a variable-speed clip, packs and reopens it, then exports at 960 × 540 and 24 fps. FFmpeg decodes all 36 frames and checks the colour boundary and silence inside the hold. A second export reverses the one-second trim with a mirrored speed curve. The test checks blue then red and compares the decoded tone frequencies early and late in the export. These tests do not measure playback smoothness on physical devices.
+
+## 3.0 preview
+
+The Linux Chromium test in `tests/workspace.cjs` checks cut navigation, 24 fps frame stepping, playback looping, focus view, named layout recall and deletion, filename search, type filtering and sorting. It opens the library at 820 × 1000, 320 × 700, 360 × 760 and 844 × 390, checks horizontal overflow and fits a 20-minute project into the timeline. These are simulated viewports.
+
+With a playback loop from 0.20 to 0.45 seconds, the test exports a one-second scene. FFprobe counted all 24 frames at the requested 24 fps. This covers the offline MP4 exporter.

@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="workspace.css" />
     <link rel="stylesheet" href="design.css" />
+    <link rel="stylesheet" href="desk.css" />
   </head>
   <body>
     <header>
@@ -78,8 +79,8 @@
       <aside id="inspector"></aside>
     </main>
     <div id="mobile">
-      <button data-open="library" data-icon="library">Library</button
-      ><button data-open="inspector" data-icon="sliders-horizontal">
+      <button data-open="library" aria-controls="library" aria-expanded="false" data-icon="library">Library</button
+      ><button data-open="inspector" aria-controls="inspector" aria-expanded="false" data-icon="sliders-horizontal">
         Adjust
       </button>
     </div>
@@ -120,6 +121,7 @@
     <script src="queue.js"></script>
     <script src="packs.js"></script>
     <script src="captions.js"></script>
+    <script src="desk.js"></script>
     <script src="studio.js"></script>
   </body>
 </html>

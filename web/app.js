@@ -56,6 +56,7 @@ function historyStep(from, to) {
   selected = null;
   refresh();
 }
+let coverTimer;
 function refresh() {
   disposePlayers();
   $("#name").value = project.name;
@@ -68,7 +69,8 @@ function refresh() {
   seek(t);
   save();
   const target = project;
-  setTimeout(() => {
+  clearTimeout(coverTimer);
+  coverTimer = setTimeout(() => {
     if (target !== project || rendering) return;
     if (project.pinned) return;
     project.cover = captureCover();
@@ -127,7 +129,11 @@ async function activate(p) {
   undo = [];
   redo = [];
   project = p;
-  t = p.clips.length ? 1.2 : 0;
+  mediaQuery = "";
+  mediaFilter = "All";
+  clearReview();
+  t = p.clips.length ? Math.min(1.2, end() * 0.5) : 0;
+  if (p.clips.length) zoom = fittedZoom(160);
   selected = p.clips[0]?.id;
   for (const id of p.assets) {
     const file = await request(store("media").get(id));
@@ -171,16 +177,16 @@ async function loadAsset(file, id) {
     el.src = url;
   });
   const thumb = document.createElement("canvas");
-  thumb.width = 240;
-  thumb.height = 136;
+  thumb.width = 480;
+  thumb.height = 270;
   const g = thumb.getContext("2d");
-  if (kind !== "audio") g.drawImage(el, 0, 0, 240, 136);
+  if (kind !== "audio") g.drawImage(el, 0, 0, 480, 270);
   else {
     g.fillStyle = "#1e635e";
-    g.fillRect(0, 0, 240, 136);
+    g.fillRect(0, 0, 480, 270);
     g.fillStyle = "#95f4d4";
     g.font = "36px Arial";
-    g.fillText("♫", 100, 80);
+    g.fillText("♫", 220, 150);
   }
   if (kind !== "image" && !Number.isFinite(el.duration)) {
     await new Promise((resolve) => {
@@ -299,6 +305,7 @@ function library() {
       }),
   );
   const s = $("#shelf");
+  delete s.dataset.thumbs;
   s.innerHTML = "";
   if (tab === "Media") {
     s.innerHTML =
@@ -306,10 +313,7 @@ function library() {
       icon("upload") +
       ' Import media</button><h3>Project media</h3><div class="grid" id="bin"></div><h3>Motion backgrounds</h3><div class="grid" id="scenes"></div>';
     $("#import").onclick = () => $("#files").click();
-    if (!assets.size)
-      $("#bin").innerHTML =
-        '<small style="grid-column:1/-1">Drop video, audio or photos here.</small>';
-    for (const a of assets.values()) $("#bin").append(mediaTile(a));
+    installBin();
     names.forEach((n, i) =>
       $("#scenes").append(
         tile(n, '<img src="' + art[i] + '">', () => {
@@ -613,6 +617,7 @@ function timeline() {
   btn("redo-2", "Redo", () => historyStep(redo, undo)).disabled = !redo.length;
   btn("wand-sparkles", "Creator tools", actions, "Tools");
   btn("cutIcon", "Transitions", () => transitionLibrary(), "Transitions");
+  btn("fitAll", "Fit timeline", fitTimeline, "Fit");
   btn("", "Timeline markers", markerList, "Markers");
   btn("scissors", "Split", () => split(), "Split");
   btn("", "Trim left", () => split("in"), "In");
@@ -646,12 +651,13 @@ function timeline() {
       fmt(end()) +
       "</small>" +
       icon("zoom-in") +
-      '<input type="range" aria-label="Timeline zoom" min="4" max="220" value="' +
+      '<input type="range" aria-label="Timeline zoom" min="0" step="any" max="220" value="' +
       zoom +
       '">',
   );
   $("#tools input").oninput = (e) => {
-    zoom = +e.target.value;
+    zoom = Math.max(fittedZoom(4), +e.target.value);
+    e.target.value = zoom;
     lanes();
   };
   lanes();
@@ -672,6 +678,8 @@ function lanes() {
       "</span>";
   box.innerHTML = r + "</div>";
   drawMarkers();
+  $(".ruler").insertAdjacentHTML("beforeend", '<i id="loopStrip" hidden></i>');
+  reviewDisplay();
   project.tracks.forEach((name, i) => {
     const row = document.createElement("div");
     row.className = "lane";
@@ -798,6 +806,7 @@ function lanes() {
   };
 }
 function closePanels() {
+  all("[data-open]").forEach((b) => b.setAttribute("aria-expanded", "false"));
   all("aside").forEach((a) => a.classList.remove("open"));
 }
 all("[data-open]").forEach(
@@ -807,6 +816,7 @@ all("[data-open]").forEach(
         open = a.classList.contains("open");
       closePanels();
       a.classList.toggle("open", !open);
+      b.setAttribute("aria-expanded", !open);
     }),
 );
 $("#viewer").onpointerdown = closePanels;
@@ -814,14 +824,6 @@ all("[data-icon]").forEach((b) =>
   b.insertAdjacentHTML("afterbegin", icon(b.dataset.icon)),
 );
 $("#play").onclick = play;
-$("#next").onclick = () => {
-  pause();
-  seek(t + 1 / 30);
-};
-$("#prev").onclick = () => {
-  pause();
-  seek(t - 1 / 30);
-};
 $("#full").onclick = () => $("#viewer").requestFullscreen?.();
 $("#name").onchange = (e) =>
   edit(() => (project.name = e.target.value.trim() || "Untitled"));
@@ -845,6 +847,7 @@ document.onkeydown = (e) => {
   )
     return;
   if (rendering || !project) return;
+  if (bindDeskKeys(e)) return;
   if ((e.ctrlKey || e.metaKey) && e.code === "KeyK") {
     e.preventDefault();
     actions();
@@ -874,8 +877,12 @@ document.onkeydown = (e) => {
   if (e.ctrlKey && e.key === "z") historyStep(undo, redo);
   if (e.ctrlKey && e.key === "y") historyStep(redo, undo);
 };
+let resizeFrame;
 window.addEventListener("resize", () => {
-  if (project) lanes();
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(() => {
+    if (project && !rendering) lanes();
+  });
 });
 if (location.hostname === "127.0.0.1")
   setInterval(() => fetch("/alive").catch(() => {}), 20000);

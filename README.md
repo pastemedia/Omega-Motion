@@ -1,13 +1,31 @@
-# Omega Motion 2.9.0-preview.1 • developer preview
+# Omega Motion 3.0.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.9.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.0.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
 
-## New in the 2.9 preview
+## New in the 3.0 preview
+
+[Large media thumbnails](docs/Media.png) · [Tablet library](docs/Tablet.png)
+
+Open **Workspace** in the top bar to change track height, preview quality and playhead following. Name the layout and choose **Save**. Open it again under **My workspaces** to restore these settings along with panel sizes, thumbnail mode and frame stepping rate. Layouts stay on this device.
+
+In **Media**, import files and search by filename. Filter by type, sort by name or duration and choose grid, large thumbnails or list. On smaller screens, tap **Library** or **Adjust** to open a panel and tap the viewer to close it.
+
+| Control | Action |
+|---|---|
+| I and O | Mark the start and end of a preview loop. The yellow bar shows the range. |
+| L or × | Toggle looping with L. Clear both marks with ×. Neither changes export length. |
+| ← and → | Step one frame at the rate selected above the viewer. Export rate is independent. |
+| ↑ and ↓ | Jump to the previous or next clip boundary across unmuted tracks. |
+| Home and End | Go to the start or end of the project. |
+| Backslash | Fit the project into the timeline. |
+| F | Toggle focus view. Escape restores the panels. |
+
+## Speed Studio
 
 ![Speed Studio with the Hero moment curve](docs/Speed.png)
 

@@ -149,3 +149,11 @@ On video, insert a silent freeze frame at the scrubber and adjust its duration l
 Slow motion repeats available frames. Exported sound changes pitch with playback speed. The source preview shows original media, including details obscured by privacy masks in the timeline.
 
 [Desktop](https://github.com/pastemedia/Omega-Motion/blob/v2.9.0-preview.1/docs/Speed.png) · [Phone](https://github.com/pastemedia/Omega-Motion/blob/v2.9.0-preview.1/docs/SpeedPhone.png)
+
+## 3.0 • Editing workspace
+
+- Use **F** to hide the side panels, **↑** and **↓** to jump between edits and **\\** to fit the timeline. Choose 24, 25, 30, 50 or 60 fps for frame stepping.
+- Mark a section with **I** and **O**, toggle looping with **L** and clear the range with **×**. These controls affect preview playback only. Exports keep the full timeline.
+- Search media by filename, filter by type and sort by name or duration. Switch between a list, grid and large thumbnails.
+- Save named workspaces on this device with panel sizes, track height, playhead following, thumbnail mode, stepping rate and preview quality.
+- Updated phone and tablet controls, sharper project covers and less repeated canvas work during playback and export.

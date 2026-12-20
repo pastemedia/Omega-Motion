@@ -407,7 +407,7 @@ function scope() {
     meter.getFloatTimeDomainData(a);
     $("#level").value = Math.max(...a);
   }
-  if (!$("#scope") || rendering) return;
+  if (rendering || !$("#scope")?.getClientRects().length) return;
   const g = sample.getContext("2d", { willReadFrequently: true });
   g.drawImage(canvas, 0, 0, 96, 54);
   const pixels = g.getImageData(0, 0, 96, 54).data,
