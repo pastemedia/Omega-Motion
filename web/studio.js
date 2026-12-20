@@ -131,6 +131,8 @@ async function unpack(file) {
     for (const k of Object.keys(baseClip("", 0, 0)))
       if (typeof baseClip("", 0, 0)[k] === "number" && !Number.isFinite(c[k]))
         throw Error("Invalid settings");
+    if (c.graphic === "Motion" && !validPack(c))
+      throw Error("Invalid motion graphic");
     if (!validCaption(c)) throw Error("Invalid subtitle style or timing");
     if (c.kind === "scene" && ![0, 1, 2].includes(c.scene))
       throw Error("Invalid background");

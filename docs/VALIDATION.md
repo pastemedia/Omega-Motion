@@ -49,3 +49,9 @@ The Linux Chromium suite passed tool filtering and keyboard launch, marker creat
 ## 2.2 preview
 
 Linux Chromium checks covered manual caption creation, a mobile preview, batch styling without changing an ordinary title, undo and redo, Pack and reopen, SRT text export and editing one word start. The English Vosk fixture produced three captions with word timing data. The MP4 test set a word change at 0.75 seconds, rendered at 960 × 540 and decoded frames with FFmpeg. The green highlight moved from the left word at 0.625 seconds to the right word at 0.875 seconds. Recognition accuracy and physical device behaviour have not been measured.
+
+## 2.3 preview
+
+The Linux Chromium test in tests/packs.cjs exercises all 16 layouts in landscape, portrait and square canvases. It checks that the artwork changes between entrance and midpoint, that the 16 midpoints are distinct and that the phone gallery fits a 360-pixel viewport. It also checks text editing, undo, project packing and reopening, timeline insertion and separate starter projects. FFmpeg decoded the centre pixel of a portrait export before and during the Signal wipe.
+
+The [showcase](Motion-Packs.mp4) was rendered in the editor at 960 × 540, 24 fps, for 28 seconds. Set EDITOR_URL to a local instance and run `node tests/showcase.cjs` to regenerate it. These tests do not establish performance on physical Windows or Android devices.

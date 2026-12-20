@@ -1,13 +1,19 @@
-# Omega Motion 2.2.0-preview.1 • developer preview
+# Omega Motion 2.3.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.2.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.3.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
 
-## New in the 2.2 preview
+## New in the 2.3 preview
+
+Open **Titles → Motion packs** to preview 16 editable graphics across four original design packs. Add an intro, lower third or chapter card at the playhead. Place a transition over a cut. Choose New starter for a separate editable sample project in the current aspect ratio.
+
+[Watch the 28-second showcase](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.3.0-preview.1/docs/Motion-Packs.mp4) · [Desktop gallery](docs/MotionPacks.png) · [Phone layout](docs/MotionPhone.png)
+
+## Caption Studio
 
 Open **Tools → Caption studio** for animated subtitles and karaoke. Try Spotlight, scrub the preview and choose Apply style. New offline captions use speech recognition timings. SRT and typed captions start with evenly spaced words. Refine individual starts under Word timing. Choose All captions to share the look while keeping each line’s timing. Use Pack to keep editing or export an MP4 to display the animation. SRT exports plain text with line times.
 

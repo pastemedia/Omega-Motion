@@ -322,7 +322,7 @@ function library() {
     );
   } else if (tab === "Titles") {
     s.innerHTML =
-      '<h2>Titles</h2><div class="grid"></div><hr><button class="wide" id="speech">Auto captions</button><button class="wide" id="styleCaptions">Caption studio</button><button class="wide" id="srt">Export subtitles</button><p>Select footage or sound before transcribing. English built in. Import a Vosk model.tar.gz for another language or import SRT through Media.</p>';
+      '<h2>Titles</h2><button class="primary wide" id="packs">Motion packs</button><div class="grid"></div><hr><button class="wide" id="speech">Auto captions</button><button class="wide" id="styleCaptions">Caption studio</button><button class="wide" id="srt">Export subtitles</button><p>Select footage or sound before transcribing. English built in. Import a Vosk model.tar.gz for another language or import SRT through Media.</p>';
     ["Headline", "Lower third", "Subtitle", "Slide in", "Zoom in"].forEach(
       (n, i) =>
         $("#shelf .grid").append(
@@ -346,6 +346,7 @@ function library() {
           () => graphic(name),
         ),
       );
+    $("#packs").onclick = () => motionPacks();
     $("#speech").onclick = transcribe;
     $("#styleCaptions").onclick = captionStudio;
     $("#srt").onclick = exportSRT;
@@ -416,7 +417,10 @@ function inspector() {
     Number(c[k].toFixed(2)) +
     "</output></label>";
   let html = opts("track", project.tracks);
-  if (c.kind === "text")
+  if (c.graphic === "Motion")
+    html +=
+      '<button class="wide primary" id="reopenPack">Edit motion graphic</button>';
+  else if (c.kind === "text")
     html +=
       '<input class="wide" aria-label="Title" data-key="text" value="' +
       escapeHTML(c.text) +
@@ -483,6 +487,7 @@ function inspector() {
         : "") +
       "</details>";
   s.innerHTML += html;
+  if (c.graphic === "Motion") $("#reopenPack").onclick = () => motionPacks(c);
   if (c.kind === "text" && !c.graphic && !c.adjustment) {
     const b = document.createElement("button");
     b.textContent = "Caption studio";

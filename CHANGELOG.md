@@ -89,3 +89,13 @@ Open Tools → Caption studio or Titles → Caption studio. Select a caption to 
 New offline transcriptions retain word starts. Imported SRT, older clips and typed captions use even timing when word timings are unavailable or the word count changes. Use Word timing to refine the current clip in seconds or from the preview slider. The first word starts with the caption. Words are separated by whitespace. Pack retains styles and timing. Render video to include animation. SRT carries plain text and line times only.
 
 This preview uses the existing Windows and Android runtimes. Windows is unsigned and Android is development-signed. Back up projects using Pack before upgrading.
+
+## 2.3 • Motion packs
+
+Use Titles → Motion packs or search Tools for “intro”. Choose Meridian for travel, Signal for podcasts, Folio for editorial or Velocity for sports. Each pack includes an animated intro, transparent lower third, chapter card and transition. Play or scrub a preview, change the copy and colours, then set the duration.
+
+Add to timeline creates an editable overlay. Place the playhead on a cut to centre a transition, leaving at least half its duration on each side. These wipes cover a cut without changing the underlying media. Lower thirds and wipes preview over sample footage. Disable a custom layer graph before adding a new graphics track. Select a graphic and choose Edit motion graphic to update it.
+
+New starter opens a separate project using the current aspect ratio, sample backgrounds and preset timing. It carries over the accent and the selected graphic’s copy and type colour. Pack retains the graphics for later editing. Use version 2.3 or newer to reopen projects with motion packs.
+
+[Watch the 28-second MP4 showcase](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.3.0-preview.1/docs/Motion-Packs.mp4) · [Desktop gallery](docs/MotionPacks.png) · [Phone layout](docs/MotionPhone.png)

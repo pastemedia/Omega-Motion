@@ -437,3 +437,131 @@ dialog:has(#toolSearch) {
 #captionPanel #wordMessage {
   font-size: 12px;
 }
+dialog:has(#packPanel) {
+  width: min(830px, 96vw);
+  max-height: 94dvh;
+}
+#packPanel canvas {
+  position: static;
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  border-radius: 7px;
+  box-shadow: none;
+}
+#packPanel [hidden] {
+  display: none;
+}
+#packShelf {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 18px;
+}
+#packShelf button {
+  display: block;
+  padding: 5px 5px 9px;
+  text-align: left;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+#packShelf button[aria-pressed="true"] {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+}
+#packShelf strong,
+#packShelf small {
+  display: block;
+  margin: 6px 4px 0;
+}
+#packShelf small,
+#packHint {
+  color: var(--muted);
+  font-size: 12px;
+}
+#packBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 20px;
+}
+#packStage {
+  background: #080a10;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  overflow: hidden;
+}
+#packStage #packPreview {
+  max-height: 34dvh;
+  object-fit: contain;
+  background: transparent;
+}
+#packBody .row {
+  margin: 9px 0;
+}
+#packPlay {
+  width: 66px;
+}
+#packClock {
+  min-width: 34px;
+}
+#packBody label {
+  margin: 8px 0;
+}
+#packBody .row label {
+  flex: 1;
+  margin: 0;
+}
+#packBody input[type="color"] {
+  height: 30px;
+}
+#packError {
+  color: #ff967a;
+}
+@media (max-width: 660px) {
+  dialog:has(#packPanel) {
+    padding: 12px;
+  }
+  #packBody {
+    grid-template-columns: 100%;
+    gap: 3px;
+  }
+  #packShelf {
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  #packShelf strong {
+    font-size: 11px;
+    margin-inline: 0;
+  }
+  #packShelf small {
+    font-size: 10px;
+    margin-inline: 0;
+  }
+  #packStage #packPreview {
+    max-height: 22dvh;
+  }
+}
+@media (max-width: 660px) {
+  #packPanel #packBody label {
+    margin-block: 5px;
+  }
+  #packPanel #packBody .row {
+    margin-block: 5px;
+  }
+  #packPanel #packBody .row label {
+    margin: 0;
+  }
+  #packPanel #packError:empty {
+    display: none;
+  }
+  #packPanel #packApply,
+  #packPanel #packStarter {
+    margin: 5px 0 0;
+  }
+  #packPanel #packShelf {
+    margin-block: 8px;
+  }
+}

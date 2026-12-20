@@ -2,6 +2,13 @@
 function actions() {
   pause();
   const buttons = [
+    [
+      "Motion packs",
+      motionPacks,
+      "Design",
+      "sparkles",
+      "intro chapter lower third transitions animated graphics templates",
+    ],
     ["Link at playhead / unlink", groupAtHead, "Edit", "scissors", ""],
     ["Make montage", montage, "Edit", "scissors", ""],
     ["Find scenes", scenes, "Edit", "scissors", ""],
