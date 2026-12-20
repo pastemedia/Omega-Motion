@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 function actions() {
   const buttons = [
+    ["Track mixer", mixing],
+    ["Keyframe editor", numericKeys],
+    ["Adjustment layer", adjustment],
     ["Transcript", transcript],
     ["Local models", speechModels],
     ["Stereo centre and sides", stereoParts],

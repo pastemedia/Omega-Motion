@@ -60,3 +60,7 @@ Choose Tools → Studio collection for 1,550 procedural variations across nine c
 ## 1.4 • Local speech and editing
 
 Tools → Transcript edits captions, cuts their time ranges across all layers and suggests overlays from matching local filenames. Local models persists a Vosk language archive and can restore bundled English. Stereo centre and sides produces two mono library assets from a stereo source. This is mid-side processing. It cannot isolate arbitrary instruments. Existing portrait cutout, patch fill and restoration remain available. Generative inpainting, general rotoscoping and neural music separation are outstanding.
+
+## 1.5 • Finishing preview
+
+Tools → Track mixer sets independent gain and exports 48 kHz stereo WAV stems including muted tracks. Keyframe editor supports numeric transform and timing edits. Adjustment layer creates a timed colour filter above the current stack. Use brightness, contrast, saturation, hue, blur and opacity with the default compositor. Layer graphs bypass adjustments. Insert a completed queue render as a flattened clip in another project. Re-render for changes to its source. Live nesting, HDR mastering, optical flow, surround mixing and linked compound clips remain outstanding.

@@ -10,7 +10,7 @@ function sourceTime(c, local) {
     ? timelineCore.source_time(c.offset, local, c.speed, c.ramp || 0)
     : c.offset + local * (c.speed + (local * (c.ramp || 0)) / 2);
 }
-async function offlineSound(duration) {
+async function offlineSound(duration, solo) {
   const frames = Math.ceil(duration * 48000);
   if (frames > 48000 * 900)
     throw Error("Use shorter sections for offline export (15 min maximum)");
@@ -26,7 +26,7 @@ async function offlineSound(duration) {
     if (
       !c.volume ||
       !["audio", "video"].includes(c.kind) ||
-      project.mute.includes(c.track)
+      (solo === undefined ? project.mute.includes(c.track) : c.track !== solo)
     )
       continue;
     if (!cache.has(c.asset)) {
@@ -54,7 +54,7 @@ async function offlineSound(duration) {
     pan.pan.value = c.pan / 100;
     const start = c.at,
       stop = start + c.len,
-      v = (c.volume * project.master) / 10000,
+      v = (c.volume * project.master * trackGain(c.track)) / 10000,
       fade = Math.min(c.fade, c.len / 2);
     src.playbackRate.setValueAtTime(c.speed, start);
     if (c.ramp)
@@ -172,7 +172,9 @@ async function offlineExport(height, fps, bitrate, report) {
               c.kind === "video" &&
               t >= c.at &&
               t < c.at + c.len &&
-              !project.mute.includes(c.track),
+              !(solo === undefined
+                ? project.mute.includes(c.track)
+                : c.track !== solo),
           )
           .map(resolveFrame),
       );

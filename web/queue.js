@@ -83,6 +83,8 @@ function paintQueue() {
       row.append(b);
     }
     if (job.output)
+      button("Insert", () => insertRender(job).catch((e) => toast(e.message)));
+    if (job.output)
       button("Save", () => download(job.output, job.snapshot.name + ".mp4"));
     button(job === activeJob ? "Cancel" : "Remove", () => {
       if (job === activeJob) job.cancel();

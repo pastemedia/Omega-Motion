@@ -54,7 +54,7 @@ const { chromium } = require("playwright"),
     await p.click("#choices button");
     assert(await p.evaluate(() => current().text === marks[0]));
     await p.evaluate(() => {
-      project.clips = [{...baseClip("scene", 0, 0, 5),scene:0}];
+      project.clips = [{ ...baseClip("scene", 0, 0, 5), scene: 0 }];
       captions([[1, 2, "sample line"]]);
       transcript();
     });
@@ -62,6 +62,32 @@ const { chromium } = require("playwright"),
     assert(
       await p.evaluate(() => end() === 4 && project.clips[1].offset === 2),
     );
+    await p.click("#close");
+    await p.evaluate(() => {
+      seek(0);
+      adjustment();
+      mixing();
+    });
+    await p
+      .locator("#buses input")
+      .first()
+      .evaluate((el) => {
+        el.value = 67;
+        el.dispatchEvent(new Event("change"));
+      });
+    assert(
+      await p.evaluate(() => trackGain(0) === 0.67 && current().adjustment),
+    );
+    await p.click("#close");
+    await p.evaluate(() => {
+      current().keyframes = [
+        { time: 0, x: 0, y: 0, scale: 100, angle: 0, opacity: 100 },
+      ];
+      numericKeys();
+    });
+    await p.locator("#keyList input").first().fill("0.55");
+    await p.keyboard.press("Tab");
+    assert(await p.evaluate(() => current().keyframes[0].time === 0.55));
     await p.click("#close");
     assert.deepEqual(errors, []);
   } finally {

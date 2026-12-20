@@ -190,6 +190,10 @@ function draw() {
   for (const c of [...project.clips].sort((a, b) => a.track - b.track)) {
     const local = t - c.at;
     if (local < 0 || local >= c.len || project.mute.includes(c.track)) continue;
+    if (c.adjustment) {
+      if (!routed) applyGrade(g, c, w, h);
+      continue;
+    }
     const m = motion(c, local),
       p = c.asset ? media(c) : null;
     const fade = c.fade
@@ -205,7 +209,7 @@ function draw() {
       )
         el.currentTime = target;
       el.playbackRate = clamp(c.speed + (c.ramp || 0) * local, 0.25, 3);
-      p.gain.gain.value = (fade * c.volume) / 100;
+      p.gain.gain.value = (fade * c.volume * trackGain(c.track)) / 100;
       p.pan.pan.value = c.pan / 100;
       p.low.gain.value = c.bass;
       p.high.gain.value = c.treble;
