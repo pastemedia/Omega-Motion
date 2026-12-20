@@ -1,11 +1,28 @@
-# Omega Motion 3.2.0-preview.1 • developer preview
+# Omega Motion 3.3.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.2.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.3.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
+
+## 3.3 • Finishing and recovery
+
+- **Chroma key** lets you sample a background colour, check a black-and-white matte and adjust tolerance, edge softness and spill removal. Requires WebGL 2.
+- **Optical flow** estimates motion between source frames during frame-by-frame MP4 export, including queued jobs. Enter the source frame rate and choose half speed, quarter speed or your existing speed curve. Live playback and real-time export use regular frame sampling.
+- **Colour scopes** shows a luma waveform, RGB parade, vectorscope and histogram together, with near-black and near-white percentages.
+- **Motion packs → Template editor** saves reusable designs on this device, including text, colours, type scale, duration and animation timing.
+- **Version history** keeps ten rotating automatic snapshots plus named versions. Open a version as a separate project. If the last project record is missing at startup, the editor looks for its latest local snapshot.
+- WebGL grading reuses texture allocations and shader locations. Playback sorts active layers and transition participants. Export seeks no longer trigger redundant preview draws.
+
+[Colour scopes](docs/Scopes.png) · [Chroma key](docs/Chroma.png) · [Phone](docs/ChromaPhone.png) · [Templates](docs/Templates.png) · [Version history](docs/Versions.png)
+
+Find these tools by name in **Tools**. For chroma keying, move the playhead inside the selected image or video. Tap the source on the left to choose a screen colour. White in the matte indicates retained pixels. The scopes sample the displayed composition using full-range Rec. 709 luma coefficients. They are intended for editing SDR footage.
+
+**Optical flow is experimental.** Use constant-frame-rate footage and enter its actual rate. Motion estimation compares small blocks on a reduced luminance grid. Interpolated images have a maximum long edge of 1920 pixels. Fast motion, occlusions and scene changes can introduce artifacts. Freeze frames, privacy masks and super resolution bypass interpolation. Speed changes shift following clips on the same track.
+
+**Recovery** saves a rotating snapshot on eligible saves more than 30 seconds apart. Named versions stay until removed. Snapshots share the original media in local storage. Use Pack for an independent backup before clearing app data.
 
 ## 3.2 • Multicam and compound editing
 

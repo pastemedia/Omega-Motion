@@ -35,6 +35,9 @@ function setupGPU() {
  uniform sampler3D lut;
  uniform float cube;
  uniform float key;
+ uniform vec3 screenRGB;
+ uniform vec3 matte;
+ uniform bool showMask;
  uniform vec3 lift;
  uniform vec3 gamma;
  uniform vec3 gain;
@@ -42,7 +45,16 @@ function setupGPU() {
  void main(){
  vec4 pixel=texture(image,uv);
  vec3 p=pixel.rgb;
- if(key>0.){
+ if(matte.y>0.){
+ vec3 delta=p-screenRGB;
+ float dist=length(delta-vec3(dot(delta,vec3(.2126,.7152,.0722))));
+ float alpha=smoothstep(matte.x,matte.x+matte.y,dist);
+ if(showMask){color=vec4(vec3(alpha),1.);return;}
+ vec3 chroma=screenRGB-vec3(dot(screenRGB,vec3(.2126,.7152,.0722)));
+ float spill=max(0.,dot(p-vec3(dot(p,vec3(.2126,.7152,.0722))),chroma)/max(.001,dot(chroma,chroma)));
+ p=clamp(p-chroma*spill*matte.z,0.,1.);
+ pixel.a*=alpha;
+ }else if(key>0.){
  float m=smoothstep(key,key+.09,p.g-max(p.r,p.b));
  pixel.a*=1.-m;
  p.g=min(p.g,max(p.r,p.b)+.1);
@@ -63,7 +75,11 @@ function setupGPU() {
     for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
       gl.texParameteri(target, side, gl.CLAMP_TO_EDGE);
   }
-  const loc = (k) => gl.getUniformLocation(program, k);
+  const uniforms = new Map();
+  const loc = (k) => {
+    if (!uniforms.has(k)) uniforms.set(k, gl.getUniformLocation(program, k));
+    return uniforms.get(k);
+  };
   tex(gl.TEXTURE1, gl.TEXTURE_3D);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   gl.texImage3D(
@@ -80,14 +96,33 @@ function setupGPU() {
   );
   gl.uniform1i(loc("lut"), 1);
   tex(gl.TEXTURE0, gl.TEXTURE_2D);
-  let last;
+  let last,
+    textureWidth = 0,
+    textureHeight = 0;
   return (el, c, w, h) => {
     if (filterCanvas.width !== w || filterCanvas.height !== h) {
       filterCanvas.width = w;
       filterCanvas.height = h;
     }
     gl.viewport(0, 0, w, h);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, el);
+    const tw = el.videoWidth || el.naturalWidth || el.width,
+      th = el.videoHeight || el.naturalHeight || el.height;
+    if (tw === textureWidth && th === textureHeight)
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, el);
+    else {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, el);
+      textureWidth = tw;
+      textureHeight = th;
+    }
+    const k = c.chroma;
+    gl.uniform3f(
+      loc("matte"),
+      k?.threshold || 0,
+      k?.softness || 0,
+      k?.spill || 0,
+    );
+    gl.uniform1i(loc("showMask"), k?.mask ? 1 : 0);
+    if (k) gl.uniform3fv(loc("screenRGB"), k.rgb);
     for (const key of ["lift", "gamma", "gain"])
       gl.uniform3fv(
         loc(key),
@@ -118,7 +153,8 @@ function setupGPU() {
   };
 }
 function grade(el, c, w, h) {
-  if (!c.lift && !c.gamma && !c.gain && !c.keyGreen && !c.lut) return el;
+  if (!c.chroma && !c.lift && !c.gamma && !c.gain && !c.keyGreen && !c.lut)
+    return el;
   if (gpu === undefined) {
     gpu = setupGPU();
     if (!gpu) toast("WebGL 2 unavailable. Advanced grading disabled.");
@@ -170,7 +206,8 @@ function gradeUI(c) {
   reset.textContent = "Reset grade";
   reset.onclick = () =>
     edit(() => {
-      for (const k of ["lift", "gamma", "gain", "lut", "keyGreen"]) delete c[k];
+      for (const k of ["lift", "gamma", "gain", "lut", "keyGreen", "chroma"])
+        delete c[k];
     });
   panel.append(reset);
   panel.append(" Import .cube via Media");

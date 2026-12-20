@@ -175,3 +175,12 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **Title designer** previews Rise, Pop and Fade animations with adjustable typeface, size, colours and timing.
 - **LUT browser** compares imported 3D .cube files on the selected source thumbnail. LUTs stay in the project and require WebGL 2.
 - **Render queue** supports pausing after the current MP4, prioritising a waiting job and retrying a cancelled or failed job. Keep the app open and save completed videos before closing it.
+
+## 3.3 • Finishing and recovery
+
+- **Chroma key** lets you sample a background colour, check a black-and-white matte and adjust tolerance, edge softness and spill removal. Requires WebGL 2.
+- **Optical flow** estimates motion between source frames during frame-by-frame MP4 export, including queued jobs. Enter the source frame rate and choose half speed, quarter speed or your existing speed curve. Live playback and real-time export use regular frame sampling.
+- **Colour scopes** shows a luma waveform, RGB parade, vectorscope and histogram together, with near-black and near-white percentages.
+- **Motion packs → Template editor** saves reusable designs on this device, including text, colours, type scale, duration and animation timing.
+- **Version history** keeps ten rotating automatic snapshots plus named versions. Open a version as a separate project. If the last project record is missing at startup, the editor looks for its latest local snapshot.
+- WebGL grading reuses texture allocations and shader locations. Playback sorts active layers and transition participants. Export seeks no longer trigger redundant preview draws.

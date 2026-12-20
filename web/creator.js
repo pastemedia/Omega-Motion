@@ -2,6 +2,28 @@
 function actions() {
   pause();
   const buttons = [
+    ["Optical flow", flowPanel, "Edit", "film", "slow motion interpolation"],
+    [
+      "Chroma key",
+      keyStudio,
+      "Design",
+      "layers",
+      "green blue spill background",
+    ],
+    [
+      "Colour scopes",
+      scopeStudio,
+      "Design",
+      "sliders-horizontal",
+      "waveform parade vectorscope exposure",
+    ],
+    [
+      "Version history",
+      historyStudio,
+      "Project",
+      "folders",
+      "recovery restore snapshots",
+    ],
     [
       "Speed studio",
       () => speedStudio(),

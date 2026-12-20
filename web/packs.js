@@ -82,7 +82,13 @@ function paintPack(g, c, w, h, local) {
   const d = designPacks[c.pack],
     a = c.accent,
     u = Math.min(w, h),
-    z = clamp(local / c.len, 0, 1);
+    phase = clamp(local / c.len, 0, 1),
+    z =
+      c.graphicMotion === "Quick"
+        ? 1 - (1 - phase) ** 2
+        : c.graphicMotion === "Gentle"
+          ? phase * phase * (3 - 2 * phase)
+          : phase;
   const enter = 1 - (1 - clamp(z * 4, 0, 1)) ** 3,
     leave = 1 - clamp((z - 0.82) / 0.18, 0, 1) ** 2;
   const box = (x, y, W, H, color) => {
@@ -102,7 +108,7 @@ function paintPack(g, c, w, h, local) {
     g.font =
       (c.pack === "Velocity" && !small ? "italic " : "") +
       (small ? "600 " : c.pack === "Folio" ? "400 " : "800 ") +
-      size +
+      size * ((c.typeScale || 100) / 100) +
       "px " +
       (small ? "Arial" : d.font);
     g.fillText(text, x, y, max);
@@ -410,7 +416,10 @@ function motionPacks(original = null) {
     pos = slider.value / 1000;
     setPlay(false);
   };
+  templateControls(draft, sync, request);
   function sync() {
+    $("#packScale").value = draft.typeScale || 100;
+    $("#packMotion").value = draft.graphicMotion || "Standard";
     kind.value = draft.layout;
     title.value = draft.text;
     detail.value = draft.byline;
@@ -532,6 +541,8 @@ function motionPacks(original = null) {
   $("#packStarter").onclick = async () => {
     const p = packProject(draft.pack);
     const item = p.clips.find((c) => c.layout === draft.layout);
+    item.graphicMotion = draft.graphicMotion;
+    item.typeScale = draft.typeScale;
     item.text = draft.text;
     item.byline = draft.byline;
     item.color = draft.color;

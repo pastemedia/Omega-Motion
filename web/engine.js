@@ -118,7 +118,7 @@ function media(c) {
     .connect(gain)
     .connect(mix);
   el.onseeked = el.onloadeddata = () => {
-    if (!playing) draw();
+    if (!playing && !rendering) draw();
   };
   const player = { el, gain, pan, low, high };
   players.set(c.id, player);
@@ -196,7 +196,9 @@ function draw() {
   mix.gain.value = project.master / 100;
   const live = new Set(),
     plan = cutPlan(t);
-  const layers = [...project.clips].sort((a, b) => a.track - b.track);
+  const layers = project.clips
+    .filter((c) => plan.has(c) || (t >= c.at && t < c.at + c.len))
+    .sort((a, b) => a.track - b.track);
   for (const layerClip of layers) {
     const pair = plan.get(layerClip);
     if (pair && pair.b === layerClip) continue;
@@ -218,6 +220,7 @@ function draw() {
         const target = sourceTime(c, local),
           el = p.el;
         if (
+          !(rendering && enhanced.has(c.id)) &&
           !el.seeking &&
           Math.abs(el.currentTime - target) >
             (c.freeze ? 0.0001 : playing && !held ? 0.16 : 0.012)

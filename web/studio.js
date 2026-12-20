@@ -151,6 +151,12 @@ async function unpack(file) {
     for (const k of Object.keys(baseClip("", 0, 0)))
       if (typeof baseClip("", 0, 0)[k] === "number" && !Number.isFinite(c[k]))
         throw Error("Invalid settings");
+    if (
+      c.flowFPS !== undefined &&
+      (!Number.isFinite(c.flowFPS) || c.flowFPS < 1 || c.flowFPS > 240)
+    )
+      throw Error("Invalid interpolation rate");
+    if (c.chroma && !validKey(c.chroma)) throw Error("Invalid chroma key");
     if (c.graphic === "Motion" && !validPack(c))
       throw Error("Invalid motion graphic");
     if (

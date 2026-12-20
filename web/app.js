@@ -18,11 +18,8 @@ function save() {
   if (batchFrame) return;
   const now = Date.now();
   if (project.modified && now - (project.snapshot || 0) > 30000) {
-    const backup = structuredClone(project);
-    project.slot = ((project.slot || 0) + 1) % 3;
-    backup.id = "backup-" + project.id + "-" + project.slot;
-    backup.name =
-      "Recovery · " + new Date(now).toLocaleTimeString() + " · " + project.name;
+    project.slot = ((project.slot || 0) + 1) % 10;
+    const backup = historyEntry(project, "Recovery", project.slot);
     store("projects", true).put(backup, backup.id);
     project.snapshot = now;
   }
@@ -922,8 +919,7 @@ async function boot() {
   if (installed) speechPack = URL.createObjectURL(installed);
   const first = !localStorage.last;
   await activate(
-    (localStorage.last &&
-      (await request(store("projects").get(localStorage.last)))) ||
+    (localStorage.last && (await recoverLast(localStorage.last))) ||
       fresh(true),
   );
   if (first) await projects();

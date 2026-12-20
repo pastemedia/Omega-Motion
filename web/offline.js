@@ -96,6 +96,14 @@ async function resolveFrame(c) {
     0,
     Math.max(0, el.duration - 0.001),
   );
+  if (c.flowFPS && !c.freeze && !c.privacy && !c.superResolution) {
+    const result = await flowSource(c, el, time);
+    if (result !== el) {
+      enhanced.set(c.id, result);
+      return;
+    }
+    enhanced.delete(c.id);
+  }
   if (Math.abs(el.currentTime - time) > 0.0001) el.currentTime = time;
   while ((el.seeking || el.readyState < 2) && performance.now() < limit)
     await wait(4);
@@ -174,6 +182,13 @@ async function offlineExport(height, fps, bitrate, report) {
       if (failed) throw failed;
       t = core.sample_time(i, fps);
       const plan = cutPlan(t);
+      for (const id of flowFrames.keys()) {
+        const c = project.clips.find((c) => c.id === id);
+        if (!c || (!plan.get(c) && (t < c.at || t >= c.at + c.len))) {
+          flowFrames.delete(id);
+          enhanced.delete(id);
+        }
+      }
       await Promise.all(
         project.clips
           .filter(
@@ -263,6 +278,7 @@ async function offlineExport(height, fps, bitrate, report) {
     toast(e.message);
   } finally {
     enhanced.clear();
+    flowFrames.clear();
     worker?.terminate();
     if (encoder && encoder.state !== "closed") encoder.close();
     $("#modal").close();

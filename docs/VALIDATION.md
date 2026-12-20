@@ -109,3 +109,9 @@ The mixer test solos a separate track, checks stem isolation, then renders a two
 The Linux Chromium workflow in `tests/production.cjs` stacks two video layers, marks two camera cuts and verifies source offsets. It checks the multicam viewer at a simulated width of 360 pixels, imports a 2 × 2 × 2 identity LUT and measures offline audio using a 440 Hz tone. The music stem peak after 12 dB of ducking was 0.251 of its original value.
 
 The same project receives a Pop title and a compound clip. The test opens the nested timeline, returns to the main timeline and reopens a portable pack. It pauses the queue, prioritises a job, resumes, cancels and retries. FFprobe counted 60 frames in the two-second 30 fps MP4. This checks the render workflow and duration. It does not establish hardware performance or gapless audio on real devices.
+
+## 3.3 preview
+
+In Linux Chromium, tests/finish.cjs opens all four scopes, reloads a saved graphics template, restores a named version as a copy and simulates loss of the latest project record in a temporary profile. It checks foreground and background matte pixels and a 360-pixel-wide chroma key view.
+
+The test packs and reopens a half-speed 12 fps clip with a moving red square against green. FFmpeg decoded 24 frames from the one-second MP4. The square's horizontal centre measured 37.50, 40.35 and 43.50 pixels at frames 0, 2 and 4 after scaling to 160 × 90. The midpoint checks motion between the original positions. This synthetic example does not cover occlusion, fast pans, variable frame rates or device-specific GPU drivers.
