@@ -1,4 +1,4 @@
-# Omega Motion 0.2 • developer preview
+# Omega Motion 0.3 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
@@ -22,7 +22,7 @@ First launch opens an animated sample. Choose Projects → New project and impor
 - Audio includes channel levels, bass, treble, pan, peak normalization, voice-over and three synthesized sound assets. The generated Drift, Rise and Chime recordings are dedicated to the public domain under CC0 1.0.
 - Titles → English auto captions transcribes a selected audio or video file locally. Review the results before sharing. SRT export includes all text clips. Use Media to import SRT.
 - **Pack** writes an .omotion ZIP containing the edit and all imported originals, including unused files. Android offers sharing after saving. Transfer the file, then use Projects → Open .omotion. This creates a new local copy. The project is unencrypted. Review its contents before sharing. Local autosave uses IndexedDB. Clearing app or browser data deletes local projects. Back up work with Pack.
-- Export uses real-time recording and optional bundled FFmpeg conversion to H.264/AAC MP4. Keep the app visible. Start with a short 540p test. Direct browser codec choices can be faster but may have limited compatibility.
+- Export supports offline frame stepping with WebCodecs or real-time recording and bundled FFmpeg conversion to H.264/AAC MP4. Keep the app visible. Start with a short 540p test. Direct browser codec choices can be faster but may have limited compatibility.
 
 ## Phase status
 

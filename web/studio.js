@@ -467,9 +467,12 @@ function exportMenu() {
       " · " +
       fmt(end()) +
       '</p><label>Resolution<select id="resolution"><option>540</option><option>720</option><option selected>1080</option><option>2160</option></select></label><label>Frame rate<select id="fps"><option>24</option><option selected>30</option><option>60</option></select></label><label>Format<select id="codec">' +
+      (window.VideoEncoder
+        ? '<option value="offline">MP4 · frame by frame</option>'
+        : "") +
       '<option value="compat">MP4 · H.264 + AAC</option>' +
       types.map((v) => "<option>" + v + "</option>").join("") +
-      '</select></label><label>Mbps<input id="rate" type="number" min="1" max="80" value="8"></label><p>Real-time capture. Keep the editor in front. Large exports require more memory.</p><button id="start" class="primary wide">Export video</button>',
+      '</select></label><label>Mbps<input id="rate" type="number" min="1" max="80" value="8"></label><p>Frame mode waits for each seek. Compatible mode records in real time. Large exports require more memory.</p><button id="start" class="primary wide">Export video</button>',
   );
   $("#start").onclick = () =>
     record(
@@ -480,6 +483,8 @@ function exportMenu() {
     );
 }
 async function record(res, fps, mimeType, videoBitsPerSecond) {
+  if (mimeType === "offline")
+    return offlineExport(res, fps, videoBitsPerSecond);
   const old = t;
   let capture, rec;
   const compatible = mimeType === "compat";

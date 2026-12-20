@@ -191,14 +191,14 @@ function draw() {
       : 1;
     if (p?.gain) {
       live.add(c.id);
-      const target = c.offset + local * c.speed,
+      const target = sourceTime(c,local),
         el = p.el;
       if (
         !el.seeking &&
         Math.abs(el.currentTime - target) > (playing ? 0.16 : 0.012)
       )
         el.currentTime = target;
-      el.playbackRate = c.speed;
+      el.playbackRate = clamp(c.speed+(c.ramp||0)*local,.25,3);
       p.gain.gain.value = (fade * c.volume) / 100;
       p.pan.pan.value = c.pan / 100;
       p.low.gain.value = c.bass;

@@ -99,6 +99,7 @@ const { chromium } = require("playwright"),
     await p.waitForSelector(".clip.video");
     assert.equal(await p.locator(".clip.text").count(), 1);
     await p.click("#export");
+    await p.selectOption("#codec","offline");
     await p.selectOption("#resolution", "540");
     file = p.waitForEvent("download");
     await p.click("#start");

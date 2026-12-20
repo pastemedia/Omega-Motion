@@ -15,7 +15,15 @@ function store(name, write = false) {
     .objectStore(name);
 }
 function save() {
-  project.modified = Date.now();
+  const now = Date.now();
+  if (project.modified && now - (project.snapshot || 0) > 30000) {
+    const backup = structuredClone(project);
+    backup.id = "backup-" + project.id;
+    backup.name = "Recovery · " + project.name;
+    store("projects", true).put(backup, backup.id);
+    project.snapshot = now;
+  }
+  project.modified = now;
   const req = store("projects", true).put(project, project.id);
   req.transaction.oncomplete = () => {
     $("#saved").textContent = "Saved locally";
@@ -104,6 +112,7 @@ function fresh(demo = false) {
   return p;
 }
 async function activate(p) {
+  if (p.id.startsWith("backup-")) p.id = uid();
   pause();
   for (const a of assets.values()) {
     URL.revokeObjectURL(a.url);
