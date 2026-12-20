@@ -32,6 +32,7 @@ function checkpoint() {
 function edit(fn) {
   checkpoint();
   fn();
+  compactFootage();
   refresh();
 }
 function historyStep(from, to) {
@@ -216,6 +217,7 @@ async function loadAsset(file, id) {
     len: Number.isFinite(el.duration) ? el.duration : 4,
   };
   assets.set(id, a);
+  analyzeAsset(a);
   return a;
 }
 function appendAsset(id) {
@@ -482,6 +484,7 @@ function inspector() {
       c[k] = v;
       if (el.nextElementSibling?.tagName === "OUTPUT")
         el.nextElementSibling.value = v;
+      compactFootage();
       draw();
       timeline();
       save();
@@ -563,6 +566,12 @@ function timeline() {
   });
   btn("trash-2", "Delete", () => removeClip());
   btn("", "Ripple delete", () => removeClip(true), "Ripple");
+  btn(
+    "magnetic",
+    "Magnetic footage",
+    () => edit(() => (project.magnetic = !project.magnetic)),
+    "Magnetic",
+  ).classList.toggle("active", !!project.magnetic);
   btn("magnet", "Snap", () => {
     snap = !snap;
     timeline();
@@ -626,11 +635,8 @@ function lanes() {
       b.className = "clip " + c.kind + (selected === c.id ? " selected" : "");
       b.style.left = 85 + zoom * c.at + "px";
       b.style.width = Math.max(8, c.len * zoom) + "px";
-      const thumb =
-        c.kind === "scene" ? art[c.scene] : assets.get(c.asset)?.thumb;
-      b.innerHTML =
-        (thumb ? '<img draggable="false" src="' + thumb + '">' : "") +
-        escapeHTML(label(c));
+      b.innerHTML = '<span class="caption">' + escapeHTML(label(c)) + "</span>";
+      paintStrip(c, b);
       b.title = label(c);
       for (const beat of c.beats || [])
         b.insertAdjacentHTML(
@@ -678,6 +684,7 @@ function lanes() {
               .elementFromPoint(ev.clientX, ev.clientY)
               ?.closest(".lane");
             if (lane) c.track = +lane.dataset.track;
+            compactFootage(c);
           } else
             t = clamp(
               (e.clientX - box.getBoundingClientRect().left - 85) / zoom,

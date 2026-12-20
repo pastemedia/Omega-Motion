@@ -26,6 +26,19 @@ const { chromium } = require("playwright"),
     await p.goto(process.env.EDITOR_URL || "http://127.0.0.1:8778");
     await p.waitForSelector(".clip");
     await p.screenshot({ path: "dist/Studio.png" });
+    await p.click("#theme");
+    await p.screenshot({ path: "dist/Light.png" });
+    await p.click("#theme");
+    await p.click(".dock.left .undock");
+    assert.equal(await p.locator(".floating").count(), 1);
+    await p.click(".dock.left .undock");
+    await p.evaluate(() => {
+      project.magnetic = true;
+      const c = project.clips[0];
+      c.at = 10;
+      compactFootage(c);
+      if (c.at !== 8) throw Error("Magnetic reorder");
+    });
     await p.setViewportSize({ width: 390, height: 844 });
     await p.screenshot({ path: "dist/Phone.png" });
     await p.click("[data-open=library]");
@@ -36,6 +49,10 @@ const { chromium } = require("playwright"),
     await p.click("#new");
     await p.setInputFiles("#files", "/tmp/clip.mp4");
     await p.waitForSelector(".clip.video");
+    await p.waitForSelector(".clip.video .frames canvas");
+    await p.waitForFunction(
+      () => assets.values().next().value.frames.length === 10,
+    );
     await p.evaluate(() => seek(1));
     await p.click("[title=Split]");
     assert.equal(await p.locator(".clip").count(), 2);

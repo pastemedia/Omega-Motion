@@ -1,0 +1,260 @@
+header,
+button,
+select,
+input,
+aside,
+.tile img,
+.clip {
+  transition:
+    background-color 0.16s,
+    color 0.16s,
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+header {
+  background: linear-gradient(110deg, #232633, #171921);
+  height: 58px;
+}
+body {
+  font-family: Inter, system-ui, sans-serif;
+}
+button.primary {
+  background: linear-gradient(135deg, #347dec, #625deb);
+  box-shadow: inset 0 1px #ffffff44;
+}
+button.primary:hover {
+  filter: brightness(1.15);
+}
+button:focus-visible {
+  outline: 2px solid #80baff;
+}
+#timeline {
+  position: relative;
+}
+.clip {
+  padding: 0;
+  display: flex;
+  align-items: stretch;
+}
+.clip .frames {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: hidden;
+}
+.clip .frames img {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  margin: 0;
+}
+.clip .frames canvas {
+  position: absolute;
+  bottom: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  background: #10343994;
+  border-radius: 0;
+  box-shadow: none;
+}
+.clip span.caption {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 3px;
+  font-size: 11px;
+  background: #161821bb;
+  color: white;
+  border-radius: 4px;
+  align-self: flex-start;
+  padding: 2px 6px;
+}
+.clip.selected {
+  outline: 2px solid #72c4ff;
+  outline-offset: 0;
+}
+#tools button.active {
+  background: #31568f;
+  color: white;
+}
+.dock {
+  display: contents;
+}
+.grip,
+.undock,
+.handle {
+  display: none;
+}
+@media (min-width: 931px) and (min-height: 516px) {
+  main {
+    grid-template-columns: var(--left, clamp(260px, 22vw, 335px)) 1fr var(
+        --right,
+        clamp(270px, 21vw, 330px)
+      );
+    gap: 6px;
+    padding: 6px;
+  }
+  main,
+  #timeline {
+    background: #101116;
+  }
+  .dock {
+    display: block;
+    position: relative;
+    min-height: 0;
+    min-width: 0;
+  }
+  .dock.right {
+    grid-column: 3;
+  }
+  .dock.left {
+    grid-column: 1;
+  }
+  #viewer {
+    grid-column: 2;
+  }
+  .dock aside {
+    height: 100%;
+    border-radius: 13px;
+    padding-top: 32px;
+  }
+  .undock,
+  .handle,
+  .grip {
+    position: absolute;
+    display: flex;
+    z-index: 5;
+  }
+  .undock {
+    right: 6px;
+    top: 4px;
+    padding: 3px;
+    border: none;
+    background: transparent;
+  }
+  .handle {
+    top: 4px;
+    left: 45%;
+    opacity: 0.38;
+    letter-spacing: 3px;
+  }
+  .grip {
+    touch-action: none;
+  }
+  .grip:hover {
+    background: #7cadfe77;
+    border-radius: 5px;
+  }
+  .grip.left,
+  .grip.right {
+    width: 8px;
+    height: 100%;
+    top: 0;
+    cursor: ew-resize;
+  }
+  .grip.left {
+    right: -6px;
+  }
+  .grip.right {
+    left: -6px;
+  }
+  .grip.height {
+    height: 9px;
+    left: 0;
+    top: -6px;
+    width: 100%;
+    cursor: ns-resize;
+  }
+  #timeline {
+    height: var(--height, 38%);
+  }
+  .leftFree main {
+    --left: 0px;
+  }
+  .rightFree main {
+    --right: 0px;
+  }
+  .floating {
+    position: fixed;
+    z-index: 8;
+    width: 302px;
+    height: 58vh;
+    resize: both;
+    overflow: auto;
+    box-shadow: 0 12px 45px #0008;
+    border-radius: 12px;
+    background: var(--panel);
+  }
+  .floating .grip {
+    display: none;
+  }
+  .floating .handle {
+    cursor: move;
+    left: 0;
+    width: 80%;
+    justify-content: center;
+    touch-action: none;
+  }
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --line: #cdd4e0;
+  --panel: #fff;
+  --muted: #546278;
+  --blue: #286fdb;
+}
+[data-theme="light"] :is(body, main, #viewer, #timeline, header, .ruler) {
+  background: #edf0f6;
+  color: #172237;
+}
+[data-theme="light"]
+  :is(
+    button:not(.primary, .clip, .active),
+    select,
+    input:not([type="range"]),
+    .lane b,
+    .lane,
+    dialog
+  ) {
+  background: #fff;
+  color: #243047;
+}
+[data-theme="light"] :is(label, output, .ruler span) {
+  color: #465573;
+}
+[data-theme="light"] .lane:nth-child(odd) {
+  background: #e1e6ef;
+}
+[data-theme="light"] .lane {
+  border-color: #c9d2e1;
+}
+[data-theme="light"] .art {
+  color: white;
+}
+[data-theme="light"] button:not(.clip):hover {
+  box-shadow: 0 2px 8px #0002;
+}
+@media (max-width: 420px) {
+  header {
+    gap: 2px;
+  }
+  header button,
+  header select {
+    padding: 8px 5px;
+  }
+  header img {
+    width: 27px;
+  }
+  #theme {
+    padding: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

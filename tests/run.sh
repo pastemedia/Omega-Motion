@@ -3,7 +3,9 @@ set -eu
 export HOME=/tmp
 ffmpeg -loglevel error -f lavfi -i testsrc2=size=320x180:duration=2 -f lavfi -i sine=frequency=440:duration=2 -c:v libx264 -c:a aac -y /tmp/clip.mp4
 mkdir -p dist
-python -m http.server 8778 --bind 127.0.0.1 -d web >/tmp/server.log 2>&1 &
+port=$((20000 + RANDOM))
+export EDITOR_URL="http://127.0.0.1:$port"
+python -m http.server "$port" --bind 127.0.0.1 -d web >/tmp/server.log 2>&1 &
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
 node tests/editor.cjs
