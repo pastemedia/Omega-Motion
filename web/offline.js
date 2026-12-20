@@ -172,9 +172,7 @@ async function offlineExport(height, fps, bitrate, report) {
               c.kind === "video" &&
               t >= c.at &&
               t < c.at + c.len &&
-              !(solo === undefined
-                ? project.mute.includes(c.track)
-                : c.track !== solo),
+              !project.mute.includes(c.track),
           )
           .map(resolveFrame),
       );
