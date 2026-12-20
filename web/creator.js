@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 function actions() {
   const buttons = [
+    ["Device link", linkPanel],
+    ["Project library", sharedLibrary],
     ["Track mixer", mixing],
     ["Keyframe editor", numericKeys],
     ["Adjustment layer", adjustment],

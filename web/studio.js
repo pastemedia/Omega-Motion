@@ -47,28 +47,30 @@ async function saveReady(ok) {
     pending = null;
   }
 }
+async function packBytes() {
+  const p = structuredClone(project),
+    files = {};
+  if (
+    p.assets.reduce((sum, id) => sum + assets.get(id).file.size, 0) >
+    1000 * 1024 * 1024
+  )
+    throw Error("Project exceeds 1 GB portable limit");
+  p.media = [];
+  for (const id of p.assets) {
+    const { file } = assets.get(id);
+    files[id] = new Uint8Array(await file.arrayBuffer());
+    p.media.push({ id, name: file.name, type: file.type });
+  }
+  files["edit.json"] = fflate.strToU8(JSON.stringify(p));
+  return fflate.zipSync(files, { level: 0 });
+}
 $("#bundle").onclick = async () => {
   try {
     pause();
-    const p = structuredClone(project),
-      files = {};
-    if (
-      p.assets.reduce((sum, id) => sum + assets.get(id).file.size, 0) >
-      1000 * 1024 * 1024
-    )
-      throw Error("Project exceeds 1 GB portable limit");
-    p.media = [];
-    for (const id of p.assets) {
-      const { file } = assets.get(id);
-      files[id] = new Uint8Array(await file.arrayBuffer());
-      p.media.push({ id, name: file.name, type: file.type });
-    }
-    files["edit.json"] = fflate.strToU8(JSON.stringify(p));
+    const name = project.name;
     download(
-      new Blob([fflate.zipSync(files, { level: 0 })], {
-        type: "application/octet-stream",
-      }),
-      p.name + ".omotion",
+      new Blob([await packBytes()], { type: "application/octet-stream" }),
+      name + ".omotion",
     );
   } catch (e) {
     toast(e.message);

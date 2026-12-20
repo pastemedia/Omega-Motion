@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-const version = "v1.5.0-preview.1",
+const version = "v1.6.0-preview.1",
   releasePage = "https://github.com/pastemedia/Omega-Motion/releases";
 async function checkRelease(manual) {
   try {
@@ -45,7 +45,7 @@ function about() {
     "Omega Motion " + version,
     '<p>Free and open source · GPL-3.0-or-later</p><p>Pack your projects before changing versions. Install updates only from the project releases page.</p><button id="visit">Open GitHub releases</button>' +
       (android
-        ? "<p>Updates open in your system browser. The editor has no internet permission.</p>"
+        ? "<p>Updates open in your system browser. Network permission supports optional direct device pairing.</p>"
         : '<label><input id="auto" type="checkbox">Check GitHub daily at startup</label><button id="check">Check for updates</button><p id="status"></p>') +
       '<hr><button id="starter">Install Coast effects</button><p>Includes Sea glass and Postcard. Use Tools → Extensions after installation.</p>',
   );

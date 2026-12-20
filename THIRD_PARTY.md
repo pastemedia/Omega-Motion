@@ -38,3 +38,4 @@ The unmodified UMD distribution of [@ffmpeg/core 0.12.10](https://www.npmjs.com/
 - [Sub-pixel CNN super-resolution-10](https://github.com/onnx/models/tree/main/validated/vision/super_resolution/sub_pixel_cnn_2016), ONNX Model Zoo, see web/vendor/onnx.txt.
 
 The optional Windows installer uses NSIS 3.11. See [NSIS licensing](https://nsis.sourceforge.io/License).
+- [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4, MIT. See web/vendor/qrcode.txt.

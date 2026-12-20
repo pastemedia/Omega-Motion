@@ -3,7 +3,11 @@ const { chromium } = require("playwright"),
 (async () => {
   const browser = await chromium.launch({
     executablePath: "/usr/bin/chromium",
-    args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"],
+    args: [
+      "--no-sandbox",
+      "--allow-loopback-in-peer-connection",
+      "--autoplay-policy=no-user-gesture-required",
+    ],
   });
   try {
     const p = await browser.newPage();
@@ -90,6 +94,63 @@ const { chromium } = require("playwright"),
     assert(await p.evaluate(() => current().keyframes[0].time === 0.55));
     await p.click("#close");
     assert.deepEqual(errors, []);
+    const other = await browser.newPage();
+    await other.goto(process.env.EDITOR_URL);
+    await other.click(".welcome button");
+    const offer = await p.evaluate(() => negotiate(""));
+    console.log(
+      "Offer created",
+      await p.evaluate(() => peer.localDescription.sdp.includes("candidate:")),
+    );
+    const answer = await other.evaluate((code) => negotiate(code), offer);
+    await p.evaluate((code) => negotiate(code), answer);
+    if (
+      await p.evaluate(() => peer.localDescription.sdp.includes("candidate:"))
+    ) {
+      await other.waitForFunction(() => pipe?.readyState === "open");
+    } else {
+      console.log(
+        "No ICE candidates in test host. Relaying data channel messages via Playwright for protocol tests only.",
+      );
+      await p.exposeFunction("relay", (data) =>
+        other.evaluate(
+          (d) =>
+            pipe.onmessage({
+              data: typeof d === "string" ? d : Uint8Array.from(d).buffer,
+            }),
+          data,
+        ),
+      );
+      await other.evaluate(() => {
+        disconnect();
+        channel({ close() {} });
+      });
+      await p.evaluate(() => {
+        disconnect();
+        let chain = Promise.resolve();
+        channel({
+          readyState: "open",
+          close() {},
+          send(data) {
+            chain = chain.then(() =>
+              relay(typeof data === "string" ? data : Array.from(data)),
+            );
+          },
+        });
+      });
+    }
+    await p.evaluate(() => sendEdit());
+    await other.waitForFunction(() => inbox?.size > 0);
+    await other.evaluate(async () => {
+      await unpack(inbox);
+      allowRemote = true;
+    });
+    assert.equal(await other.evaluate(() => project.name), "Changed");
+    await p.evaluate(() => pipe.send("forward"));
+    await other.waitForFunction(() => t === end());
+    await other.close();
+    await p.evaluate(() => disconnect());
+    console.log("Project exchange and remote seek passed");
   } finally {
     await browser.close();
   }

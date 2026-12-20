@@ -32,6 +32,7 @@ function save() {
   req.transaction.oncomplete = () => {
     $("#saved").textContent = "Saved locally";
     localStorage.last = savedId;
+    syncEdit();
   };
   req.transaction.onabort = () => toast("Storage full. Pack your project now.");
 }

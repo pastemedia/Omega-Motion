@@ -64,3 +64,7 @@ Tools → Transcript edits captions, cuts their time ranges across all layers an
 ## 1.5 • Finishing preview
 
 Tools → Track mixer sets independent gain and exports 48 kHz stereo WAV stems including muted tracks. Keyframe editor supports numeric transform and timing edits. Adjustment layer creates a timed colour filter above the current stack. Use brightness, contrast, saturation, hue, blur and opacity with the default compositor. Layer graphs bypass adjustments. Insert a completed queue render as a flattened clip in another project. Re-render for changes to its source. Live nesting, HDR mastering, optical flow, surround mixing and linked compound clips remain outstanding.
+
+## 1.6 • Device link preview
+
+Tools → Device link pairs two trusted devices with WebRTC host candidates. Exchange private offer and answer codes by paste or an external QR reader. No relay or discovery service is configured. Both devices must support direct connections. Android now requests network permission. Send a project up to 64 MiB, optionally auto-send later saves and explicitly open received copies. Enable remote playback controls on the editor, then close its dialog. Disconnect after use. Project library reuses local media and saves dated versions. Template commerce and conflict merging remain outstanding. The included community extension format accepts declarative data only.

@@ -1,16 +1,16 @@
-# Omega Motion 1.5.0-preview.1 • developer preview
+# Omega Motion 1.6.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v1.5.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v1.6.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
 
 ## Try it
 
 - Windows 10/11 x64 — run OmegaMotion-Setup.exe or extract the portable ZIP and launch OmegaMotion.exe. This unsigned launcher opens a local app window in Microsoft Edge, falling back to the default browser. Keep that browser profile for your projects. The launcher serves its embedded files on 127.0.0.1 port 43821 and exits after five minutes without a heartbeat.
-- Android 10+ — the APK is signed with a development key. A current Android System WebView is required. App permissions cover optional voice recording. All media access uses system pickers. No Internet permission is requested.
+- Android 10+ — the APK is signed with a development key. A current Android System WebView is required. App permissions cover optional voice recording. All media access uses system pickers. Network permission enables optional device pairing through WebRTC.
 - To run directly from source use Python 3 from this directory with `python -m http.server 8778 --bind 127.0.0.1 -d web` and open http://127.0.0.1:8778 in a current Chromium browser. Use the same address each time.
 
 First launch opens the [Projects dashboard](docs/Dashboard.png). Choose Resume to explore the animated sample, or choose New project, enter a name and select a format. Import MP4 video, images or sound. Each file is added to the timeline and remains in the media bin. Select clips, drag them between tracks, or click the ruler to seek. Higher numbered tracks are composited last. Mute disables both sound and picture on that track. Tap Library or Adjust on a phone. Swipe the toolbar horizontally for more controls.
