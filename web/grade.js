@@ -174,6 +174,7 @@ function gradeUI(c) {
     });
   panel.append(reset);
   panel.append(" Import .cube via Media");
+  wheels(c, panel);
   $("#inspector").append(panel);
 }
 function loadLUT(text) {

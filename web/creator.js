@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 function actions() {
   const buttons = [
+    ["Layer graph", nodeStudio],
+    ["Sync cameras", syncCameras],
+    ["Extensions", pluginMenu],
     ["Effect chain", effects],
     ["Auto enhance", enhance],
     ["Clean speech", () => denoise(false)],

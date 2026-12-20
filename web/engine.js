@@ -175,8 +175,14 @@ function scene(g, w, h, k, time) {
 function draw() {
   if (!project) return;
   const w = canvas.width,
-    h = canvas.height,
-    g = ctx;
+    h = canvas.height;
+  let g = ctx;
+  syncMaster();
+  const routed = project.graph?.length;
+  if (!routed) surfaces.clear();
+  else
+    for (const pad of surfaces.values())
+      pad.getContext("2d").clearRect(0, 0, pad.width, pad.height);
   g.fillStyle = "#07080b";
   g.fillRect(0, 0, w, h);
   mix.gain.value = project.master / 100;
@@ -206,6 +212,7 @@ function draw() {
       if (playing && el.paused && !el.ended) el.play().catch(() => {});
     }
     if (c.kind === "audio") continue;
+    if (routed) g = layer("T" + c.track);
     g.save();
     const enter = clamp(local / (c.intro || 0.55), 0, 1),
       ease = (1 - enter) ** 3;
@@ -281,11 +288,20 @@ function draw() {
       g.fillStyle = c.color;
       g.shadowBlur = h * 0.012;
       g.shadowColor = "#0009";
-      const rows = (
-        c.transition === "Typewriter"
-          ? c.text.slice(0, Math.ceil(enter * c.text.length))
-          : c.text
-      ).split("\n");
+      if (c.graphic === "Ribbon") {
+        g.fillStyle = "#375ed5";
+        g.fillRect(-w * 0.29, -h * 0.057, w * 0.58, h * 0.114);
+        g.fillStyle = "#78f0ff";
+        g.fillRect(-w * 0.29, h * 0.057, (w * 0.58 * local) / c.len, h * 0.009);
+        g.fillStyle = c.color;
+      }
+      const rows =
+        c.graphic === "Countdown"
+          ? [String(Math.ceil(c.len - local))]
+          : (c.transition === "Typewriter"
+              ? c.text.slice(0, Math.ceil(enter * c.text.length))
+              : c.text
+            ).split("\n");
       rows.forEach((r, i) =>
         g.fillText(
           r,
@@ -330,6 +346,7 @@ function draw() {
     }
     g.restore();
   }
+  if (routed) outputGraph(project.graph);
   for (const [id, p] of players) if (!live.has(id) || !playing) p.el.pause();
   $("#clock").textContent = fmt(t);
   if ($("#head")) $("#head").style.left = 85 + t * zoom + "px";

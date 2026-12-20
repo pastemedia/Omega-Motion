@@ -16,6 +16,12 @@ async function offlineSound(duration) {
     throw Error("Use shorter sections for offline export (15 min maximum)");
   const audio = new OfflineAudioContext(2, frames, 48000);
   const cache = new Map();
+  let bus = audio.destination;
+  if (project.mastering && project.mastering !== "Off") {
+    bus = audio.createDynamicsCompressor();
+    configureBus(bus, project.mastering);
+    bus.connect(audio.destination);
+  }
   for (const c of project.clips) {
     if (
       !c.volume ||
@@ -59,12 +65,7 @@ async function offlineSound(duration) {
       level.gain.setValueAtTime((v * fade) / c.fade, stop - fade);
       level.gain.linearRampToValueAtTime(0, stop);
     } else level.gain.value = v;
-    src
-      .connect(low)
-      .connect(high)
-      .connect(pan)
-      .connect(level)
-      .connect(audio.destination);
+    src.connect(low).connect(high).connect(pan).connect(level).connect(bus);
     src.start(start, c.offset);
     src.stop(stop);
   }

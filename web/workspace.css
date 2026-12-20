@@ -258,3 +258,6 @@ button:focus-visible {
     transition: none !important;
   }
 }
+.wheel{position:relative;flex:1;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#8b8c95,transparent),conic-gradient(from 90deg,#fa5151,#ffea43,#30df90,#50eaff,#5e60fe,#f067f8,#fa5151)!important;touch-action:none}
+.wheel i{width:9px;height:9px;border:2px solid #fff;box-shadow:0 1px 6px #111;border-radius:50%}
+#graph .row{padding:10px;border:1px solid #8886;border-radius:13px}

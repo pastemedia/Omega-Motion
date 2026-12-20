@@ -104,6 +104,8 @@ async function unpack(file) {
     !p.tracks.every((k) => typeof k === "string")
   )
     throw Error("Invalid project");
+  if (p.graph && !validGraph(p.graph, p.tracks.length))
+    throw Error("Invalid layer graph");
   const ids = new Map();
   for (const m of p.media) {
     if (
@@ -206,6 +208,7 @@ const looksList = {
 const fields = ["brightness", "contrast", "hue", "saturation", "blur"];
 const userLooks = JSON.parse(localStorage.getItem("lookBank") || "[]");
 function presetImport(p) {
+  if (p.type === "motion-plugin-1") return pluginImport(p);
   if (p.type === "omega-effects-1" && validateChain(p.nodes) && current()) {
     edit(() => (current().nodes = p.nodes));
     return;
@@ -273,6 +276,13 @@ function audioPanel(s) {
     '<h2>Audio mixer</h2><label>Master<input id="master" type="range" min="0" max="150" value="' +
     project.master +
     '"></label><progress max="1" value="0" id="level"></progress><h3>Channels</h3><div id="channels"></div><button id="normalize" class="wide">Normalize selected audio</button><button class="wide" id="beats">Detect beats</button><p>Adjust clip volume, bass, treble and pan in Studio.</p>';
+  s.insertAdjacentHTML(
+    "afterbegin",
+    '<label>Mastering<select id="mastering"><option>Off</option><option>Dialogue</option><option>Music</option><option>Limit</option></select></label>',
+  );
+  $("#mastering").value = project.mastering || "Off";
+  $("#mastering").onchange = (e) =>
+    edit(() => (project.mastering = e.target.value));
   $("#master").oninput = (e) => {
     project.master = +e.target.value;
     mix.gain.value = project.master / 100;
@@ -374,6 +384,7 @@ function scope() {
   const pixels = g.getImageData(0, 0, 96, 54).data,
     output = $("#scope").getContext("2d");
   output.clearRect(0, 0, 200, 65);
+  if (scopeMode) return scopes(pixels, output);
   for (let k = 0; k < 3; k++) {
     const bins = new Uint32Array(100);
     for (let i = k; i < pixels.length; i += 4)

@@ -365,6 +365,14 @@ function library() {
           ),
         ),
     );
+    for (const name of ["Countdown", "Ribbon"])
+      $("#shelf .grid").append(
+        tile(
+          name,
+          '<span class="art">' + (name === "Ribbon" ? "▰" : "03") + "</span>",
+          () => graphic(name),
+        ),
+      );
     $("#speech").onclick = transcribe;
     $("#srt").onclick = exportSRT;
   } else if (tab === "Looks") looks(s);
@@ -523,6 +531,13 @@ function inspector() {
       delete el.dataset.active;
     };
   });
+  if ($("#scope")) {
+    $("#scope").title = "Cycle histogram, waveform and vectorscope";
+    $("#scope").onclick = () => {
+      scopeMode = (scopeMode + 1) % 3;
+      draw();
+    };
+  }
   if (studio) creativeUI(c);
   if ($("#key")) {
     if (c.keyframes.length) graph(c);

@@ -114,6 +114,19 @@ const { chromium } = require("playwright"),
     await p.reload();
     await p.waitForSelector(".clip.video");
     assert.equal(await p.locator(".clip.text").count(), 1);
+    await p.evaluate(() => {
+      const a = Float32Array.from({ length: 400 }, (_, i) =>
+        Math.sin(0.071 * i * i),
+      );
+      if (matchAudio(a, a.slice(18)) !== 0.18) throw Error("Audio sync");
+      project.mastering = "Dialogue";
+      project.graph = [{ a: "T0", b: "T2", mode: "source-over", opacity: 1 }];
+      draw();
+      if (!validGraph(project.graph, 4) || surfaces.size < 3)
+        throw Error("Graph");
+    });
+    await p.setInputFiles("#files", "community/coast.json");
+    await p.waitForFunction(() => localStorage.effectPacks?.includes("Coast"));
     await p.click("#export");
     await p.selectOption("#codec", "offline");
     await p.selectOption("#resolution", "540");
