@@ -49,12 +49,18 @@ function actions() {
     ["Auto enhance", enhance, "Design", "sparkles", ""],
     ["Keyframe editor", numericKeys, "Design", "sparkles", ""],
     ["Layer graph", nodeStudio, "Design", "sparkles", ""],
-    ["Track title", trackTitle, "Design", "sparkles", ""],
+    [
+      "Motion tracker",
+      () => trackSubject(),
+      "Design",
+      "sparkles",
+      "track title mask spotlight follow subject",
+    ],
     ["Smart reframe", reframe, "Design", "sparkles", "vertical portrait crop"],
     ["Patch object", removeRegion, "Design", "sparkles", ""],
     ["AI upscale", setUpscale, "Design", "sparkles", ""],
     ["Portrait cutout", cutout, "Design", "sparkles", "remove background"],
-    ["Stabilize", () => trackTitle(true), "Design", "sparkles", ""],
+    ["Stabilize", () => trackSubject("Stabilize"), "Design", "sparkles", ""],
     ["Podcast mix", podcastMix, "Audio", "music", ""],
     ["Track mixer", mixing, "Audio", "music", "volume stems wav"],
     ["Stereo centre and sides", stereoParts, "Audio", "music", ""],
@@ -321,6 +327,8 @@ function extract() {
   if (c?.kind !== "video") throw Error("Select a video clip");
   edit(() => {
     const audio = { ...structuredClone(c), kind: "audio", track: 3, id: uid() };
+    delete audio.colour;
+    delete audio.subject;
     project.clips.push(audio);
     c.volume = 0;
     selected = audio.id;
@@ -364,117 +372,6 @@ function multicam() {
         $("#modal").close();
       }),
     );
-}
-// Track a small image patch across the selected shot and animate a title.
-async function trackTitle(lock = false) {
-  const c = current();
-  if (c?.kind !== "video") throw Error("Select a video to track");
-  pause();
-  seek(c.at);
-  toast("Tap a distinct feature in the preview to track it");
-  canvas.style.cursor = "crosshair";
-  canvas.onclick = async (e) => {
-    canvas.onclick = null;
-    canvas.style.cursor = "";
-    const v = document.createElement("video"),
-      preview = document.createElement("canvas");
-    const w = (preview.width = 240),
-      h = (preview.height = Math.round((240 * canvas.height) / canvas.width));
-    const g = preview.getContext("2d", { willReadFrequently: true });
-    const rect = canvas.getBoundingClientRect();
-    let x = Math.round((e.offsetX * w) / rect.width),
-      y = Math.round((e.offsetY * h) / rect.height);
-    const text = {
-      ...baseClip("text", c.at, 2, c.len),
-      text: "Tracked title",
-      font: 5,
-    };
-    modal("Tracking feature", '<progress id="tracking" max="1"></progress>');
-    try {
-      v.preload = "auto";
-      v.muted = true;
-      v.playsInline = true;
-      await new Promise((ok, no) => {
-        v.onloadeddata = ok;
-        v.onerror = no;
-        v.src = assets.get(c.asset).url;
-      });
-      let old;
-      for (let at = 0; at < c.len; at += 0.125) {
-        if (!$("#modal").open) return;
-        $("#tracking").value = at / c.len;
-        const ts = sourceTime(c, at);
-        if (Math.abs(ts - v.currentTime) > 0.001)
-          await new Promise((ok, no) => {
-            v.onseeked = ok;
-            v.onerror = no;
-            v.currentTime = ts;
-          });
-        g.fillStyle = "black";
-        g.fillRect(0, 0, w, h);
-        const m = motion(c, at),
-          scale =
-            ((c.fit === "Fit" ? Math.min : Math.max)(
-              w / v.videoWidth,
-              h / v.videoHeight,
-            ) *
-              m.scale) /
-            100;
-        g.save();
-        g.translate(w * (0.5 + m.x / 100), h * (0.5 + m.y / 100));
-        g.rotate((m.angle * Math.PI) / 180);
-        g.scale(scale, scale);
-        g.drawImage(v, -v.videoWidth / 2, -v.videoHeight / 2);
-        g.restore();
-        const pixels = g.getImageData(0, 0, w, h).data;
-        x = clamp(x, 6, w - 7);
-        y = clamp(y, 6, h - 7);
-        if (old) {
-          let score = Infinity,
-            best = [x, y];
-          for (let j = Math.max(6, y - 10); j <= Math.min(h - 7, y + 10); j++)
-            for (
-              let i = Math.max(6, x - 10);
-              i <= Math.min(w - 7, x + 10);
-              i++
-            ) {
-              let error = Math.abs(i - x) + Math.abs(j - y);
-              for (let a = -5; a <= 5; a += 2)
-                for (let b = -5; b <= 5; b += 2) {
-                  const l = ((j + a) * w + i + b) * 4,
-                    r = ((y + a) * w + x + b) * 4;
-                  error +=
-                    Math.abs(pixels[l] - old[r]) +
-                    Math.abs(pixels[l + 1] - old[r + 1]) +
-                    Math.abs(pixels[l + 2] - old[r + 2]);
-                }
-              if (error < score) {
-                score = error;
-                best = [i, j];
-              }
-            }
-          [x, y] = best;
-        }
-        old = pixels;
-        text.keyframes.push({
-          time: at,
-          x: (100 * x) / w - 50,
-          y: (100 * y) / h - 50,
-          angle: 0,
-          scale: 100,
-          opacity: 100,
-        });
-      }
-      if (lock) edit(() => stabilize(c, text.keyframes));
-      else add(text);
-    } catch (e) {
-      toast("Tracking failed");
-    } finally {
-      v.removeAttribute("src");
-      v.load();
-      $("#modal").close();
-    }
-  };
 }
 async function scenes() {
   const c = current();

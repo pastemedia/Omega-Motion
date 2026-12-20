@@ -196,7 +196,7 @@ function colourPass(source, c, w, h, local = 0) {
   g.putImageData(
     colourPixels(
       g.getImageData(0, 0, w, h),
-      c.colour,
+      c.subject?.follow ? followMask(c, local) : c.colour,
       c.colour === mattePreview,
     ),
     0,
@@ -505,7 +505,7 @@ function colourStudio() {
     note.textContent =
       m.shape === "Off"
         ? "Choose a shape to restrict the correction. The rest of the clip stays visible."
-        : "Mask view shows the correction in white. The mask follows the clip transform.";
+        : "Mask view shows the correction in white. For tracked masks, Centre X and Y offset the path from 50%.";
     fields.append(note);
     if (m.shape === "Off") return;
     const spec = { ...windowControls };

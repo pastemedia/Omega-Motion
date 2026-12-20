@@ -769,3 +769,68 @@ dialog:has(#colourDesk) {
     max-height: 32dvh;
   }
 }
+dialog:has(#tracker) {
+  width: min(940px, 96vw);
+  max-height: 94dvh;
+}
+#tracker {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(240px, 1fr);
+  gap: 20px;
+  margin-top: 16px;
+}
+#trackPad {
+  display: block;
+  position: static;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: none;
+  margin: auto;
+  cursor: crosshair;
+  border-radius: 10px;
+}
+#tracker .row {
+  margin: 12px 0;
+  justify-content: space-between;
+}
+#tracker p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+#tracker label {
+  margin: 18px 0 12px;
+}
+#trackText {
+  width: 100%;
+}
+#trackClock,
+#trackQuality {
+  font-size: 12px;
+}
+#trackTime {
+  min-width: 0;
+}
+@media (max-width: 740px) {
+  #tracker {
+    display: block;
+  }
+  #trackPad {
+    max-height: none;
+  }
+}
+
+#confidenceStrip {
+  max-width: 100%;
+  object-fit: fill;
+  position: static;
+  display: block;
+  width: 100%;
+  height: 14px;
+  margin-top: 14px;
+  box-shadow: none;
+  background: #10131d;
+  border-radius: 4px;
+  cursor: pointer;
+}

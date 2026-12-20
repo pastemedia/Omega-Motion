@@ -343,6 +343,7 @@ function draw() {
           c,
           Math.max(1, Math.round(sw * ratio)),
           Math.max(1, Math.round(sh * ratio)),
+          local,
         );
         const copies = c.shutter && c.keyframes.length > 1 ? 6 : 1;
         for (let i = copies - 1; i >= 0; i--) {

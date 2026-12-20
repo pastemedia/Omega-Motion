@@ -1,13 +1,31 @@
-# Omega Motion 2.5.0-preview.1 • developer preview
+# Omega Motion 2.6.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.5.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.6.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
 
-## New in the 2.5 preview
+## New in the 2.6 preview
+
+![Motion tracker with the spotlight and confidence strip](docs/Tracking.png)
+
+1. Select a short video and open **Tools → Motion tracker**. Tap a distinct detail in the first frame, such as a contrasting corner, and choose **Track forward**.
+2. Review the path with the arrows or tap the confidence strip. Blue marks manual points, green marks accepted matches and amber marks uncertain ones. Tracking pauses below 40%. Tap the correct location to adjust one key. Track forward again to replace the remaining keys.
+3. Choose an output and **Apply**. Cancel discards the draft. Reopen the tracker on the original video to reuse its path.
+
+| Output | Result |
+| --- | --- |
+| Title | Adds separate, editable position keys. Later changes to the video path do not change the title. |
+| Spotlight | Replaces the Colour Studio grade with a moving, feathered ellipse at +1 stop. |
+| Colour mask | Centres the current mask on the path, creating an ellipse if needed. Use Colour Studio to set the correction. Centre X and Y at 50% give zero offset. |
+| Stabilize | Replaces transform keys with a stabilised crop. |
+| Path only | Saves the path and disables mask following. |
+
+[Phone layout](docs/TrackingPhone.png) · The tracker follows one patch of pixels at roughly ten samples per second. Confidence estimates patch similarity and distinctness. It is not a probability. Fast motion, repeating textures, scale changes and occlusion can cause drift. Review the path before export.
+
+## Shot matching
 
 ![Colour Studio with a reference still and RGB parade](docs/Match.png)
 
@@ -42,7 +60,7 @@ To correct just part of a shot, select an ellipse, box or gradient under Mask. S
 
 Open **Titles → Motion packs** to preview 16 editable graphics across four original design packs. Add an intro, lower third or chapter card at the playhead. Place a transition over a cut. Choose New starter for a separate editable sample project in the current aspect ratio.
 
-[Watch the 28-second showcase](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.3.0-preview.1/docs/Motion-Packs.mp4) · [Desktop gallery](docs/MotionPacks.png) · [Phone layout](docs/MotionPhone.png)
+[Watch the 28-second showcase](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.6.0-preview.1/docs/Motion-Packs.mp4) · [Desktop gallery](docs/MotionPacks.png) · [Phone layout](docs/MotionPhone.png)
 
 ## Caption Studio
 

@@ -115,3 +115,11 @@ Open **Colour studio → Match** on a graded shot and choose **Set reference**. 
 The local SDR matcher estimates channel balance and contrast from the visible frame. Choose similar compositions and hide overlays for better results. A match replaces the Colour Studio draft including any mask. The session reference stays in memory until cleared, replaced or the editor is closed. Applied curves travel with packed projects.
 
 [Desktop](https://github.com/pastemedia/Omega-Motion/blob/v2.5.0-preview.1/docs/Match.png) · [Phone](https://github.com/pastemedia/Omega-Motion/blob/v2.5.0-preview.1/docs/MatchPhone.png)
+
+## 2.6 • Motion tracker
+
+Select a video, open **Tools → Motion tracker**, tap a distinct detail on the subject and choose **Track forward**. Inspect confidence, correct individual samples and continue from a new point. Reuse the saved path for a title, a moving colour mask, a spotlight or stabilisation.
+
+Tracking uses local image patches. Fast movement, occlusion and repeating patterns can cause drift. Review the result before applying. Spotlight replaces the Colour Studio grade. Titles use independent position keys.
+
+[Desktop](https://github.com/pastemedia/Omega-Motion/blob/v2.6.0-preview.1/docs/Tracking.png) · [Phone](https://github.com/pastemedia/Omega-Motion/blob/v2.6.0-preview.1/docs/TrackingPhone.png)
