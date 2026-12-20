@@ -36,3 +36,5 @@ The unmodified UMD distribution of [@ffmpeg/core 0.12.10](https://www.npmjs.com/
 - [Shiguredo RNNoise WebAssembly](https://github.com/shiguredo/rnnoise-wasm) 2025.1.5 (Apache 2.0) and [RNNoise](https://github.com/xiph/rnnoise) with BSD notices in web/vendor/noise.txt.
 - [ONNX Runtime Web 1.17.3](https://github.com/microsoft/onnxruntime/tree/v1.17.3), MIT, see web/vendor/ort.txt.
 - [Sub-pixel CNN super-resolution-10](https://github.com/onnx/models/tree/main/validated/vision/super_resolution/sub_pixel_cnn_2016), ONNX Model Zoo, see web/vendor/onnx.txt.
+
+The optional Windows installer uses NSIS 3.11. See [NSIS licensing](https://nsis.sourceforge.io/License).

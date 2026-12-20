@@ -1,15 +1,15 @@
-# Omega Motion 0.6 • developer preview
+# Omega Motion 1.0.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v0.2.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v1.0.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
 
 ## Try it
 
-- Windows 10/11 x64 — extract the ZIP and launch OmegaMotion.exe. This unsigned launcher opens a local app window in Microsoft Edge, falling back to the default browser. Keep that browser profile for your projects. The launcher serves its embedded files on 127.0.0.1 port 43821 and exits after five minutes without a heartbeat.
+- Windows 10/11 x64 — run OmegaMotion-Setup.exe or extract the portable ZIP and launch OmegaMotion.exe. This unsigned launcher opens a local app window in Microsoft Edge, falling back to the default browser. Keep that browser profile for your projects. The launcher serves its embedded files on 127.0.0.1 port 43821 and exits after five minutes without a heartbeat.
 - Android 10+ — the APK is signed with a development key. A current Android System WebView is required. App permissions cover optional voice recording. All media access uses system pickers. No Internet permission is requested.
 - To run directly from source use Python 3 from this directory with `python -m http.server 8778 --bind 127.0.0.1 -d web` and open http://127.0.0.1:8778 in a current Chromium browser. Use the same address each time.
 
@@ -24,17 +24,18 @@ First launch opens an animated sample. Choose Projects → New project and impor
 - **Pack** writes an .omotion ZIP containing the edit and all imported originals, including unused files. Android offers sharing after saving. Transfer the file, then use Projects → Open .omotion. This creates a new local copy. The project is unencrypted. Review its contents before sharing. Local autosave uses IndexedDB. Clearing app or browser data deletes local projects. Back up work with Pack.
 - Export supports offline frame stepping with WebCodecs or real-time recording and bundled FFmpeg conversion to H.264/AAC MP4. Keep the app visible. Start with a short 540p test. Direct browser codec choices can be faster but may have limited compatibility.
 
-## Phase status
+## New workflows
 
-| Phase | Supplied | Remaining |
-|---|---|---|
-| P0 | Windows portable executable and Android debug APK | Native device qualification, release signing and installer |
-| P1 | Multitrack editing, Studio and Quick, project browser, thumbnails | More touch gestures and accessibility tests |
-| P2 | Browser compositing, WebGL grading, session proxies | Native hardware-specific encoders, frame-accurate offline rendering |
-| P3 | English captions, SRT, keyframes, fades, slide and zoom entrances | Full transition editor, velocity handles and speed ramps |
-| P4 | Lift, gamma, gain, histogram, LUTs, green key, camera cuts, mixer | Freeform masks, colour wheels, professional mastering, full node graph |
-| P5 | Vosk, MediaPipe portrait cutout, patch tracking, portable files | Direct device sync, AI stem separation, super-resolution and optical flow |
-| P6 | Local backgrounds, titles, sounds and declarative effect/colour exchange | Public community repository and executable plug-in SDK |
+- Enable Magnetic for gapless main-track editing. Snap is independent. Other tracks keep their absolute times.
+- Studio → Motion & timing provides speed ramps, Bézier controls, transform trails, polygon masking and picture-in-picture. Select an image or video to use the three colour wheels. Click the histogram for waveform and vectorscope displays.
+- Use Tools for speech cleanup, subject reframing, highlights, stabilization, 3× AI detail, layer graphs, camera sync and effect plug-ins. AI detail is limited to small inputs up to 720p and applies only during frame export. RNNoise is intended for speech. The highlight detector ranks audio energy. Patch object uses a fixed rectangle and surrounding pixels.
+- Use the Audio tab for master dynamics and Titles for Ribbon or Countdown graphics. To change transcription language temporarily, load a trusted Vosk browser model.tar.gz through Media. Only English is bundled.
+- Projects → About & updates offers a local Coast effects pack and a link to GitHub releases. Additional [community packs](community/README.md) can be submitted by pull request. Optional desktop startup checks contact the GitHub releases API at most daily. Android uses the external browser. Install updates manually after making a backup.
+- A recovery snapshot appears on edits after roughly 30 seconds. Opening it creates a separate project. The same IndexedDB store holds all copies and original media.
+
+## Preview status
+
+Windows packages are unsigned. The APK is debug-signed. No physical Windows or Android testing has been performed. The C++ timing module runs as WebAssembly alongside a browser renderer. Offline export requests hardware H.264 where supported and falls back to VP8 plus local FFmpeg conversion. Browser seeking and decoding still determine source-frame accuracy. This preview does not include native background rendering services or unattended software installation.
 
 ## Limitations
 
@@ -45,3 +46,11 @@ This is experimental software. Browser codec support and device resources determ
 The bundled web runtime needs no npm install. Build on Linux x64 with Python 3, zip, Java 21, keytool, curl, tar and unzip. Run `bash setup-sdk.sh` once, then `bash build.sh`. SDK defaults to /tmp/sdk. Choose a persistent SDK directory to reuse your development signing key. Do not publish this development key or use it for production. Build verifies the signature and compares every APK asset against web/.
 To regenerate toolbar icons install lucide-static 0.468.0 under /tmp/sdk and run icons.py. To regenerate mark.png use tests/icon.cjs, then copy the result to android/res/drawable. The Windows icon is a multiresolution ICO built from that image.
 For integration tests install Node.js, Playwright, Chromium at /usr/bin/chromium, FFmpeg and FFprobe. Run `bash tests/run.sh`. Optional English recognition fixture is the Vosk sample at https://github.com/alphacep/vosk-api/blob/master/python/example/test.wav saved as /tmp/test.wav. Tests use temporary paths and fake microphone input.
+
+### Distribution
+
+Use a Linux x64 build machine with dpkg-deb for NSIS. The included compiled timeline module can be rebuilt with Zig 0.13 and C++17 via `bash native/build.sh`. Run `bash package.sh` after building. The Windows installer is created when NSIS is present. The installer does not remove user projects.
+
+For an authorized production build, run `windows/sign.ps1 -Thumbprint <certificate thumbprint>` on Windows with NSIS, Windows SDK SignTool, an installed code-signing certificate and the staged executable. This signs the app before rebuilding and signing the installer. Repackage after signing. On Android, supply the production keystore path in MOTION_KEYSTORE and key alias in MOTION_ALIAS and run `bash android/release.sh` after building. Enter passwords at the signer prompt. Keep private keys outside the repository. A different signing key requires backing up projects before uninstalling an incompatible APK.
+
+[Validation and device test checklist](docs/VALIDATION.md) · [Contribute community presets](community/README.md)

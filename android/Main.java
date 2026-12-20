@@ -71,6 +71,12 @@ public class Main extends Activity {
         view.loadUrl(ROOT+"index.html");
     }
     public class Saver {
+        @JavascriptInterface public void releases(){
+            runOnUiThread(()->{
+                Intent intent=new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/pastemedia/Omega-Motion/releases"));
+                try{startActivity(intent);}catch(ActivityNotFoundException ignored){}
+            });
+        }
         @JavascriptInterface public void choose(String name,String type){
             runOnUiThread(()->startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type).putExtra(Intent.EXTRA_TITLE,name),2));
         }

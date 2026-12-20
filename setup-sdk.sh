@@ -12,3 +12,7 @@ curl -fL https://go.dev/dl/go1.24.4.linux-amd64.tar.gz -o go.tgz
 tar xf go.tgz
 export GOPATH="$PWD/gopath" GOCACHE="$PWD/go-cache"
 ./go/bin/go install github.com/akavel/rsrc@v0.10.2
+for p in nsis-common_3.11-1_all.deb nsis_3.11-1_amd64.deb; do
+ curl -fLO "https://deb.debian.org/debian/pool/main/n/nsis/$p"
+ dpkg-deb -x "$p" nsis
+done

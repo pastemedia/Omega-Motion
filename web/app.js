@@ -149,7 +149,7 @@ async function projects() {
   const list = await request(store("projects").getAll());
   modal(
     "Projects",
-    '<div class="row"><button class="primary" id="new">New project</button><button id="demo">Sample</button><button id="openPack">Open .omotion</button></div><hr><div id="recent"></div>',
+    '<div class="row"><button class="primary" id="new">New project</button><button id="demo">Sample</button><button id="openPack">Open .omotion</button></div><hr><button id="about">About & updates</button><div id="recent"></div>',
   );
   for (const p of list.sort((a, b) => b.modified - a.modified)) {
     const b = document.createElement("button");
@@ -167,6 +167,7 @@ async function projects() {
     };
     $("#recent").append(b);
   }
+  $("#about").onclick = about;
   $("#new").onclick = () => {
     activate(fresh());
     $("#modal").close();

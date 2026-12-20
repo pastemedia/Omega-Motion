@@ -21,3 +21,8 @@ fi
 "$B/apksigner" sign --ks "$SDK/debug.jks" --ks-pass pass:android --out dist/OmegaMotion-debug.apk build/aligned.apk
 "$B/apksigner" verify dist/OmegaMotion-debug.apk
 python assets.py verify
+if [ -x "$SDK/nsis/usr/bin/makensis" ]; then
+ NSISDIR="$SDK/nsis/usr/share/nsis" "$SDK/nsis/usr/bin/makensis" -V2 windows/setup.nsi
+elif command -v makensis >/dev/null; then
+ makensis -V2 windows/setup.nsi
+fi

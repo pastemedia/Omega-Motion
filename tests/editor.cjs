@@ -27,8 +27,10 @@ const { chromium } = require("playwright"),
     await p.waitForSelector(".clip");
     await p.screenshot({ path: "dist/Studio.png" });
     await p.click("#theme");
+    await p.waitForTimeout(220);
     await p.screenshot({ path: "dist/Light.png" });
     await p.click("#theme");
+    await p.waitForTimeout(220);
     await p.click(".dock.left .undock");
     assert.equal(await p.locator(".floating").count(), 1);
     await p.click(".dock.left .undock");
@@ -45,6 +47,10 @@ const { chromium } = require("playwright"),
     await p.waitForSelector("#import");
     await p.click("#stage", { position: { x: 365, y: 100 } });
     await p.setViewportSize({ width: 1380, height: 840 });
+    await p.click("#projects");
+    await p.click("#about");
+    await p.click("#starter");
+    await p.waitForFunction(() => localStorage.effectPacks?.includes("Coast"));
     await p.click("#projects");
     await p.click("#new");
     await p.setInputFiles("#files", "/tmp/clip.mp4");
