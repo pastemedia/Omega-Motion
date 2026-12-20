@@ -1,0 +1,1 @@
+{"type":"motion-plugin-1","name":"Coast","license":"CC0-1.0","effects":[{"name":"Sea glass","nodes":[{"type":"hue-rotate","value":12},{"type":"contrast","value":114}]},{"name":"Postcard","nodes":[{"type":"sepia","value":38},{"type":"saturate","value":120}]}]}
