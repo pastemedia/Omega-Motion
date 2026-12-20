@@ -115,3 +115,9 @@ The same project receives a Pop title and a compound clip. The test opens the ne
 In Linux Chromium, tests/finish.cjs opens all four scopes, reloads a saved graphics template, restores a named version as a copy and simulates loss of the latest project record in a temporary profile. It checks foreground and background matte pixels and a 360-pixel-wide chroma key view.
 
 The test packs and reopens a half-speed 12 fps clip with a moving red square against green. FFmpeg decoded 24 frames from the one-second MP4. The square's horizontal centre measured 37.50, 40.35 and 43.50 pixels at frames 0, 2 and 4 after scaling to 160 × 90. The midpoint checks motion between the original positions. This synthetic example does not cover occlusion, fast pans, variable frame rates or device-specific GPU drivers.
+
+## 3.4 preview
+
+The Linux Chromium test in `tests/rhythm.cjs` generates eight audio pulses, aligns footage to alternate pulses with a 50 ms offset and keeps a manually excluded gap. A separate speech run using the optional local test WAV protected 15 recognised words. The test checks both stabilisation transforms with synthetic positions, selective batch grading, a saved export profile after reload, and application of Film burn. The transition suite renders all 20 styles in three aspect ratios.
+
+The touch test dispatches touch events in a 390 × 844 Chromium viewport and checks frame rounding and pinch zoom. Physical Android responsiveness, stabilisation quality on handheld footage and speech accuracy across languages still require device and footage testing.

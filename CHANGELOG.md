@@ -184,3 +184,13 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **Motion packs → Template editor** saves reusable designs on this device, including text, colours, type scale, duration and animation timing.
 - **Version history** keeps ten rotating automatic snapshots plus named versions. Open a version as a separate project. If the last project record is missing at startup, the editor looks for its latest local snapshot.
 - WebGL grading reuses texture allocations and shader locations. Playback sorts active layers and transition participants. Export seeks no longer trigger redundant preview draws.
+
+## 3.4 • Rhythm and finishing
+
+- **Remove pauses** lists quiet ranges before cutting. Adjust the volume threshold, minimum gap and padding. Choose **Protect spoken words** to run offline speech recognition, then uncheck any pauses you want to keep. Review the result before applying. The model can miss speech.
+- **Sync to beats** detects rhythmic attacks or uses existing beat marks. Preview cuts on every beat, every second beat or every fourth beat and fine-tune the offset.
+- **Stabilize** uses a tracked feature to smooth motion or lock a point. Adjust strength, smoothing and crop before replacing the selected clip's transform keys.
+- **Transitions → Cinema** adds Film burn, Whip pan, Letterbox and Spin through, bringing the library to 20 transitions.
+- **Batch colour match** previews multiple shots against one reference. Choose targets and strength, then apply the new Colour studio grades in one undoable edit.
+- **Export → My export profiles** saves a named combination of resolution, ratio, frame rate, bitrate and format on this device.
+- On touchscreens, swipe across the viewer and move down while dragging for fine frame stepping. Pinch on the timeline to zoom around your fingers.

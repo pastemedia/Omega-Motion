@@ -119,6 +119,9 @@ function workspace() {
   }
   const area = $("#scroll");
   let pinch;
+  const midpoint = (e) =>
+    (e.touches[0].clientX + e.touches[1].clientX) / 2 -
+    area.getBoundingClientRect().left;
   const distance = (e) =>
     Math.hypot(
       e.touches[0].clientX - e.touches[1].clientX,
@@ -129,9 +132,9 @@ function workspace() {
     (e) => {
       if (e.touches.length === 2)
         pinch = [
-          distance(e),
+          Math.max(1, distance(e)),
           zoom,
-          (area.scrollLeft + area.clientWidth / 2 - 85) / zoom,
+          (area.scrollLeft + midpoint(e) - 85) / zoom,
         ];
     },
     { passive: true },
@@ -144,11 +147,11 @@ function workspace() {
       zoom = clamp((pinch[1] * distance(e)) / pinch[0], fittedZoom(4), 220);
       lanes();
       $("#tools input").value = zoom;
-      area.scrollLeft = pinch[2] * zoom + 85 - area.clientWidth / 2;
+      area.scrollLeft = pinch[2] * zoom + 85 - midpoint(e);
     },
     { passive: false },
   );
-  area.ontouchend = () => (pinch = null);
+  area.ontouchend = area.ontouchcancel = () => (pinch = null);
   $("#stage").addEventListener("dblclick", (e) => {
     if (!canvas.onclick) seek(t + (e.clientX < innerWidth / 2 ? -5 : 5));
   });

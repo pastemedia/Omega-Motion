@@ -511,16 +511,9 @@ function exportSRT() {
     .join("\n\n");
   download(new Blob([text], { type: "text/plain" }), project.name + ".srt");
 }
-async function transcribe() {
-  pause();
-  const c = current();
+async function recogniseClip(pcm, length) {
   let model;
   try {
-    const pcm = await decoded(c);
-    modal(
-      "Offline captions",
-      "<p>Recognizing speech on this device…</p><progress></progress>",
-    );
     if (!window.Vosk)
       await new Promise((ok, no) => {
         const s = document.createElement("script");
@@ -535,11 +528,11 @@ async function transcribe() {
     );
     const r = new model.KaldiRecognizer(16000);
     r.setWords(true);
-    const words = await new Promise((resolve, reject) => {
+    return await new Promise((resolve, reject) => {
       let list = [];
       const timer = setTimeout(
         () => reject(Error("Recognition timeout")),
-        Math.max(90000, c.len * 1500),
+        Math.max(90000, length * 1500),
       );
       r.on("error", (m) => reject(Error(m.error)));
       r.on("result", (m) => {
@@ -550,6 +543,21 @@ async function transcribe() {
       r.acceptWaveformFloat(pcm.slice(), 16000);
       r.retrieveFinalResult();
     });
+  } finally {
+    model?.terminate();
+  }
+}
+async function transcribe() {
+  pause();
+  const c = current();
+
+  try {
+    const pcm = await decoded(c);
+    modal(
+      "Offline captions",
+      "<p>Recognizing speech on this device…</p><progress></progress>",
+    );
+    const words = await recogniseClip(pcm, c.len);
     const rows = [];
     for (let i = 0; i < words.length; i += 7) {
       const a = words.slice(i, i + 7);
@@ -564,7 +572,6 @@ async function transcribe() {
   } catch (e) {
     toast(e.message || "Could not transcribe");
   } finally {
-    model?.terminate();
     $("#modal").close();
   }
 }

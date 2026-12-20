@@ -1,11 +1,29 @@
-# Omega Motion 3.3.0-preview.1 • developer preview
+# Omega Motion 3.4.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.3.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.4.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
+
+## 3.4 • Rhythm and finishing
+
+- **Remove pauses** lists quiet ranges before cutting. Adjust the volume threshold, minimum gap and padding. Choose **Protect spoken words** to run offline speech recognition, then uncheck any pauses you want to keep. Review the result before applying. The model can miss speech.
+- **Sync to beats** detects rhythmic attacks or uses existing beat marks. Preview cuts on every beat, every second beat or every fourth beat and fine-tune the offset.
+- **Stabilize** uses a tracked feature to smooth motion or lock a point. Adjust strength, smoothing and crop before replacing the selected clip's transform keys.
+- **Transitions → Cinema** adds Film burn, Whip pan, Letterbox and Spin through, bringing the library to 20 transitions.
+- **Batch colour match** previews multiple shots against one reference. Choose targets and strength, then apply the new Colour studio grades in one undoable edit.
+- **Export → My export profiles** saves a named combination of resolution, ratio, frame rate, bitrate and format on this device.
+- On touchscreens, swipe across the viewer and move down while dragging for fine frame stepping. Pinch on the timeline to zoom around your fingers.
+
+[Pause review](docs/Pauses.png) · [Beat sync](docs/BeatSync.png) · [Batch matching](docs/Batch.png) · [Cinema transitions](docs/Cinema.png) · [Fine scrubbing](docs/FineScrub.png)
+
+Select an audio or video clip for pause removal. Choose **Tools → Remove pauses**. Later clips on that track move earlier. Select an audio clip for beat sync. The editor packs footage from the first clip and shortens shots when there is a suitable beat. Check separately edited music, captions and other tracks after either operation.
+
+For stabilisation, select a moving clip and track a distinct background detail. Smooth motion preserves gradual pans. Lock point anchors the feature to its first position. Increase crop if frame edges show. This is position correction using one point. Rotation and camera shake with strong parallax can remain visible.
+
+For batch matching, select a reference shot and choose **Tools → Batch colour match**. Each row shows the source midpoint and proposed result. The reference includes its Colour studio grade. Matching replaces those grades on checked targets. Check the complete shots for changing lighting.
 
 ## 3.3 • Finishing and recovery
 

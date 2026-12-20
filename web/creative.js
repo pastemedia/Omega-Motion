@@ -148,15 +148,3 @@ function maskEditor(c) {
   };
   repaint();
 }
-function stabilize(c, keys) {
-  const first = keys[0];
-  c.keyframes = keys.map((k) => ({
-    ...k,
-    x: c.x + (first.x - k.x) * 1.12,
-    y: c.y + (first.y - k.y) * 1.12,
-    scale: c.scale * 1.12,
-    angle: c.angle,
-    opacity: c.opacity,
-  }));
-  c.smooth = true;
-}

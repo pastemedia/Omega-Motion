@@ -263,6 +263,7 @@ monitor.addEventListener(
   "touchstart",
   (e) => {
     if (e.touches.length !== 1 || canvas.onclick || rendering) {
+      delete monitor.dataset.scrub;
       gesture = null;
       return;
     }
@@ -277,12 +278,37 @@ monitor.addEventListener(
     if (!gesture || e.touches.length !== 1) return;
     const dx = e.touches[0].clientX - gesture.x,
       dy = e.touches[0].clientY - gesture.y;
-    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
-      e.preventDefault();
+    if (!gesture.moved && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+      gesture.moved = true;
+      gesture.last = gesture.x;
+      gesture.position = gesture.start;
       pause();
-      seek(gesture.start + (dx / monitor.clientWidth) * Math.min(30, end()));
+    }
+    if (gesture.moved) {
+      e.preventDefault();
+      const fine = dy > 40,
+        rate = fine ? 2 : Math.min(30, end());
+      const point = e.touches[0].clientX;
+      gesture.position = clamp(
+        gesture.position +
+          ((point - gesture.last) * rate) / monitor.clientWidth,
+        0,
+        end(),
+      );
+      gesture.last = point;
+      seek(
+        fine
+          ? Math.round(gesture.position * deskPrefs.fps) / deskPrefs.fps
+          : gesture.position,
+      );
+      followCursor(true);
+      monitor.dataset.scrub = (fine ? "Fine · " : "") + fmt(t);
     }
   },
   { passive: false },
 );
-monitor.addEventListener("touchend", () => (gesture = null));
+for (const event of ["touchend", "touchcancel"])
+  monitor.addEventListener(event, () => {
+    gesture = null;
+    delete monitor.dataset.scrub;
+  });

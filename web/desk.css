@@ -823,3 +823,98 @@ body #inspector {
     flex-wrap: wrap;
   }
 }
+#profiles {
+  margin: 12px 0;
+}
+#profileList .row {
+  margin-top: 8px;
+}
+#profileName,
+#profileList .grow {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+#gapList,
+#beatPlan,
+#matchShots {
+  max-height: 38vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#gapList label {
+  display: flex;
+  justify-content: flex-start;
+  font-variant-numeric: tabular-nums;
+  padding: 6px;
+  background: var(--desk-surface);
+  border-radius: 9px;
+}
+#gapList input,
+#matchShots input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+#matchShots label {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+#matchShots canvas {
+  width: 100%;
+  height: auto;
+  position: static;
+  border-radius: 8px;
+}
+#matchShots label canvas:first-of-type {
+  grid-column: 2;
+}
+#matchShots > canvas {
+  width: 50%;
+  margin: auto;
+  display: block;
+}
+#stabilizer[hidden] {
+  display: none;
+}
+#stabilizer select {
+  min-width: 0;
+}
+#cutTabs {
+  overflow-x: auto;
+}
+#stage[data-scrub]:after {
+  content: attr(data-scrub);
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 20px;
+  padding: 7px 14px;
+  background: #101522dd;
+  color: white;
+  font: 600 13px monospace;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (pointer: coarse) {
+  #viewer .controls button {
+    min-height: 38px;
+  }
+  #viewer #reviewSeek {
+    height: 18px;
+  }
+  #viewer #reviewRail {
+    height: 22px;
+  }
+  #tools button {
+    min-height: 38px;
+  }
+  .lane .trimEdge {
+    width: 16px;
+  }
+  #mobile button {
+    min-height: 36px;
+  }
+}

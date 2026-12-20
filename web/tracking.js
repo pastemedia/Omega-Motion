@@ -129,7 +129,7 @@ function trackSubject(mode = "Title") {
     <div class="row"><button id="runTrack" class="primary grow">Track forward</button><button id="resetTrack">Reset</button></div>
     <label>Follow with<select id="trackMode"><option>Title</option><option>Spotlight</option><option>Colour mask</option><option>Stabilize</option><option>Path only</option></select></label>
     <input id="trackText" aria-label="Tracked title" value="Tracked title" maxlength="200">
-    <p id="trackInfo"></p>
+    <div id="stabilizer"><label>Method<select id="steadyMode"><option>Smooth motion</option><option>Lock point</option></select></label></div><p id="trackInfo"></p>
     <div class="row"><button id="cancelTrack">Cancel</button><button id="applyTrack" class="primary grow">Apply</button></div></div></div>`,
   );
   const dialog = $("#modal"),
@@ -154,9 +154,11 @@ function trackSubject(mode = "Title") {
     w,
     h;
   const active = () => pad.isConnected && dialog.open;
+  stabilizerUI();
   kind.value = mode;
   kind.onchange = () => {
     if (pixels) paint();
+    $("#stabilizer").hidden = kind.value !== "Stabilize";
     $("#trackText").hidden = kind.value !== "Title";
     $("#trackInfo").textContent = {
       Title: "Adds a title at the subject with editable position keys.",
@@ -164,7 +166,8 @@ function trackSubject(mode = "Title") {
         "Replaces the grade with a soft, bright ellipse. Refine it in Colour studio.",
       "Colour mask":
         "Moves the current grade with the subject. An unmasked clip gets a soft ellipse. Adjust the grade in Colour studio.",
-      Stabilize: "Replaces transform keys with a stabilised crop.",
+      Stabilize:
+        "Track a fixed background detail. Smooth motion keeps pans. Lock point holds it still. This replaces transform keys. Increase crop if edges show.",
       "Path only": "Saves the points for reuse and turns off mask following.",
     }[kind.value];
   };

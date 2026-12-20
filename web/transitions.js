@@ -3,6 +3,7 @@ const cutStyles = {
   Blend: ["Dissolve", "Dip to black", "Flash", "Zoom blend"],
   Push: ["Push left", "Push right", "Push up", "Push down"],
   Wipe: ["Sweep", "Diagonal", "Iris", "Diamond"],
+  Cinema: ["Film burn", "Whip pan", "Letterbox", "Spin through"],
   Geometry: ["Blinds", "Shutters", "Split", "Checker"],
 };
 const cutEases = ["Linear", "Smooth", "Ease in", "Ease out"];
@@ -84,7 +85,8 @@ function paintJoin(g, a, b, style, p) {
   const place = (img, x = 0, y = 0) => g.drawImage(img, x, y, w, h);
   if (p <= 0 || p >= 1) return place(p <= 0 ? a : b);
   g.save();
-  if (style === "Dissolve" || style === "Zoom blend") {
+  if (cutStyles.Cinema.includes(style)) cinemaJoin(g, a, b, style, p, w, h);
+  else if (style === "Dissolve" || style === "Zoom blend") {
     g.globalAlpha = 1 - p;
     place(a);
     g.globalCompositeOperation = "lighter";

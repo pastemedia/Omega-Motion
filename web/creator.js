@@ -2,6 +2,13 @@
 function actions() {
   pause();
   const buttons = [
+    [
+      "Batch colour match",
+      batchMatch,
+      "Design",
+      "layers",
+      "color grade reference multiple",
+    ],
     ["Optical flow", flowPanel, "Edit", "film", "slow motion interpolation"],
     [
       "Chroma key",
@@ -117,12 +124,12 @@ function actions() {
     ["Podcast mix", podcastMix, "Audio", "music", ""],
     ["Track mixer", mixing, "Audio", "music", "volume stems wav"],
     ["Stereo centre and sides", stereoParts, "Audio", "music", ""],
-    ["Sync to beats", beatCut, "Audio", "music", ""],
+    ["Sync to beats", beatCut, "Audio", "music", "rhythm automatic"],
     ["Reduce noise", () => processClip("clean"), "Audio", "music", ""],
     ["Isolate speech", () => denoise(true), "Audio", "music", ""],
     ["Clean speech", () => denoise(false), "Audio", "music", "denoise voice"],
     ["Extract audio", extract, "Audio", "music", ""],
-    ["Remove pauses", silence, "Audio", "music", ""],
+    ["Remove pauses", silence, "Audio", "music", "silence AI gaps"],
     [
       "Caption studio",
       captionStudio,
@@ -275,64 +282,6 @@ function enhance() {
     c.brightness = Math.round(clamp(11200 / avg, 78, 135));
     c.contrast = Math.round(clamp(5900 / dev, 90, 124));
     c.saturation = 110;
-  });
-}
-async function beatCut() {
-  const sound = current();
-  if (sound?.kind !== "audio") throw Error("Select a soundtrack");
-  if (!sound.beats) await audioAnalysis(true);
-  const points = (sound.beats || []).map((x) => x + sound.at);
-  const seq = project.clips.filter((c) => !c.track).sort((a, b) => a.at - b.at);
-  if (!points.length || !seq.length)
-    throw Error("Add footage and rhythmic audio");
-  edit(() => {
-    let at = 0;
-    for (const c of seq) {
-      const choices = points.filter((x) => x > at + 0.2 && x <= at + c.len);
-      const target = choices.at(-1) || at + c.len;
-      c.at = at;
-      shorten(c, target - at);
-      at = target;
-    }
-  });
-}
-async function silence() {
-  const c = current(),
-    pcm = await decoded(c);
-  const runs = [];
-  for (let i = 0; i < pcm.length; i += 800) {
-    let sum = 0;
-    for (const x of pcm.subarray(i, i + 800)) sum += x * x;
-    if (sum / 800 < 0.0001) continue;
-    const a = Math.max(0, i / 16000 - 0.1),
-      b = Math.min(c.len, i / 16000 + 0.15);
-    if (!runs.length || a > runs.at(-1)[1] + 0.2) runs.push([a, b]);
-    else runs.at(-1)[1] = b;
-  }
-  if (!runs.length) throw Error("No speech-level audio detected");
-  let at = c.at;
-  const parts = runs.map(([a, b]) => {
-    const clip = {
-      ...structuredClone(c),
-      id: uid(),
-      at,
-      len: b - a,
-      offset: sourceTime(c, a),
-      speed: clipRate(c, a),
-      ...rateSlice(c, a, b),
-    };
-    for (const key of clip.keyframes) key.time -= a;
-    at += clip.len;
-    return clip;
-  });
-  edit(() => {
-    project.clips = project.clips.filter((x) => x !== c);
-    for (const x of project.clips)
-      if (x.track === c.track && x.at >= c.at + c.len)
-        x.at -= c.at + c.len - at;
-    project.clips.push(...parts);
-    selected = parts[0].id;
-    t = c.at;
   });
 }
 async function processClip(mode) {

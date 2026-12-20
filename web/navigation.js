@@ -151,6 +151,7 @@ function deliverySettings() {
     );
   const select = $("#delivery");
   for (const name of Object.keys(presets)) select.add(new Option(name, name));
+  const applyFormat = customProfiles(presets, fields, select);
   const reframe = document.createElement("button");
   reframe.id = "reframe";
   reframe.className = "wide";
@@ -186,6 +187,7 @@ function deliverySettings() {
   }
   select.onchange = () => {
     const values = presets[select.value];
+    applyFormat(values?.[4]);
     if (values) fields.forEach((f, i) => (f.value = values[i]));
     details();
   };
