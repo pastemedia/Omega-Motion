@@ -32,7 +32,7 @@ function monoWav(samples) {
 async function denoise(isolate) {
   pause();
   const c = current();
-  if (!["video", "audio"].includes(c?.kind))
+  if (c?.freeze || !["video", "audio"].includes(c?.kind))
     throw Error("Select a clip with sound");
   modal("Cleaning speech", '<progress id="voiceProgress" max="1"></progress>');
   try {
@@ -43,12 +43,7 @@ async function denoise(isolate) {
     const context = new OfflineAudioContext(1, Math.ceil(c.len * 48000), 48000),
       node = context.createBufferSource();
     node.buffer = input;
-    node.playbackRate.setValueAtTime(c.speed, 0);
-    if (c.ramp)
-      node.playbackRate.linearRampToValueAtTime(
-        c.speed + c.ramp * c.len,
-        c.len,
-      );
+    scheduleRates(node.playbackRate, c, 0);
     node.connect(context.destination);
     node.start(0, c.offset);
     const raw = (await context.startRendering()).getChannelData(0);
@@ -266,7 +261,8 @@ async function highlights() {
         id: uid(),
         at,
         len: Math.min(c.len - start, 4),
-        speed: c.speed + start * (c.ramp || 0),
+        speed: clipRate(c, start),
+        ...rateSlice(c, start, Math.min(c.len, start + 4)),
         offset: sourceTime(c, start),
       };
       part.keyframes.forEach((k) => (k.time -= start));

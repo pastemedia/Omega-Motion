@@ -3,6 +3,13 @@ function actions() {
   pause();
   const buttons = [
     [
+      "Speed studio",
+      () => speedStudio(),
+      "Edit",
+      "sliders-horizontal",
+      "freeze frame ramp speed curve slow motion",
+    ],
+    [
       "Transitions",
       () => transitionLibrary(),
       "Edit",
@@ -252,7 +259,7 @@ async function beatCut() {
       const choices = points.filter((x) => x > at + 0.2 && x <= at + c.len);
       const target = choices.at(-1) || at + c.len;
       c.at = at;
-      c.len = target - at;
+      shorten(c, target - at);
       at = target;
     }
   });
@@ -279,7 +286,8 @@ async function silence() {
       at,
       len: b - a,
       offset: sourceTime(c, a),
-      speed: c.speed + (c.ramp || 0) * a,
+      speed: clipRate(c, a),
+      ...rateSlice(c, a, b),
     };
     for (const key of clip.keyframes) key.time -= a;
     at += clip.len;
@@ -297,21 +305,41 @@ async function silence() {
 }
 async function processClip(mode) {
   const c = current();
-  if (c?.kind !== "video") throw Error("Select a video clip");
+  if (c?.kind !== "video" || c.freeze)
+    throw Error("Select a moving video clip");
   const a = assets.get(c.asset);
   modal(
     "Processing locally",
-    "<progress></progress><p>Preparing a copy of the full source file.</p>",
+    mode === "reverse"
+      ? "<progress></progress><p>Reversing the selected range with audio…</p>"
+      : "<progress></progress><p>Preparing a copy of the full source file.</p>",
   );
+  const progress = $("#modal progress");
+  const active = () =>
+    progress.isConnected && $("#modal").open && project.clips.includes(c);
   try {
     const out = await convertVideo(
       a.file,
       mode === "proxy"
         ? ["-vf", "scale=-2:360", "-crf", "26"]
         : mode === "reverse"
-          ? ["-vf", "reverse", "-af", "areverse"]
+          ? [
+              "-vf",
+              "trim=start=" +
+                c.offset +
+                ":end=" +
+                sourceTime(c, c.len) +
+                ",setpts=PTS-STARTPTS,reverse",
+              "-af",
+              "atrim=start=" +
+                c.offset +
+                ":end=" +
+                sourceTime(c, c.len) +
+                ",asetpts=PTS-STARTPTS,areverse",
+            ]
           : ["-af", "afftdn"],
     );
+    if (!active()) return;
     const file = new File([out], mode + "-" + a.file.name + ".mp4", {
       type: "video/mp4",
     });
@@ -325,20 +353,21 @@ async function processClip(mode) {
       const id = uid();
       await loadAsset(file, id);
       await request(store("media", true).put(file, id));
+      if (!active()) return;
       project.assets.push(id);
       edit(() => {
-        if (mode === "reverse")
-          c.offset = Math.max(0, a.len - c.offset - c.speed * c.len);
+        if (mode === "reverse") reverseTiming(c);
         c.asset = id;
       });
     }
   } finally {
-    $("#modal").close();
+    if (active()) $("#modal").close();
   }
 }
 function extract() {
   const c = current();
-  if (c?.kind !== "video") throw Error("Select a video clip");
+  if (c?.kind !== "video" || c.freeze)
+    throw Error("Select a moving video clip");
   edit(() => {
     const audio = { ...structuredClone(c), kind: "audio", track: 3, id: uid() };
     delete audio.colour;
@@ -372,11 +401,12 @@ function multicam() {
                 at: t,
                 len: x.len - d,
                 offset: sourceTime(x, d),
-                speed: x.speed + (x.ramp || 0) * d,
+                speed: clipRate(x, d),
+                ...rateSlice(x, d, x.len),
                 opacity: c === x ? 100 : 0,
                 keyframes: [],
               };
-              x.len = d;
+              shorten(x, d);
               project.clips.push(after);
               if (c === x) selected = after.id;
             } else {
@@ -391,7 +421,8 @@ function multicam() {
 }
 async function scenes() {
   const c = current();
-  if (c?.kind !== "video") throw Error("Select a video clip");
+  if (c?.kind !== "video" || c.freeze)
+    throw Error("Select a moving video clip");
   const v = document.createElement("video"),
     a = document.createElement("canvas");
   v.muted = true;
@@ -441,7 +472,8 @@ async function scenes() {
         id: uid(),
         at: c.at + a,
         offset: sourceTime(c, a),
-        speed: c.speed + (c.ramp || 0) * a,
+        speed: clipRate(c, a),
+        ...rateSlice(c, a, marks[i + 1] ?? c.len),
         len: (marks[i + 1] ?? c.len) - a,
       };
       part.keyframes.forEach((k) => (k.time -= a));

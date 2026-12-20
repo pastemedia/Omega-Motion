@@ -208,22 +208,23 @@ function draw() {
         ? Math.min(1, local / c.fade, (c.len - local) / c.fade)
         : 1;
       if (p?.gain) {
-        if (!held) live.add(c.id);
+        if (!held && !c.freeze) live.add(c.id);
         const target = sourceTime(c, local),
           el = p.el;
         if (
           !el.seeking &&
-          Math.abs(el.currentTime - target) > (playing && !held ? 0.16 : 0.012)
+          Math.abs(el.currentTime - target) >
+            (c.freeze ? 0.0001 : playing && !held ? 0.16 : 0.012)
         )
           el.currentTime = target;
-        el.playbackRate = clamp(c.speed + (c.ramp || 0) * local, 0.25, 3);
-        p.gain.gain.value = held
-          ? 0
-          : (fade * c.volume * trackGain(c.track)) / 100;
+        el.preservesPitch = !c.rates;
+        el.playbackRate = clamp(clipRate(c, local), 0.25, 3);
+        p.gain.gain.value =
+          held || c.freeze ? 0 : (fade * c.volume * trackGain(c.track)) / 100;
         p.pan.pan.value = c.pan / 100;
         p.low.gain.value = c.bass;
         p.high.gain.value = c.treble;
-        if (playing && !held && el.paused && !el.ended)
+        if (playing && !held && !c.freeze && el.paused && !el.ended)
           el.play().catch(() => {});
       }
       if (c.kind === "audio") continue;

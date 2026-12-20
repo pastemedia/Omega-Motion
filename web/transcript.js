@@ -11,7 +11,8 @@ function rippleSegment(start, stop) {
       clips.push({ ...c, at: c.at - (stop - start) });
       continue;
     }
-    if (c.at < start) clips.push({ ...c, len: start - c.at });
+    if (c.at < start)
+      clips.push({ ...c, len: start - c.at, ...rateSlice(c, 0, start - c.at) });
     if (last > stop) {
       const d = stop - c.at;
       clips.push({
@@ -20,7 +21,8 @@ function rippleSegment(start, stop) {
         at: start,
         len: last - stop,
         offset: sourceTime(c, d),
-        speed: c.speed + (c.ramp || 0) * d,
+        speed: clipRate(c, d),
+        ...rateSlice(c, d, c.len),
         keyframes: c.keyframes.map((k) => ({ ...k, time: k.time - d })),
       });
     }

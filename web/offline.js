@@ -6,6 +6,8 @@ const coreReady = fetch("timeline.wasm")
   .then((m) => (timelineCore = m.instance.exports))
   .catch(() => null);
 function sourceTime(c, local) {
+  if (c.freeze) return c.offset;
+  if (c.rates) return c.offset + c.len * timingAt(c.rates, local / c.len).area;
   return timelineCore
     ? timelineCore.source_time(c.offset, local, c.speed, c.ramp || 0)
     : c.offset + local * (c.speed + (local * (c.ramp || 0)) / 2);
@@ -24,6 +26,7 @@ async function offlineSound(duration, solo) {
   }
   for (const c of project.clips) {
     if (
+      c.freeze ||
       !c.volume ||
       !["audio", "video"].includes(c.kind) ||
       (solo === undefined ? project.mute.includes(c.track) : c.track !== solo)
@@ -56,9 +59,7 @@ async function offlineSound(duration, solo) {
       stop = start + c.len,
       v = (c.volume * project.master * trackGain(c.track)) / 10000,
       fade = Math.min(c.fade, c.len / 2);
-    src.playbackRate.setValueAtTime(c.speed, start);
-    if (c.ramp)
-      src.playbackRate.linearRampToValueAtTime(c.speed + c.ramp * c.len, stop);
+    scheduleRates(src.playbackRate, c, start);
     if (fade > 0) {
       level.gain.setValueAtTime(0, start);
       level.gain.linearRampToValueAtTime((v * fade) / c.fade, start + fade);

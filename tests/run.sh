@@ -18,6 +18,7 @@ node tests/match.cjs
 node tests/tracking.cjs
 node tests/privacy.cjs
 node tests/transitions.cjs
+node tests/speed.cjs
 node tests/benchmark.cjs
 ffprobe -v error -show_entries stream=codec_name,duration,width,height /tmp/export.mp4
 test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 /tmp/export.mp4)" = 60

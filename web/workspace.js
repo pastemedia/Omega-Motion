@@ -225,11 +225,11 @@ function paintStrip(c, b) {
       const img = new Image();
       img.draggable = false;
       const pos =
-        (c.offset + (c.len * c.speed * (i + 0.5)) / count) / (a?.len || c.len);
+        sourceTime(c, (c.len * (i + 0.5)) / count) / (a?.len || c.len);
       img.src = a?.frames?.[clamp(Math.floor(pos * 10), 0, 9)] || thumb;
       frames.append(img);
     }
-  if (a?.peaks) {
+  if (a?.peaks && !c.freeze) {
     const wave = document.createElement("canvas");
     wave.width = Math.min(1900, width);
     wave.height = c.kind === "audio" ? 42 : 17;
@@ -237,8 +237,7 @@ function paintStrip(c, b) {
     g.fillStyle = "#85ffe3";
     for (let i = 0; i < wave.width; i++) {
       const j = Math.floor(
-        (a.peaks.length * (c.offset + (c.len * c.speed * i) / wave.width)) /
-          a.len,
+        (a.peaks.length * sourceTime(c, (c.len * i) / wave.width)) / a.len,
       );
       const height = clamp((a.peaks[j] || 0) * wave.height * 2, 1, wave.height);
       g.fillRect(i, (wave.height - height) / 2, 1, height);

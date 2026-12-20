@@ -138,6 +138,19 @@ async function unpack(file) {
       (c.kind !== "video" || !validSubject(c.subject))
     )
       throw Error("Invalid motion path");
+    if (
+      c.rates !== undefined &&
+      (!["audio", "video"].includes(c.kind) ||
+        !validRates(c.rates) ||
+        c.ramp ||
+        c.rates[0][1] !== c.speed)
+    )
+      throw Error("Invalid speed curve");
+    if (
+      c.freeze !== undefined &&
+      (c.kind !== "video" || c.freeze !== true || c.rates || c.ramp)
+    )
+      throw Error("Invalid freeze frame");
     if (c.join !== undefined && (!visualClip(c) || !validJoin(c.join)))
       throw Error("Invalid transition");
     if (c.privacy !== undefined && !validPrivacy(c.privacy, c))
@@ -342,16 +355,14 @@ function audioPanel(s) {
   $("#beats").onclick = () => audioAnalysis(true);
 }
 async function decoded(c) {
-  if (!c || !["video", "audio"].includes(c.kind))
+  if (!c || c.freeze || !["video", "audio"].includes(c.kind))
     throw Error("Select a video or audio clip");
   const ab = await assets.get(c.asset).file.arrayBuffer();
   const source = await ac.decodeAudioData(ab);
   const offline = new OfflineAudioContext(1, Math.ceil(16000 * c.len), 16000),
     node = offline.createBufferSource();
   node.buffer = source;
-  node.playbackRate.setValueAtTime(c.speed, 0);
-  if (c.ramp)
-    node.playbackRate.linearRampToValueAtTime(c.speed + c.ramp * c.len, c.len);
+  scheduleRates(node.playbackRate, c, 0);
   node.connect(offline.destination);
   node.start(0, c.offset);
   return (await offline.startRendering()).getChannelData(0);

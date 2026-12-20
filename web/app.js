@@ -365,9 +365,11 @@ function add(c) {
 function label(c) {
   return c.kind === "scene"
     ? names[c.scene]
-    : c.kind === "text"
-      ? c.text
-      : assets.get(c.asset)?.file.name || "Missing";
+    : c.freeze
+      ? "Freeze frame"
+      : c.kind === "text"
+        ? c.text
+        : assets.get(c.asset)?.file.name || "Missing";
 }
 function inspector() {
   const c = current(),
@@ -465,9 +467,10 @@ function inspector() {
         '</small><button id="ease">Ease</button>';
   }
   html += range("Fade (s)", "fade", 0, 3, 0.05);
-  if (["audio", "video"].includes(c.kind))
+  if (c.freeze) html += "<p>Silent freeze frame</p>";
+  else if (["audio", "video"].includes(c.kind))
     html +=
-      range("Speed", "speed", 0.25, 3, 0.05) +
+      (c.rates ? "" : range("Speed", "speed", 0.25, 3, 0.05)) +
       range("Volume", "volume", 0, 200) +
       (studio
         ? range("Pan", "pan", -100, 100) +
@@ -488,6 +491,14 @@ function inspector() {
         : "") +
       "</details>";
   s.innerHTML += html;
+  if (["video", "audio"].includes(c.kind)) {
+    const b = document.createElement("button");
+    b.className = "wide";
+    b.id = "editSpeed";
+    b.textContent = c.freeze ? "Freeze duration" : "Speed studio";
+    b.onclick = () => speedStudio();
+    s.querySelector("h2").after(b);
+  }
   if (canGrade(c)) {
     const button = document.createElement("button");
     button.className = "wide primary";
@@ -562,11 +573,12 @@ function split(mode) {
       at: t,
       len: c.len - d,
       offset: sourceTime(c, d),
-      speed: c.speed + (c.ramp || 0) * d,
+      speed: clipRate(c, d),
+      ...rateSlice(c, d, c.len),
     };
     if (!mode) delete right.join;
     right.keyframes.forEach((k) => (k.time -= d));
-    c.len = d;
+    shorten(c, d);
     if (mode === "in") Object.assign(c, right, { id: c.id });
     if (!mode) {
       project.clips.push(right);

@@ -1,13 +1,26 @@
-# Omega Motion 2.8.0-preview.1 • developer preview
+# Omega Motion 2.9.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.8.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.9.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
 
-## New in the 2.8 preview
+## New in the 2.9 preview
+
+![Speed Studio with the Hero moment curve](docs/Speed.png)
+
+Select a video or audio clip and open **Speed studio** in the inspector or Tools.
+
+1. Pick Normal, Half speed, Quarter speed, Slow reveal, Hero moment, Speed burst or Soft landing. Drag a point horizontally to change its position and vertically to change speed. You can also select a point and use the sliders. Add point divides the longest interval. Up to 32 points are supported.
+2. Press Preview or scrub to compare the clip clock with the source clock. The graph shows the speed over the edited clip, from 0.25× to 3×. Applying the curve keeps the source trim and changes the timeline duration. Later clips on the same track shift by default. Other tracks stay put, so check separately edited titles, music and captions.
+3. For a silent hold, choose **Freeze frame**, scrub to the frame and select 0.1–10 seconds. Insert hold creates a separate video clip. Select it and choose Freeze duration to adjust it. A hold shifts later clips on that track.
+4. To reverse the selected trim, choose **Reverse clip → Confirm reverse**. The editor creates a local copy with reversed video and audio and mirrors the speed curve. The original source stays in your library. Apply any pending curve changes first. Reverse can require substantial memory, so use short sections.
+
+[Phone layout](docs/SpeedPhone.png) · Slow motion repeats available frames. Higher frame rate footage gives smoother results. Exported audio changes pitch with speed. The source preview shows original media without timeline effects or privacy masks.
+
+## Transitions
 
 ![Transition library and timeline cut targets](docs/Transitions.png)
 
@@ -88,7 +101,7 @@ To correct just part of a shot, select an ellipse, box or gradient under Mask. S
 
 Open **Titles → Motion packs** to preview 16 editable graphics across four original design packs. Add an intro, lower third or chapter card at the playhead. Place a transition over a cut. Choose New starter for a separate editable sample project in the current aspect ratio.
 
-[Watch the 28-second showcase](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.8.0-preview.1/docs/Motion-Packs.mp4) · [Desktop gallery](docs/MotionPacks.png) · [Phone layout](docs/MotionPhone.png)
+[Watch the 28-second showcase](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.3.0-preview.1/docs/Motion-Packs.mp4) · [Desktop gallery](docs/MotionPacks.png) · [Phone layout](docs/MotionPhone.png)
 
 ## Caption Studio
 

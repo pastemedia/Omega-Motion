@@ -85,3 +85,9 @@ The Linux Chromium test in tests/transitions.cjs checks 16 distinct thumbnails, 
 The MP4 test trims two H.264 videos so green frames lie outside both trims. FFmpeg decodes all 24 frames of a one-second export. The red-to-blue dissolve must increase the blue channel through the blend, retain both colours at the cut and exclude the green frames. The test measures frame averages. It does not establish physical device performance.
 
 The [showcase](Transitions.mp4) uses generated scenes and labels on a separate track at 960 × 540, 24 fps. Set EDITOR_URL to the local editor and run `node tests/transition-demo.cjs` to regenerate it.
+
+## 2.9 preview
+
+The Linux Chromium test in tests/speed.cjs checks all seven presets, curve editing by pointer and slider, split continuity, Cancel, preview playback and phone layout. A synthetic source contains red and blue sections with 440 Hz and 880 Hz tones, plus green frames outside the selected trim.
+
+The test inserts and resizes a silent hold on a variable-speed clip, packs and reopens it, then exports at 960 × 540 and 24 fps. FFmpeg decodes all 36 frames and checks the colour boundary and silence inside the hold. A second export reverses the one-second trim with a mirrored speed curve. The test checks blue then red and compares the decoded tone frequencies early and late in the export. These tests do not measure playback smoothness on physical devices.

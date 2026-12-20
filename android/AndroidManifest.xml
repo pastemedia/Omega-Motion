@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="studio.omegamotion.editor" android:versionCode="280" android:versionName="2.8.0-preview.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="studio.omegamotion.editor" android:versionCode="290" android:versionName="2.9.0-preview.1">
 <uses-permission android:name="android.permission.INTERNET"/>
 <uses-permission android:name="android.permission.RECORD_AUDIO"/>
 <uses-feature android:name="android.hardware.microphone" android:required="false"/>

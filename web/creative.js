@@ -3,6 +3,7 @@ function changeRate(c, start, finish) {
   const duration = sourceTime(c, c.len) - c.offset,
     old = c.len;
   c.len = (2 * duration) / (start + finish);
+  delete c.rates;
   c.speed = start;
   c.ramp = (finish - start) / c.len;
   for (const k of c.keyframes) k.time *= c.len / old;
@@ -58,7 +59,7 @@ function creativeUI(c) {
     details.append(row);
   };
   details.id = "creative";
-  if (["audio", "video"].includes(c.kind))
+  if (!c.freeze && !c.rates && ["audio", "video"].includes(c.kind))
     add("End speed", c.speed + (c.ramp || 0) * c.len, 0.25, 3, 0.05, (v) =>
       changeRate(c, c.speed, v),
     );

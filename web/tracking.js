@@ -115,7 +115,8 @@ function titlePoint(c, at, p, v) {
 }
 function trackSubject(mode = "Title") {
   const c = current();
-  if (c?.kind !== "video") throw Error("Select a video clip to track");
+  if (c?.kind !== "video" || c.freeze)
+    throw Error("Select a video clip to track");
   pause();
   modal(
     "Motion tracker",

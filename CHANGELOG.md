@@ -139,3 +139,13 @@ Open **Transitions** on the timeline. Drag an animated thumbnail onto a cut or c
 Transitions work between adjacent videos, images and motion backgrounds on the same track. They hold the first and last visible frames across the cut, leaving clip lengths and audio timing unchanged. The shorter clip limits the duration.
 
 [Watch all 16 transitions](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.8.0-preview.1/docs/Transitions.mp4) · [Desktop](https://github.com/pastemedia/Omega-Motion/blob/v2.8.0-preview.1/docs/Transitions.png) · [Phone](https://github.com/pastemedia/Omega-Motion/blob/v2.8.0-preview.1/docs/TransitionsPhone.png)
+
+## 2.9 • Speed Studio
+
+Select a video or audio clip and open **Speed studio**. Drag speed points or use numeric sliders to shape a ramp from 0.25× to 3×. Preview the source, compare source and clip clocks and choose whether later clips on the same track move. Seven presets include Hero moment, Slow reveal and Soft landing.
+
+On video, insert a silent freeze frame at the scrubber and adjust its duration later. Reverse clip makes a local copy of the selected trim, reversing the media, audio and speed curve. Use short sections on memory-constrained devices.
+
+Slow motion repeats available frames. Exported sound changes pitch with playback speed. The source preview shows original media, including details obscured by privacy masks in the timeline.
+
+[Desktop](https://github.com/pastemedia/Omega-Motion/blob/v2.9.0-preview.1/docs/Speed.png) · [Phone](https://github.com/pastemedia/Omega-Motion/blob/v2.9.0-preview.1/docs/SpeedPhone.png)
