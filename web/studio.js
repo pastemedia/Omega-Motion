@@ -1,0 +1,600 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+let pending,
+  packed = false;
+async function download(blob, name) {
+  name = name.replace(/[^a-z0-9._ -]/gi, "_");
+  if (window.NativeSave) {
+    if (pending) return;
+    packed = name.endsWith(".omotion");
+    pending = blob;
+    NativeSave.choose(name, blob.type || "application/octet-stream");
+    return;
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+async function saveReady(ok) {
+  try {
+    if (ok)
+      for (let i = 0; i < pending.size; i += 49152) {
+        const bytes = new Uint8Array(
+          await pending.slice(i, i + 49152).arrayBuffer(),
+        );
+        if (
+          !NativeSave.write(
+            btoa(String.fromCharCode(...bytes)),
+            i + bytes.length >= pending.size,
+          )
+        )
+          throw Error("Unable to write file");
+      }
+    if (ok && packed) {
+      modal(
+        "Project saved",
+        '<p>Includes all original files in this project, even unused imports. Share only with people you trust.</p><button class="primary" id="sendPack">Share project…</button>',
+      );
+      $("#sendPack").onclick = () => {
+        NativeSave.share();
+        $("#modal").close();
+      };
+    }
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    pending = null;
+  }
+}
+$("#bundle").onclick = async () => {
+  try {
+    pause();
+    const p = structuredClone(project),
+      files = {};
+    if (
+      p.assets.reduce((sum, id) => sum + assets.get(id).file.size, 0) >
+      1000 * 1024 * 1024
+    )
+      throw Error("Project exceeds 1 GB portable limit");
+    p.media = [];
+    for (const id of p.assets) {
+      const { file } = assets.get(id);
+      files[id] = new Uint8Array(await file.arrayBuffer());
+      p.media.push({ id, name: file.name, type: file.type });
+    }
+    files["edit.json"] = fflate.strToU8(JSON.stringify(p));
+    download(
+      new Blob([fflate.zipSync(files, { level: 0 })], {
+        type: "application/octet-stream",
+      }),
+      p.name + ".omotion",
+    );
+  } catch (e) {
+    toast(e.message);
+  }
+};
+async function unpack(file) {
+  let total = 0;
+  const z = fflate.unzipSync(new Uint8Array(await file.arrayBuffer()), {
+    filter: (e) => {
+      total += e.originalSize;
+      if (total > 1024 ** 3 || e.compression !== 0)
+        throw Error("Invalid or oversized project");
+      return true;
+    },
+  });
+  const p = JSON.parse(fflate.strFromU8(z["edit.json"]));
+  if (
+    p.version !== 1 ||
+    !Array.isArray(p.media) ||
+    p.media.length > 1000 ||
+    !Array.isArray(p.clips) ||
+    p.clips.length > 10000 ||
+    ![...$("#ratio").options].some((o) => o.value === p.ratio)
+  )
+    throw Error("Unsupported project");
+  if (
+    !Number.isFinite(p.master) ||
+    typeof p.name !== "string" ||
+    !Array.isArray(p.tracks) ||
+    p.tracks.length < 4 ||
+    p.tracks.length > 128 ||
+    !Array.isArray(p.mute) ||
+    !p.tracks.every((k) => typeof k === "string")
+  )
+    throw Error("Invalid project");
+  const ids = new Map();
+  for (const m of p.media) {
+    if (
+      !/^[\da-f-]{36}$/.test(m.id) ||
+      !z[m.id] ||
+      !/^(video|image|audio)\//.test(m.type)
+    )
+      throw Error("Invalid media");
+    ids.set(m.id, uid());
+  }
+  for (const c of p.clips) {
+    if (
+      !["scene", "text", "video", "audio", "image"].includes(c.kind) ||
+      !(c.len > 0 && c.len < 86400 && c.at >= 0 && c.at < 86400) ||
+      !Number.isFinite(c.at + c.len) ||
+      !Array.isArray(c.keyframes)
+    )
+      throw Error("Invalid timeline");
+    for (const k of Object.keys(baseClip("", 0, 0)))
+      if (typeof baseClip("", 0, 0)[k] === "number" && !Number.isFinite(c[k]))
+        throw Error("Invalid settings");
+    if (c.kind === "scene" && ![0, 1, 2].includes(c.scene))
+      throw Error("Invalid background");
+    if (
+      typeof c.text !== "string" ||
+      !/^#[0-9a-f]{6}$/i.test(c.color) ||
+      !Number.isInteger(c.track) ||
+      c.track < 0 ||
+      c.track >= p.tracks.length ||
+      c.speed < 0.25 ||
+      c.speed > 3
+    )
+      throw Error("Invalid clip");
+    if (c.nodes && !validateChain(c.nodes)) throw Error("Invalid effects");
+    if (c.beats && (!Array.isArray(c.beats) || !c.beats.every(Number.isFinite)))
+      throw Error("Invalid beat data");
+    if (
+      c.keyframes.some(
+        (f) =>
+          !["time", "x", "y", "angle", "scale", "opacity"].every((k) =>
+            Number.isFinite(f[k]),
+          ),
+      )
+    )
+      throw Error("Invalid keys");
+    if (["video", "audio", "image"].includes(c.kind) && !ids.has(c.asset))
+      throw Error("Missing source");
+    c.asset = ids.get(c.asset);
+    c.id = uid();
+  }
+  for (const m of p.media)
+    await request(
+      store("media", true).put(
+        new File([z[m.id]], m.name, { type: m.type }),
+        ids.get(m.id),
+      ),
+    );
+  p.assets = [...ids.values()];
+  delete p.media;
+  p.id = uid();
+  await activate(p);
+}
+const looksList = {
+  Original: {},
+  Ember: { contrast: 112, saturation: 134, hue: -12 },
+  Ice: { saturation: 75, brightness: 112, hue: 22 },
+  Noir: { contrast: 132, saturation: 0 },
+  Soft: { brightness: 115, contrast: 85, saturation: 85 },
+  Neon: { saturation: 190, contrast: 130, hue: 17 },
+};
+const fields = ["brightness", "contrast", "hue", "saturation", "blur"];
+const userLooks = JSON.parse(localStorage.getItem("lookBank") || "[]");
+function presetImport(p) {
+  if (p.type === "omega-effects-1" && validateChain(p.nodes) && current()) {
+    edit(() => (current().nodes = p.nodes));
+    return;
+  }
+  if (
+    p.type !== "omega-look-1" ||
+    typeof p.name !== "string" ||
+    fields.some((k) => !Number.isFinite(p[k]) || Math.abs(p[k]) > 300)
+  )
+    throw Error("Invalid look");
+  userLooks.push(p);
+  localStorage.setItem("lookBank", JSON.stringify(userLooks));
+  tab = "Looks";
+  library();
+}
+function looks(s) {
+  s.innerHTML =
+    '<h2>Colour presets</h2><div class="grid"></div><hr><button class="wide" id="saveLook">Save & share look</button><p>Import community look JSON files through Media. Looks contain colour settings only.</p>';
+  for (const [name, p] of [
+    ...Object.entries(looksList),
+    ...userLooks.map((p) => [p.name, p]),
+  ]) {
+    const v = {
+      brightness: 100,
+      contrast: 100,
+      hue: 0,
+      saturation: 100,
+      blur: 0,
+      ...p,
+    };
+    const style =
+      "brightness(" +
+      v.brightness +
+      "%) saturate(" +
+      v.saturation +
+      "%) hue-rotate(" +
+      v.hue +
+      "deg) contrast(" +
+      v.contrast +
+      "%)";
+    $("#shelf .grid").append(
+      tile(
+        name,
+        '<img src="' + art[0] + '" style="filter:' + style + '">',
+        () => {
+          if (!current()) return toast("Select a clip first");
+          edit(() => fields.forEach((k) => (current()[k] = v[k])));
+        },
+      ),
+    );
+  }
+  $("#saveLook").onclick = () => {
+    if (!current()) return;
+    const p = { type: "omega-look-1", name: "Look " + (userLooks.length + 1) };
+    fields.forEach((k) => (p[k] = current()[k]));
+    presetImport(p);
+    download(
+      new Blob([JSON.stringify(p)], { type: "application/json" }),
+      p.name + ".json",
+    );
+  };
+}
+function audioPanel(s) {
+  s.innerHTML =
+    '<h2>Audio mixer</h2><label>Master<input id="master" type="range" min="0" max="150" value="' +
+    project.master +
+    '"></label><progress max="1" value="0" id="level"></progress><h3>Channels</h3><div id="channels"></div><button id="normalize" class="wide">Normalize selected audio</button><button class="wide" id="beats">Detect beats</button><p>Adjust clip volume, bass, treble and pan in Studio.</p>';
+  $("#master").oninput = (e) => {
+    project.master = +e.target.value;
+    mix.gain.value = project.master / 100;
+    save();
+  };
+  for (const c of project.clips.filter((c) =>
+    ["video", "audio"].includes(c.kind),
+  )) {
+    const l = document.createElement("label");
+    l.innerHTML =
+      "<span>" +
+      escapeHTML(label(c).slice(0, 10)) +
+      '</span><input type="range" min="0" max="200" value="' +
+      c.volume +
+      '">';
+    l.lastChild.oninput = (e) => {
+      c.volume = +e.target.value;
+      draw();
+      save();
+    };
+    $("#channels").append(l);
+  }
+  s.insertAdjacentHTML(
+    "beforeend",
+    '<button class="wide" id="voice">Record voice-over</button>',
+  );
+  $("#voice").onclick = voiceOver;
+  s.insertAdjacentHTML(
+    "beforeend",
+    '<h3>Original sounds</h3><small>CC0 · free for all projects</small><div class="row" id="sounds"></div>',
+  );
+  for (const name of ["Drift", "Rise", "Chime"]) {
+    const b = document.createElement("button");
+    b.textContent = name;
+    b.onclick = () => importFiles([soundAsset(name)]);
+    $("#sounds").append(b);
+  }
+  $("#normalize").onclick = () => audioAnalysis(false);
+  $("#beats").onclick = () => audioAnalysis(true);
+}
+async function decoded(c) {
+  if (!c || !["video", "audio"].includes(c.kind))
+    throw Error("Select a video or audio clip");
+  const ab = await assets.get(c.asset).file.arrayBuffer();
+  const source = await ac.decodeAudioData(ab);
+  const offline = new OfflineAudioContext(1, Math.ceil(16000 * c.len), 16000),
+    node = offline.createBufferSource();
+  node.buffer = source;
+  node.playbackRate.value = c.speed;
+  node.connect(offline.destination);
+  node.start(0, c.offset);
+  return (await offline.startRendering()).getChannelData(0);
+}
+async function audioAnalysis(beats) {
+  try {
+    const c = current(),
+      arr = await decoded(c);
+    let peak = 0.001,
+      last = 0,
+      avg = 0,
+      marks = [];
+    for (let i = 0; i < arr.length; i += 800) {
+      let v = 0;
+      for (const x of arr.subarray(i, i + 800)) {
+        v += x * x;
+        peak = Math.max(peak, Math.abs(x));
+      }
+      if (i - last > 4000 && v > avg * 2 && v > 1) {
+        last = i;
+        marks.push(i / 16000);
+      }
+      avg = 0.85 * avg + 0.15 * v;
+    }
+    if (beats) {
+      edit(() => (c.beats = marks));
+      toast(marks.length + " beat markers");
+    } else edit(() => (c.volume = Math.min(200, Math.round(90 / peak))));
+  } catch (e) {
+    toast(e.message);
+  }
+}
+let previous = 0;
+const sample = document.createElement("canvas");
+sample.width = 96;
+sample.height = 54;
+function scope() {
+  if (playing && performance.now() - previous < 140) return;
+  previous = performance.now();
+  if ($("#level")) {
+    const a = new Float32Array(512);
+    meter.getFloatTimeDomainData(a);
+    $("#level").value = Math.max(...a);
+  }
+  if (!$("#scope") || rendering) return;
+  const g = sample.getContext("2d", { willReadFrequently: true });
+  g.drawImage(canvas, 0, 0, 96, 54);
+  const pixels = g.getImageData(0, 0, 96, 54).data,
+    output = $("#scope").getContext("2d");
+  output.clearRect(0, 0, 200, 65);
+  for (let k = 0; k < 3; k++) {
+    const bins = new Uint32Array(100);
+    for (let i = k; i < pixels.length; i += 4)
+      bins[Math.floor((pixels[i] * 100) / 256)]++;
+    output.fillStyle = ["#ff595e99", "#44ff9099", "#549affaa"][k];
+    bins.forEach((n, i) => output.fillRect(i * 2, 65, 2, -Math.sqrt(n) * 4));
+  }
+}
+function captions(rows) {
+  if (!rows.length) return toast("No captions found");
+  edit(() => {
+    for (const [a, b, text] of rows)
+      if (b > a)
+        project.clips.push({
+          ...baseClip("text", a, 2, b - a),
+          text,
+          font: 4.6,
+          y: 36,
+        });
+  });
+  toast(rows.length + " captions");
+}
+function addSRT(str) {
+  const sec = (x) =>
+    x
+      .replace(",", ".")
+      .split(":")
+      .reduce((n, i) => n * 60 + Number(i), 0);
+  const rows = [];
+  for (const group of str.trim().split(/\r?\n\s*\r?\n/)) {
+    const m = group.match(
+      /(\d+:\d+:\d+[.,]\d+)\s*-->\s*(\d+:\d+:\d+[.,]\d+)\s+([\s\S]+)/,
+    );
+    if (m) rows.push([sec(m[1]), sec(m[2]), m[3]]);
+  }
+  captions(rows);
+}
+function exportSRT() {
+  const stamp = (n) =>
+    new Date(n * 1000).toISOString().slice(11, 23).replace(".", ",");
+  const text = project.clips
+    .filter((c) => c.kind === "text")
+    .sort((a, b) => a.at - b.at)
+    .map((c, i) =>
+      [i + 1, stamp(c.at) + " --> " + stamp(c.at + c.len), c.text].join("\n"),
+    )
+    .join("\n\n");
+  download(new Blob([text], { type: "text/plain" }), project.name + ".srt");
+}
+async function transcribe() {
+  pause();
+  const c = current();
+  let model;
+  try {
+    const pcm = await decoded(c);
+    modal(
+      "Offline captions",
+      "<p>Recognizing English speech on this device…</p><progress></progress>",
+    );
+    if (!window.Vosk)
+      await new Promise((ok, no) => {
+        const s = document.createElement("script");
+        s.src = "vendor/vosk.js";
+        s.onload = ok;
+        s.onerror = no;
+        document.head.append(s);
+      });
+    model = await Vosk.createModel(
+      new URL("speech.tar.gz", location.href).href,
+      -1,
+    );
+    const r = new model.KaldiRecognizer(16000);
+    r.setWords(true);
+    const words = await new Promise((resolve, reject) => {
+      let list = [];
+      const timer = setTimeout(
+        () => reject(Error("Recognition timeout")),
+        Math.max(90000, c.len * 1500),
+      );
+      r.on("error", (m) => reject(Error(m.error)));
+      r.on("result", (m) => {
+        list.push(...(m.result.result || []));
+        clearTimeout(timer);
+        resolve(list);
+      });
+      r.acceptWaveformFloat(pcm.slice(), 16000);
+      r.retrieveFinalResult();
+    });
+    const rows = [];
+    for (let i = 0; i < words.length; i += 7) {
+      const a = words.slice(i, i + 7);
+      rows.push([
+        c.at + a[0].start,
+        c.at + a.at(-1).end,
+        a.map((x) => x.word).join(" "),
+      ]);
+    }
+    captions(rows);
+  } catch (e) {
+    toast(e.message || "Could not transcribe");
+  } finally {
+    model?.terminate();
+    $("#modal").close();
+  }
+}
+function exportMenu() {
+  pause();
+  const types = [
+    "video/mp4;codecs=avc1.42001f,mp4a.40.2",
+    "video/mp4",
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+  ].filter((x) => window.MediaRecorder?.isTypeSupported(x));
+  if (!types.length || !canvas.captureStream)
+    return toast("Video recording unavailable in this browser");
+  modal(
+    "Export video",
+    "<p>" +
+      escapeHTML(project.name) +
+      " · " +
+      project.ratio +
+      " · " +
+      fmt(end()) +
+      '</p><label>Resolution<select id="resolution"><option>540</option><option>720</option><option selected>1080</option><option>2160</option></select></label><label>Frame rate<select id="fps"><option>24</option><option selected>30</option><option>60</option></select></label><label>Format<select id="codec">' +
+      '<option value="compat">MP4 · H.264 + AAC</option>' +
+      types.map((v) => "<option>" + v + "</option>").join("") +
+      '</select></label><label>Mbps<input id="rate" type="number" min="1" max="80" value="8"></label><p>Real-time capture. Keep the editor in front. Large exports require more memory.</p><button id="start" class="primary wide">Export video</button>',
+  );
+  $("#start").onclick = () =>
+    record(
+      +$("#resolution").value,
+      +$("#fps").value,
+      $("#codec").value,
+      clamp(+$("#rate").value, 1, 80) * 1e6,
+    );
+}
+async function record(res, fps, mimeType, videoBitsPerSecond) {
+  const old = t;
+  let capture, rec;
+  const compatible = mimeType === "compat";
+  if (compatible)
+    mimeType = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].find(
+      (x) => MediaRecorder.isTypeSupported(x),
+    );
+  try {
+    rendering = true;
+    document.body.classList.add("rendering");
+    disposePlayers();
+    await ac.resume();
+    modal(
+      "Rendering",
+      '<progress id="progress" max="1"></progress><p>Keep this window open. Close to cancel.</p>',
+    );
+    size(res);
+    seek(0);
+    for (const c of project.clips) if (c.asset) media(c);
+    await Promise.all(
+      [...players.values()].map(async (p) => {
+        for (let i = 0; i < 100 && (p.el.readyState < 2 || p.el.seeking); i++)
+          await wait(40);
+        if (p.el.readyState < 2) throw Error("Media failed to load");
+      }),
+    );
+    draw();
+    capture = canvas.captureStream(fps);
+    capture.addTrack(stream.stream.getAudioTracks()[0].clone());
+    rec = new MediaRecorder(capture, { mimeType, videoBitsPerSecond });
+    const chunks = [];
+    const done = new Promise((ok, no) => {
+      rec.ondataavailable = (e) => {
+        if (e.data.size) chunks.push(e.data);
+      };
+      rec.onstop = ok;
+      rec.onerror = (e) => no(e.error);
+    });
+    rec.start(500);
+    play();
+    while (playing && $("#modal").open && rec.state === "recording") {
+      $("#progress").value = t / end();
+      await wait(30);
+    }
+    pause();
+    if (rec.state === "recording") rec.stop();
+    await done;
+    if ($("#modal").open && chunks.length) {
+      const type = mimeType.split(";")[0];
+      let blob = new Blob(chunks, { type });
+      if (compatible) {
+        modal(
+          "Encoding compatible MP4",
+          "<progress></progress><p>Converting video to H.264 and audio to AAC locally.</p>",
+        );
+        blob = await convertVideo(blob, [
+          "-vf",
+          "setpts=PTS-STARTPTS,fps=" + fps + ",tpad=stop_mode=clone:stop=-1",
+          "-af",
+          "asetpts=PTS-STARTPTS,apad",
+          "-t",
+          String(end()),
+          "-b:v",
+          String(videoBitsPerSecond),
+        ]);
+      }
+      if ($("#modal").open)
+        download(blob, project.name + "." + blob.type.split("/")[1]);
+    }
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    pause();
+    capture?.getTracks().forEach((x) => x.stop());
+    $("#modal").close();
+    rendering = false;
+    document.body.classList.remove("rendering");
+    disposePlayers();
+    size();
+    seek(old);
+  }
+}
+$("#export").onclick = exportMenu;
+boot().catch((e) => toast(e.message));
+async function convertVideo(file, options) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const worker = new Worker("convert.js");
+  try {
+    return await new Promise((resolve, reject) => {
+      worker.onmessage = ({ data }) =>
+        data.error
+          ? reject(Error(data.error))
+          : resolve(new Blob([data.out], { type: "video/mp4" }));
+      worker.onerror = (e) => reject(Error(e.message));
+      worker.postMessage(
+        {
+          bytes,
+          args: [
+            "-c:v",
+            "libx264",
+            "-preset",
+            "ultrafast",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "160k",
+            ...options,
+          ],
+        },
+        [bytes.buffer],
+      );
+    });
+  } finally {
+    worker.terminate();
+  }
+}

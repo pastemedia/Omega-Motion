@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Omega Motion</title>
+    <link rel="icon" href="mark.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <img src="mark.png" width="34" /><b>Omega Motion</b
+      ><button id="projects" data-icon="folders">Projects</button>
+      <input id="name" aria-label="Project name" maxlength="60" /><span
+        id="saved"
+      ></span>
+      <div class="grow"></div>
+      <select id="mode" aria-label="Editing mode">
+        <option>Studio</option>
+        <option>Quick</option>
+      </select>
+      <button id="bundle" title="Save portable project" data-icon="package">
+        Pack
+      </button>
+      <button id="export" data-icon="share" class="primary">Export</button>
+    </header>
+    <main>
+      <aside id="library">
+        <nav id="tabs"></nav>
+        <div id="shelf"></div>
+      </aside>
+      <section id="viewer">
+        <div id="stage"><canvas width="960" height="540"></canvas></div>
+        <div class="controls">
+          <select id="ratio" aria-label="Aspect ratio">
+            <option>16:9</option>
+            <option>9:16</option>
+            <option>1:1</option>
+            <option>4:5</option>
+            <option>2.4:1</option>
+          </select>
+          <div class="grow"></div>
+          <button
+            id="prev"
+            title="Previous frame"
+            data-icon="step-back"
+          ></button
+          ><button id="play" title="Play / pause" data-icon="play"></button
+          ><button
+            id="next"
+            title="Next frame"
+            data-icon="step-forward"
+          ></button>
+          <div class="grow"></div>
+          <output id="clock"></output
+          ><button id="full" data-icon="maximize" title="Fullscreen"></button>
+        </div>
+      </section>
+      <aside id="inspector"></aside>
+    </main>
+    <div id="mobile">
+      <button data-open="library" data-icon="library">Library</button
+      ><button data-open="inspector" data-icon="sliders-horizontal">
+        Adjust
+      </button>
+    </div>
+    <section id="timeline">
+      <div id="tools"></div>
+      <div id="scroll"><div id="tracks"></div></div>
+    </section>
+    <input id="files" type="file" multiple hidden />
+    <dialog id="modal"></dialog>
+    <div id="toast"></div>
+    <script src="vendor/zip.js"></script>
+    <script src="icons.js"></script>
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+    <script src="grade.js"></script>
+    <script src="creator.js"></script>
+    <script src="studio.js"></script>
+  </body>
+</html>

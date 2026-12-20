@@ -1,0 +1,46 @@
+# Omega Motion 0.1 • developer preview
+
+A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
+
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v0.1.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+
+![Omega Motion multitrack workspace](docs/Studio.png)
+
+## Try it
+
+- Windows 10/11 x64 — extract the ZIP and launch OmegaMotion.exe. This unsigned launcher opens a local app window in Microsoft Edge, falling back to the default browser. Keep that browser profile for your projects. The launcher serves its embedded files on 127.0.0.1 port 43821 and exits after five minutes without a heartbeat.
+- Android 10+ — the APK is signed with a development key. A current Android System WebView is required. App permissions cover optional voice recording. All media access uses system pickers. No Internet permission is requested.
+- To run directly from source use Python 3 from this directory with `python -m http.server 8778 --bind 127.0.0.1 -d web` and open http://127.0.0.1:8778 in a current Chromium browser. Use the same address each time.
+
+First launch opens an animated sample. Choose Projects → New project and import MP4 video, images or sound. Each file is added to the timeline and remains in the media bin. Select clips, drag them between tracks, or click the ruler to seek. Higher numbered tracks are composited last. Mute disables both sound and picture on that track. Tap Library or Adjust on a phone. Swipe the toolbar horizontally for more controls.
+
+- Space plays or pauses. Left and right step 1/30 second. S splits. In and Out trim to the playhead. Delete removes. Ctrl+Z and Ctrl+Y step through the edit history.
+- In Studio, set a transform, click Keyframe, move to another time, adjust and click Keyframe again. The curve view shows scale, horizontal position and opacity. Ease switches interpolation. Quick mode hides advanced controls.
+- **Tools** includes automatic montage, scene detection, beat sync, pause removal, portrait cutout, preview proxies, camera switching, tracked text, effect chains and other helpers. To track a title, choose a video and click a distinct point in the preview. For camera cuts, stack aligned clips on separate layers and select the preferred angle at the playhead. Mute duplicate audio separately.
+- Import .cube 3D LUTs with a clip selected. Use Looks to apply or exchange colour presets. The Effect chain tool loads and saves ordered filters through JSON. Code from imported projects is never executed as a plug-in.
+- Audio includes channel levels, bass, treble, pan, peak normalization, voice-over and three synthesized sound assets. The generated Drift, Rise and Chime recordings are dedicated to the public domain under CC0 1.0.
+- Titles → English auto captions transcribes a selected audio or video file locally. Review the results before sharing. SRT export includes all text clips. Use Media to import SRT.
+- **Pack** writes an .omotion ZIP containing the edit and all imported originals, including unused files. Android offers sharing after saving. Transfer the file, then use Projects → Open .omotion. This creates a new local copy. The project is unencrypted. Review its contents before sharing. Local autosave uses IndexedDB. Clearing app or browser data deletes local projects. Back up work with Pack.
+- Export uses real-time recording and optional bundled FFmpeg conversion to H.264/AAC MP4. Keep the app visible. Start with a short 540p test. Direct browser codec choices can be faster but may have limited compatibility.
+
+## Phase status
+
+| Phase | Supplied | Remaining |
+|---|---|---|
+| P0 | Windows portable executable and Android debug APK | Native device qualification, release signing and installer |
+| P1 | Multitrack editing, Studio and Quick, project browser, thumbnails | More touch gestures and accessibility tests |
+| P2 | Browser compositing, WebGL grading, session proxies | Native hardware-specific encoders, frame-accurate offline rendering |
+| P3 | English captions, SRT, keyframes, fades, slide and zoom entrances | Full transition editor, velocity handles and speed ramps |
+| P4 | Lift, gamma, gain, histogram, LUTs, green key, camera cuts, mixer | Freeform masks, colour wheels, professional mastering, full node graph |
+| P5 | Vosk, MediaPipe portrait cutout, patch tracking, portable files | Direct device sync, AI stem separation, super-resolution and optical flow |
+| P6 | Local backgrounds, titles, sounds and declarative effect/colour exchange | Public community repository and executable plug-in SDK |
+
+## Limitations
+
+This is experimental software. Browser codec support and device resources determine whether source files play. Real-time capture can drop frames or drift. Previews use a 540-pixel short edge. Multiple video layers, long recordings, 4K, portrait segmentation and transcoding are memory intensive. Reducing resolution may help. The packer and unpacker buffer entire projects and reject bundles beyond about 1 GB. Use much smaller projects on phones. Voice recording requires microphone consent. Speech and beat detection are approximate. Proxies expire on restart. Preview and export may differ when a GPU feature is unavailable. Mobile and Windows screenshots are Chromium viewport tests. The packaged applications need real hardware testing.
+
+## Build and test
+
+The bundled web runtime needs no npm install. Build on Linux x64 with Python 3, zip, Java 21, keytool, curl, tar and unzip. Run `bash setup-sdk.sh` once, then `bash build.sh`. SDK defaults to /tmp/sdk. Choose a persistent SDK directory to reuse your development signing key. Do not publish this development key or use it for production. Build verifies the signature and compares every APK asset against web/.
+To regenerate toolbar icons install lucide-static 0.468.0 under /tmp/sdk and run icons.py. To regenerate mark.png use tests/icon.cjs, then copy the result to android/res/drawable. The Windows icon is a multiresolution ICO built from that image.
+For integration tests install Node.js, Playwright, Chromium at /usr/bin/chromium, FFmpeg and FFprobe. Run `bash tests/run.sh`. Optional English recognition fixture is the Vosk sample at https://github.com/alphacep/vosk-api/blob/master/python/example/test.wav saved as /tmp/test.wav. Tests use temporary paths and fake microphone input.

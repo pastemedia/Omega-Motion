@@ -1,0 +1,8 @@
+/dist/
+/build/
+/resource.syso
+*.jks
+*.keystore
+*.p12
+.env
+__pycache__/

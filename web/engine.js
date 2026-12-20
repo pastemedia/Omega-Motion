@@ -1,0 +1,320 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+const $ = (s) => document.querySelector(s),
+  all = (s) => [...document.querySelectorAll(s)];
+const canvas = $("canvas"),
+  ctx = canvas.getContext("2d", { alpha: false }),
+  clamp = (n, a, b) => Math.min(b, Math.max(a, n)),
+  uid = () => crypto.randomUUID(),
+  fmt = (n) => new Date(Math.max(0, n) * 1000).toISOString().slice(11, 22);
+const escapeHTML = (x) =>
+  String(x).replace(/[&<>"']/g, (s) => "&#" + s.charCodeAt(0) + ";");
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let project,
+  selected,
+  t = 0,
+  playing = false,
+  rendering = false,
+  origin,
+  zoom = 60,
+  tab = "Media",
+  timer;
+const assets = new Map(),
+  players = new Map(),
+  ac = new AudioContext(),
+  mix = ac.createGain(),
+  stream = ac.createMediaStreamDestination(),
+  meter = ac.createAnalyser();
+mix.connect(meter);
+meter.connect(ac.destination);
+meter.connect(stream);
+const current = () => project.clips.find((c) => c.id === selected);
+const end = () => Math.max(0.1, ...project.clips.map((c) => c.at + c.len));
+function toast(msg) {
+  $("#toast").textContent = msg;
+  clearTimeout(timer);
+  timer = setTimeout(() => ($("#toast").textContent = ""), 3500);
+}
+function size(height = 540) {
+  const [a, b] = project.ratio.split(":").map(Number),
+    r = a / b;
+  canvas.width = 2 * Math.round((height * Math.max(1, r)) / 2);
+  canvas.height = 2 * Math.round((height * Math.max(1, 1 / r)) / 2);
+}
+function baseClip(kind, at, track, len = 4) {
+  return {
+    kind,
+    id: uid(),
+    at,
+    track,
+    len,
+    offset: 0,
+    speed: 1,
+    x: 0,
+    y: 0,
+    scale: 100,
+    angle: 0,
+    opacity: 100,
+    volume: 100,
+    pan: 0,
+    bass: 0,
+    treble: 0,
+    brightness: 100,
+    contrast: 100,
+    saturation: 100,
+    hue: 0,
+    blur: 0,
+    fade: 0,
+    fit: "Fit",
+    keyframes: [],
+    color: "#ffffff",
+    text: "Add your title",
+    font: 8,
+    blend: "source-over",
+    transition: "None",
+    mask: "None",
+  };
+}
+function motion(c, local) {
+  const keys = c.keyframes;
+  if (!keys.length) return c;
+  const a = keys.filter((k) => k.time <= local).at(-1) || keys[0],
+    b = keys.find((k) => k.time > local) || a;
+  let f = a === b ? 0 : clamp((local - a.time) / (b.time - a.time), 0, 1);
+  if (c.smooth) f = f * f * (3 - 2 * f);
+  const m = { ...c };
+  for (const k of ["x", "y", "scale", "angle", "opacity"])
+    m[k] = a[k] + (b[k] - a[k]) * f;
+  return m;
+}
+function media(c) {
+  if (players.has(c.id)) return players.get(c.id);
+  const asset = assets.get(c.asset);
+  if (!asset) return;
+  if (c.kind === "image") return { el: asset.el };
+  const el = document.createElement(c.kind);
+  el.playsInline = true;
+  el.preload = "auto";
+  el.src = (!rendering && c.kind === "video" && asset.proxy) || asset.url;
+  const gain = ac.createGain(),
+    pan = ac.createStereoPanner(),
+    low = ac.createBiquadFilter(),
+    high = ac.createBiquadFilter();
+  low.type = "lowshelf";
+  low.frequency.value = 180;
+  high.type = "highshelf";
+  high.frequency.value = 5000;
+  ac.createMediaElementSource(el)
+    .connect(low)
+    .connect(high)
+    .connect(pan)
+    .connect(gain)
+    .connect(mix);
+  el.onseeked = el.onloadeddata = () => {
+    if (!playing) draw();
+  };
+  const player = { el, gain, pan, low, high };
+  players.set(c.id, player);
+  return player;
+}
+function disposePlayers() {
+  for (const [id, p] of players)
+    if (
+      !project.clips.some(
+        (c) =>
+          c.id === id &&
+          ((!rendering && c.kind === "video" && assets.get(c.asset)?.proxy) ||
+            assets.get(c.asset)?.url) === p.el.src,
+      )
+    ) {
+      p.el.pause();
+      p.el.removeAttribute("src");
+      p.el.load();
+      p.gain.disconnect();
+      players.delete(id);
+    }
+}
+function scene(g, w, h, k, time) {
+  const colors = [
+    ["#252753", "#e87775", "#ffc27e", "#903b5a", "#392849", "#162038"],
+    ["#183760", "#58b8ca", "#f1deb0", "#32889e", "#205073", "#142a46"],
+    ["#392e6e", "#bb75a7", "#ffb07a", "#775486", "#433560", "#211d3d"],
+  ][k % 3];
+  let sky = g.createLinearGradient(0, 0, 0, h * 0.67);
+  colors.slice(0, 3).forEach((c, i) => sky.addColorStop(i / 2, c));
+  g.fillStyle = sky;
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = "#fff3ca";
+  g.beginPath();
+  g.arc(w * 0.71, h * 0.36, Math.min(w, h) * 0.125, 0, 7);
+  g.fill();
+  for (let j = 0; j < 3; j++) {
+    g.fillStyle = colors[3 + j];
+    g.beginPath();
+    g.moveTo(0, h);
+    for (let i = 0; i <= 200; i++) {
+      const x = i / 200 + time * (j + 1) * 0.004 + k * 0.26;
+      const y =
+        0.51 +
+        0.125 * j +
+        0.08 * Math.sin(x * 10 + j * 5) +
+        0.046 * Math.cos(x * 22 + j) +
+        0.021 * Math.sin(x * 55) +
+        0.009 * Math.cos(193 * x);
+      g.lineTo((i / 200) * w, h * y);
+    }
+    g.lineTo(w, h);
+    g.fill();
+  }
+  for (let i = 0; i < 64; i++) {
+    const x = ((i * 0.617 + time * 0.008) % 1) * w,
+      y = h * (0.26 + 0.14 * Math.sin(i * 8) - i * 0.001);
+    g.fillStyle = "#fff7e59a";
+    g.fillRect(x, y, 1.6, 1.6);
+  }
+}
+function draw() {
+  if (!project) return;
+  const w = canvas.width,
+    h = canvas.height,
+    g = ctx;
+  g.fillStyle = "#07080b";
+  g.fillRect(0, 0, w, h);
+  mix.gain.value = project.master / 100;
+  const live = new Set();
+  for (const c of [...project.clips].sort((a, b) => a.track - b.track)) {
+    const local = t - c.at;
+    if (local < 0 || local >= c.len || project.mute.includes(c.track)) continue;
+    const m = motion(c, local),
+      p = c.asset ? media(c) : null;
+    const fade = c.fade
+      ? Math.min(1, local / c.fade, (c.len - local) / c.fade)
+      : 1;
+    if (p?.gain) {
+      live.add(c.id);
+      const target = c.offset + local * c.speed,
+        el = p.el;
+      if (
+        !el.seeking &&
+        Math.abs(el.currentTime - target) > (playing ? 0.16 : 0.012)
+      )
+        el.currentTime = target;
+      el.playbackRate = c.speed;
+      p.gain.gain.value = (fade * c.volume) / 100;
+      p.pan.pan.value = c.pan / 100;
+      p.low.gain.value = c.bass;
+      p.high.gain.value = c.treble;
+      if (playing && el.paused && !el.ended) el.play().catch(() => {});
+    }
+    if (c.kind === "audio") continue;
+    g.save();
+    const enter = clamp(local / 0.55, 0, 1),
+      ease = (1 - enter) ** 3;
+    g.translate(
+      w * (0.5 + m.x / 100 - (c.transition === "Slide" ? ease : 0)),
+      h * (0.5 + m.y / 100),
+    );
+    g.rotate((m.angle * Math.PI) / 180);
+    const scale =
+      (m.scale / 100) * (c.transition === "Zoom" ? 1 + 0.45 * ease : 1);
+    g.scale(scale, scale);
+    g.globalCompositeOperation = c.blend;
+    g.globalAlpha = clamp(
+      (m.opacity / 100) * fade * (c.transition === "Fade" ? enter : 1),
+      0,
+      1,
+    );
+    if(c.brightness!==100||c.contrast!==100||c.saturation!==100||c.hue||c.blur||c.nodes?.length)g.filter =
+      "brightness(" +
+      c.brightness +
+      "%) contrast(" +
+      c.contrast +
+      "%) saturate(" +
+      c.saturation +
+      "%) hue-rotate(" +
+      c.hue +
+      "deg) blur(" +
+      (c.blur * h) / 540 +
+      "px) " +
+      nodeFilter(c, h);
+    if (c.mask === "Circle") {
+      g.beginPath();
+      g.arc(0, 0, Math.min(w, h) / 2, 0, 7);
+      g.clip();
+    }
+    if (c.kind === "scene") {
+      g.translate(-w / 2, -h / 2);
+      scene(g, w, h, c.scene, local);
+    }
+    if (c.kind === "text") {
+      g.font =
+        "700 " + Math.round((c.font * Math.min(w, h)) / 100) + "px Arial";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillStyle = c.color;
+      g.shadowBlur = h * 0.012;
+      g.shadowColor = "#0009";
+      const rows = c.text.split("\n");
+      rows.forEach((r, i) =>
+        g.fillText(
+          r,
+          0,
+          (i - (rows.length - 1) / 2) * c.font * Math.min(w, h) * 0.012,
+          0.94 * w,
+        ),
+      );
+    }
+    if (p && c.kind !== "audio") {
+      const e = p.el,
+        sw = e.videoWidth || e.naturalWidth,
+        sh = e.videoHeight || e.naturalHeight;
+      if (sw && sh && (c.kind === "image" || e.readyState >= 2)) {
+        const f = (c.fit === "Fit" ? Math.min : Math.max)(w / sw, h / sh);
+        const graded = grade(e, c, sw, sh);
+        g.drawImage(
+          c.cutout && segmenter ? portrait(graded) : graded,
+          (-sw * f) / 2,
+          (-sh * f) / 2,
+          sw * f,
+          sh * f,
+        );
+      }
+    }
+    g.restore();
+  }
+  for (const [id, p] of players) if (!live.has(id) || !playing) p.el.pause();
+  $("#clock").textContent = fmt(t);
+  if ($("#head")) $("#head").style.left = 85 + t * zoom + "px";
+  if (typeof scope === "function") scope();
+}
+let frame;
+function tick() {
+  if (!playing) return;
+  t = Math.min(end(), (performance.now() - origin) / 1000);
+  if (t >= end()) {
+    pause();
+    return;
+  }
+  draw();
+  frame = requestAnimationFrame(tick);
+}
+function pause() {
+  playing = false;
+  cancelAnimationFrame(frame);
+  $("#play").innerHTML = icon("play");
+  for (const p of players.values()) p.el.pause();
+  if (!rendering) draw();
+}
+function seek(n) {
+  t = clamp(n, 0, end());
+  origin = performance.now() - 1000 * t;
+  draw();
+}
+function play() {
+  if (playing) return pause();
+  ac.resume();
+  if (t >= end() - 0.01) t = 0;
+  origin = performance.now() - t * 1000;
+  playing = true;
+  $("#play").innerHTML = icon("pause");
+  tick();
+}
