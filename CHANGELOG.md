@@ -18,3 +18,10 @@
 
 - Studio → Motion & timing adds linear speed ramps, Bézier interpolation controls, polygon masks, corner picture-in-picture and transform trails for keyframed footage.
 - New wipe, iris, spin and typewriter entrances have adjustable duration. Select a video, choose Tools → Stabilize, then tap a distinct feature to apply inverse tracking keyframes. This replaces the current transform animation and crops 12 percent. Undo to revert.
+
+## 0.5 • Local assistance
+
+- Clean speech uses RNNoise. Isolate speech also attenuates low voice probability sections. Both create a new mono audio clip and mute the original. This is speech suppression of background noise, not separate musical stems.
+- Import a trusted Vosk browser model archive named *.tar.gz through Media to switch language until restart. The archive must contain the model/ directory.
+- AI upscale uses the ONNX sub-pixel CNN on each frame during offline export. Intended for small clips up to 720p input. This is CPU intensive. Preview continues to use the original.
+- Smart reframe follows the portrait centre after choosing an output ratio. Patch object fills a fixed rectangle from adjacent pixels. Highlight reel appends up to three four-second sections ranked by audio energy.

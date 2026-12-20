@@ -159,6 +159,13 @@ async function unpack(file) {
         !c.curve.every(Number.isFinite))
     )
       throw Error("Invalid curve");
+    if (
+      c.patch &&
+      (!Array.isArray(c.patch) ||
+        c.patch.length !== 4 ||
+        !c.patch.every((x) => Number.isFinite(x) && x >= 0 && x <= 1))
+    )
+      throw Error("Invalid rectangle");
     if (c.nodes && !validateChain(c.nodes)) throw Error("Invalid effects");
     if (c.beats && (!Array.isArray(c.beats) || !c.beats.every(Number.isFinite)))
       throw Error("Invalid beat data");
@@ -424,7 +431,7 @@ async function transcribe() {
     const pcm = await decoded(c);
     modal(
       "Offline captions",
-      "<p>Recognizing English speech on this device…</p><progress></progress>",
+      "<p>Recognizing speech on this device…</p><progress></progress>",
     );
     if (!window.Vosk)
       await new Promise((ok, no) => {
@@ -435,7 +442,7 @@ async function transcribe() {
         document.head.append(s);
       });
     model = await Vosk.createModel(
-      new URL("speech.tar.gz", location.href).href,
+      speechPack || new URL("speech.tar.gz", location.href).href,
       -1,
     );
     const r = new model.KaldiRecognizer(16000);

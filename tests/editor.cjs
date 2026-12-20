@@ -146,6 +146,16 @@ const { chromium } = require("playwright"),
       tab = "Audio";
       library();
     });
+    await p.evaluate(async () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 160;
+      canvas.height = 90;
+      const out = await upscale(canvas);
+      if (out.width !== 480 || out.height !== 270) throw Error("Scale");
+      await denoise(true);
+      if (current().kind !== "audio") throw Error("Denoise");
+    });
+    console.log("3x inference and speech isolation passed");
     await p.click("#voice");
     await p.waitForSelector("#stopMic");
     await p.waitForTimeout(1000);

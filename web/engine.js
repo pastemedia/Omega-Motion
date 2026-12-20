@@ -301,7 +301,13 @@ function draw() {
         sh = e.videoHeight || e.naturalHeight;
       if (sw && sh && (c.kind === "image" || e.readyState >= 2)) {
         const f = (c.fit === "Fit" ? Math.min : Math.max)(w / sw, h / sh);
-        const graded = grade(e, c, sw, sh);
+        const raw = enhanced.get(c.id) || e;
+        const graded = grade(
+          c.patch ? patchImage(raw, c.patch) : raw,
+          c,
+          raw.width && enhanced.has(c.id) ? raw.width : sw,
+          raw.height && enhanced.has(c.id) ? raw.height : sh,
+        );
         const input = c.cutout && segmenter ? portrait(graded) : graded;
         const copies = c.shutter && c.keyframes.length > 1 ? 6 : 1;
         for (let i = copies - 1; i >= 0; i--) {

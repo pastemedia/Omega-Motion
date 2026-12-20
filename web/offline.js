@@ -175,6 +175,14 @@ async function offlineExport(height, fps, bitrate) {
           )
           .map(resolveFrame),
       );
+      for (const c of project.clips)
+        if (
+          c.superResolution &&
+          t >= c.at &&
+          t < c.at + c.len &&
+          (c.kind === "video" || !enhanced.has(c.id))
+        )
+          enhanced.set(c.id, await upscale(media(c).el));
       draw();
       const image = new VideoFrame(canvas, {
         timestamp: Math.round(t * 1e6),
@@ -238,6 +246,7 @@ async function offlineExport(height, fps, bitrate) {
   } catch (e) {
     toast(e.message);
   } finally {
+    enhanced.clear();
     worker?.terminate();
     if (encoder && encoder.state !== "closed") encoder.close();
     $("#modal").close();

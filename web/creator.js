@@ -3,6 +3,12 @@ function actions() {
   const buttons = [
     ["Effect chain", effects],
     ["Auto enhance", enhance],
+    ["Clean speech", () => denoise(false)],
+    ["Isolate speech", () => denoise(true)],
+    ["Smart reframe", reframe],
+    ["Highlight reel", highlights],
+    ["Patch object", removeRegion],
+    ["AI upscale", setUpscale],
     ["Make montage", montage],
     ["Sync to beats", beatCut],
     ["Remove pauses", silence],

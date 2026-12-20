@@ -247,6 +247,12 @@ async function importFiles(files) {
   pause();
   for (const f of files)
     try {
+      if (/\.tar\.gz$/i.test(f.name)) {
+        if (speechPack) URL.revokeObjectURL(speechPack);
+        speechPack = URL.createObjectURL(f);
+        toast("Custom Vosk pack selected for this session");
+        continue;
+      }
       if (/\.omotion$/i.test(f.name)) {
         await unpack(f);
         continue;
@@ -344,7 +350,7 @@ function library() {
     );
   } else if (tab === "Titles") {
     s.innerHTML =
-      '<h2>Titles</h2><div class="grid"></div><hr><button class="wide" id="speech">English auto captions</button><button class="wide" id="srt">Export subtitles</button><p>Select footage or sound before transcribing. Import SRT files from Media.</p>';
+      '<h2>Titles</h2><div class="grid"></div><hr><button class="wide" id="speech">Auto captions</button><button class="wide" id="srt">Export subtitles</button><p>Select footage or sound before transcribing. English built in. Import a Vosk model.tar.gz for another language or import SRT through Media.</p>';
     ["Headline", "Lower third", "Subtitle", "Slide in", "Zoom in"].forEach(
       (n, i) =>
         $("#shelf .grid").append(
