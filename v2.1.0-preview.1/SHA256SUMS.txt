@@ -1,0 +1,3 @@
+209100037866e62a4214f62b660eed7eb1ee30f9cd834a27b7347c1c5c49932e  OmegaMotion-Windows-x64.zip
+e5b7e4f63ef668ced2a94db9738728acf81d7ee4b32d781307f49e1560204b87  OmegaMotion-Setup.exe
+9a9b919eb93803ebdff1a59063e891c78c093cdaaff60aa9bcb912140571cffc  OmegaMotion-debug.apk
