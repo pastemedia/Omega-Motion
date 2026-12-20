@@ -1,13 +1,34 @@
-# Omega Motion 2.4.0-preview.1 • developer preview
+# Omega Motion 2.5.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.4.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.5.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
 
-## New in the 2.4 preview
+## New in the 2.5 preview
+
+![Colour Studio with a reference still and RGB parade](docs/Match.png)
+
+1. Park the playhead on a shot you like. Choose **Colour studio → Match → Set reference**. Close with Cancel to keep the still without editing the shot.
+2. Select a second shot with similar framing. Open **Match** and choose **Match colours**. This replaces the draft grade and mask. Use **Restore** to bring back the pre-match draft.
+3. Drag **Strength**, inspect the RGB parade and fine-tune the curves. Choose **Apply grade** to save one undoable edit.
+
+[Phone layout](docs/MatchPhone.png) · The reference stays in memory across projects until you clear it, replace it or close the editor. Only the applied grade is saved.
+
+### How shot matching compares
+
+| Editor | Workflow |
+| --- | --- |
+| [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve/color) | Shot Match uses another clip as the target. Parade scopes help inspect channel balance. |
+| [Final Cut Pro](https://support.apple.com/guide/final-cut-pro/match-color-between-clips-in-the-timeline-verbbd35b3e/mac) | Match Color adjusts one or more timeline clips using a selected reference. |
+| Omega Motion 2.4 | Copy and paste the same grade between shots. |
+| Omega Motion 2.5 | Match one shot at a time to a saved frame offline. Inspect a sampled 0–255 RGB parade and edit the generated curves. |
+
+Omega Motion estimates each channel’s average and contrast after trimming the brightest and darkest 2% of samples. It limits strong shifts and works best on similar compositions. Titles, borders and other visible layers influence the estimate. Hide them first. The algorithm does not identify faces or objects. This comparison covers workflows only.
+
+## Colour Studio
 
 ![Colour Studio](docs/ColourStudio.png)
 
@@ -21,7 +42,7 @@ To correct just part of a shot, select an ellipse, box or gradient under Mask. S
 
 Open **Titles → Motion packs** to preview 16 editable graphics across four original design packs. Add an intro, lower third or chapter card at the playhead. Place a transition over a cut. Choose New starter for a separate editable sample project in the current aspect ratio.
 
-[Watch the 28-second showcase](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.4.0-preview.1/docs/Motion-Packs.mp4) · [Desktop gallery](docs/MotionPacks.png) · [Phone layout](docs/MotionPhone.png)
+[Watch the 28-second showcase](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.3.0-preview.1/docs/Motion-Packs.mp4) · [Desktop gallery](docs/MotionPacks.png) · [Phone layout](docs/MotionPhone.png)
 
 ## Caption Studio
 

@@ -107,3 +107,11 @@ Select a video, still, motion background or adjustment layer and open **Tools �
 Use a feathered ellipse, box or gradient to limit the new corrections. Inspect coverage in Mask view and invert it to grade the outside. These masks preserve layer transparency. Grading uses display-referred SDR and CPU processing, which can slow high-resolution previews and exports.
 
 [Desktop view](https://github.com/pastemedia/Omega-Motion/blob/v2.4.0-preview.1/docs/ColourStudio.png) · [Phone view](https://github.com/pastemedia/Omega-Motion/blob/v2.4.0-preview.1/docs/ColourPhone.png)
+
+## 2.5 • Shot matching
+
+Open **Colour studio → Match** on a graded shot and choose **Set reference**. On the next shot choose **Match colours**. Inspect the RGB parade, adjust Strength and refine individual curves before applying. Restore returns to the previous draft.
+
+The local SDR matcher estimates channel balance and contrast from the visible frame. Choose similar compositions and hide overlays for better results. A match replaces the Colour Studio draft including any mask. The session reference stays in memory until cleared, replaced or the editor is closed. Applied curves travel with packed projects.
+
+[Desktop](https://github.com/pastemedia/Omega-Motion/blob/v2.5.0-preview.1/docs/Match.png) · [Phone](https://github.com/pastemedia/Omega-Motion/blob/v2.5.0-preview.1/docs/MatchPhone.png)

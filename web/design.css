@@ -705,3 +705,67 @@ dialog:has(#colourDesk) {
     max-width: 90px;
   }
 }
+#stillSlot {
+  display: grid;
+  place-items: center;
+  background: #0c0f17;
+  color: #ced5e5;
+  text-align: center;
+  border-radius: 12px;
+  min-height: 112px;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#stillSlot:not(:has(canvas)) {
+  padding: 24px;
+}
+#stillSlot canvas {
+  max-height: 26dvh;
+}
+#paradePanel canvas {
+  border-radius: 10px;
+  max-height: 23dvh;
+  background: #090c14;
+}
+@media (max-width: 760px) {
+  #colourDesk:has(#paradePanel:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  #colourDesk:has(#paradePanel:not([hidden])) > section:first-child {
+    display: contents;
+  }
+  #paradePanel {
+    order: 2;
+  }
+  #colourDesk #colourTabs button {
+    padding-inline: 4px;
+  }
+}
+#colourDesk:has(#paradePanel:not([hidden])) #colourHelp {
+  display: none;
+}
+#stillSlot:has(canvas) {
+  position: relative;
+}
+#stillSlot:has(canvas)::after {
+  content: "Reference";
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: #080910ba;
+  color: white;
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-size: 11px;
+}
+@media (min-width: 761px) {
+  #paradePanel canvas {
+    max-height: 19dvh;
+  }
+  #colourDesk:has(#paradePanel:not([hidden])) #colourView {
+    max-height: 32dvh;
+  }
+}

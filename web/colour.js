@@ -232,6 +232,7 @@ function colourStudio() {
  <input class="grow" id="wipeAt" aria-label="Compare split" type="range" value="50" hidden><span id="clipTime"></span></div>
  <p id="colourHelp">Before bypasses Colour Studio on this clip. Other effects remain visible.</p>
  <div class="row"><button id="copyGrade">Copy grade</button><button id="pasteGrade">Paste</button><button id="clearGrade">Reset</button></div>
+ <div id="paradePanel" hidden><p>RGB parade · graded frame</p><canvas id="rgbParade" width="680" height="300" aria-label="RGB parade, levels 0 to 255"></canvas></div>
  </section><section><div class="row" id="colourTabs"></div><div id="colourFields"></div></section>
  </div><div class="row" id="gradeFooter"><button id="cancelGrade">Cancel</button><button class="primary grow" id="commitGrade">Apply grade</button></div>`,
   );
@@ -264,6 +265,8 @@ function colourStudio() {
           c.colour = draft;
           mattePreview = mode.value === "Mask" ? draft : null;
           draw();
+          if (tab === "Match" && mode.value !== "Mask")
+            drawParade($("#rgbParade"), sampleShot(canvas).pixels);
           g.save();
           if (split) {
             const x = Math.round((view.width * wipe.value) / 100);
@@ -524,7 +527,71 @@ function colourStudio() {
     };
     fields.append(invert, matte);
   }
+  let priorGrade;
+  function gradedFrame(style) {
+    const previous = c.colour;
+    try {
+      if (style) c.colour = style;
+      else delete c.colour;
+      draw();
+      return sampleShot(canvas);
+    } finally {
+      if (previous) c.colour = previous;
+      else delete c.colour;
+      draw();
+    }
+  }
+  function showMatch() {
+    fields.innerHTML = `
+      <div id="stillSlot"></div>
+      <div class="row"><button id="pinShot">Set reference</button><button id="forgetShot">Clear</button></div>
+      <p>Use similar framing. Titles and other visible layers count. Matching replaces the draft with editable RGB curves.</p>
+      <div class="row"><button id="matchShot" class="primary grow">Match colours</button><button id="restoreShot">Restore</button></div>
+      <div id="matchAmount"></div>`;
+    if (shotReference) {
+      const still = shotReference.still;
+      still.setAttribute("aria-label", "Reference frame");
+      $("#stillSlot").append(still);
+      $("#pinShot").textContent = "Replace reference";
+    } else
+      $("#stillSlot").textContent =
+        "Set this graded frame as a reference, then open Match on another shot.";
+    $("#forgetShot").disabled = $("#matchShot").disabled = !shotReference;
+    $("#restoreShot").disabled = !priorGrade;
+    $("#pinShot").onclick = () => {
+      shotReference = gradedFrame(draft);
+      show();
+    };
+    $("#forgetShot").onclick = () => {
+      shotReference = null;
+      show();
+    };
+    $("#matchShot").onclick = () => {
+      priorGrade ??= structuredClone(draft);
+      const curves = matchCurves(gradedFrame(null), shotReference);
+      draft = neutralColour();
+      draft.curves.splice(1, 3, ...curves);
+      mode.value = "Graded";
+      show();
+    };
+    $("#restoreShot").onclick = () => {
+      draft = priorGrade;
+      priorGrade = null;
+      show();
+    };
+    slider(
+      $("#matchAmount"),
+      "Strength",
+      0,
+      100,
+      1,
+      draft.mix,
+      (v) => (draft.mix = v),
+    );
+  }
   function show() {
+    $("#paradePanel").hidden =
+      tab !== "Match" || ["Before", "Mask"].includes(mode.value);
     fields.replaceChildren();
     for (const b of all("#colourTabs button")) {
       b.classList.toggle("active", tab === b.textContent);
@@ -532,10 +599,11 @@ function colourStudio() {
     }
     if (tab === "Wheels") showWheels();
     else if (tab === "Curves") showCurves();
+    else if (tab === "Match") showMatch();
     else showMask();
     update();
   }
-  for (const name of ["Wheels", "Curves", "Mask"]) {
+  for (const name of ["Wheels", "Curves", "Mask", "Match"]) {
     const b = document.createElement("button");
     b.className = "grow";
     b.textContent = name;

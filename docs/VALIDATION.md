@@ -61,3 +61,7 @@ The [showcase](Motion-Packs.mp4) was rendered in the editor at 960 × 540, 24 fp
 In Linux Chromium, tests/colour.cjs checks neutral output, channel isolation, mask coverage, inversion, the 360-pixel layout, Cancel, Apply, undo, redo and reopening a packed project. A negative one-stop adjustment on an imported H.264 test pattern halved the sampled RGB sum within tolerance. The adjustment layer test checks the centre and edge of a uniform still.
 
 The export test applies a positive one-stop correction under a feathered ellipse to a grey still with RGB values of 90. FFmpeg decoded a frame at 0.25 seconds from the 960 × 540 MP4. The red channel measured 86 at the edge and 190 at the centre. The test allows for video conversion and compression. It checks spatial coverage, not calibrated colour accuracy. Physical Windows and Android performance remains unverified.
+
+## 2.5 preview
+
+The Linux Chromium test in tests/match.cjs captures a graded still, reopens Match after Cancel, checks the 360-pixel layout, restores the draft and matches two imported stills. It checks strength, undo, redo, Pack, reopening and clearing the reference. FFmpeg samples each half of the exported MP4. On a uniform reference and grey target, decoded RGB averages were (145, 110, 97) and (145, 110, 95). This controlled check covers the preview-to-export path. It does not measure matching quality on real-world scenes or performance on physical devices.
