@@ -1,13 +1,15 @@
-# Omega Motion 2.0.0-preview.1 • developer preview
+# Omega Motion 2.1.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.0.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.1.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
 
-## New in the 2.0 preview
+## New in the 2.1 preview
+
+Search Tools with Ctrl+K, mark a time with M and check output dimensions before exporting. [Compare editing workflows](docs/WORKFLOWS.md) · [Tool finder](docs/Tools.png) · [Export presets](docs/Delivery.png)
 
 Choose Projects → Guide for a walkthrough. Tools includes Studio collection, Transcript, Track mixer, Render queue, Device link and Accessibility. Read the [phase notes](CHANGELOG.md) and [test coverage](docs/VALIDATION.md) before upgrading. Use Pack to back up important projects.
 

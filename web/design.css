@@ -304,3 +304,69 @@ nav button {
 .clip.linked {
   border-bottom: 3px solid #ffd06b;
 }
+dialog:has(#toolSearch) {
+  width: min(600px, 94vw);
+}
+#actions {
+  max-height: 50dvh;
+  overflow: auto;
+  align-content: start;
+  gap: 7px;
+  padding: 3px;
+}
+#actions button {
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#actions svg {
+  color: var(--blue);
+  flex-shrink: 0;
+}
+#toolGroup {
+  max-width: 36%;
+}
+#toolHint {
+  color: var(--muted);
+  line-height: 1.5;
+}
+#cueList .row {
+  margin-bottom: 6px;
+}
+#cueList .grow {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  justify-content: flex-start;
+}
+.ruler button.cue {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  height: 26px;
+  width: 18px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.ruler .cue:before {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  width: 12px;
+  height: 13px;
+  background: var(--cue);
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%);
+}
+#estimate {
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 460px) {
+  #actions {
+    grid-template-columns: 1fr;
+  }
+  #actions button {
+    min-height: 44px;
+  }
+}

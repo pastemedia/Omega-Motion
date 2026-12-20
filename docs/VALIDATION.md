@@ -41,3 +41,7 @@ A single headless Linux run rendered the sample background and title with one-pi
 - Android requires a protected release key, an app bundle, store declarations covering microphone and local peer permissions and installation tests on supported API levels. Use a separate application ID or a clean device for a different signing identity. Back up edits before changing signatures.
 - Pair two devices on a private network and verify transfer integrity, explicit remote permission, reconnect and disconnect. Test offline editing with networking disabled. Test low-storage recovery, long exports, portrait rotation, high DPI, screen-reader focus and keyboard navigation.
 - Direct3D and Vulkan rendering, verified native hardware encode integration, neural object removal and stem separation, HDR mastering, live nested timelines, surround output, conflict resolution and a community marketplace remain outside the tested preview.
+
+## 2.1 preview
+
+The Linux Chromium suite passed tool filtering and keyboard launch, marker creation, snapping by pointer drag, save and reload, portable project round trip, transcript ripple, undo and mobile preset selection. The format test exercised all four presets using a 0.1-second scene. FFprobe confirmed 540 × 960 at 24 fps, 1080 × 1080 at 30 fps, 1080 × 1920 at 60 fps and 3840 × 2160 at 30 fps. These are short functional checks. They do not establish long-form stability or target-device performance.

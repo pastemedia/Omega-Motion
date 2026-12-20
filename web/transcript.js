@@ -26,6 +26,12 @@ function rippleSegment(start, stop) {
     }
   }
   checkpoint();
+  if (project.markers)
+    project.markers = project.markers
+      .filter((m) => m.time < start || m.time >= stop)
+      .map((m) =>
+        m.time >= stop ? { ...m, time: m.time - (stop - start) } : m,
+      );
   project.clips = clips;
   selected = null;
   t = start;

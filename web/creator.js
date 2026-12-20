@@ -1,63 +1,148 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 function actions() {
+  pause();
   const buttons = [
-    ["Link at playhead / unlink", groupAtHead],
-    ["Podcast mix", podcastMix],
-    ["Accessibility", accessPanel],
-    ["Device link", linkPanel],
-    ["Project library", sharedLibrary],
-    ["Track mixer", mixing],
-    ["Keyframe editor", numericKeys],
-    ["Adjustment layer", adjustment],
-    ["Transcript", transcript],
-    ["Local models", speechModels],
-    ["Stereo centre and sides", stereoParts],
-    ["Studio collection", collection],
-    ["Render queue", queuePanel],
-    ["Layer graph", nodeStudio],
-    ["Sync cameras", syncCameras],
-    ["Extensions", pluginMenu],
-    ["Effect chain", effects],
-    ["Auto enhance", enhance],
-    ["Clean speech", () => denoise(false)],
-    ["Isolate speech", () => denoise(true)],
-    ["Smart reframe", reframe],
-    ["Highlight reel", highlights],
-    ["Patch object", removeRegion],
-    ["AI upscale", setUpscale],
-    ["Make montage", montage],
-    ["Sync to beats", beatCut],
-    ["Remove pauses", silence],
-    ["Reduce noise", () => processClip("clean")],
-    ["Reverse video", () => processClip("reverse")],
-    ["Preview proxy", () => processClip("proxy")],
-    ["Portrait cutout", cutout],
-    ["Find scenes", scenes],
-    ["Track title", trackTitle],
-    ["Stabilize", () => trackTitle(true)],
-    ["Auto captions", transcribe],
-    ["Extract audio", extract],
-    ["Switch camera", multicam],
-    ["Export still", () => canvas.toBlob((b) => download(b, "frame.png"))],
+    ["Link at playhead / unlink", groupAtHead, "Edit", "scissors", ""],
+    ["Make montage", montage, "Edit", "scissors", ""],
+    ["Find scenes", scenes, "Edit", "scissors", ""],
+    ["Reverse video", () => processClip("reverse"), "Edit", "scissors", ""],
+    ["Sync cameras", syncCameras, "Edit", "scissors", ""],
+    ["Switch camera", multicam, "Edit", "scissors", ""],
+    ["Preview proxy", () => processClip("proxy"), "Edit", "scissors", ""],
+    ["Highlight reel", highlights, "Edit", "scissors", ""],
+    [
+      "Timeline markers",
+      markerList,
+      "Edit",
+      "scissors",
+      "bookmarks notes chapters",
+    ],
+    [
+      "Studio collection",
+      collection,
+      "Design",
+      "sparkles",
+      "stickers templates titles transitions music",
+    ],
+    [
+      "Adjustment layer",
+      adjustment,
+      "Design",
+      "sparkles",
+      "grade color colour",
+    ],
+    ["Effect chain", effects, "Design", "sparkles", ""],
+    ["Auto enhance", enhance, "Design", "sparkles", ""],
+    ["Keyframe editor", numericKeys, "Design", "sparkles", ""],
+    ["Layer graph", nodeStudio, "Design", "sparkles", ""],
+    ["Track title", trackTitle, "Design", "sparkles", ""],
+    ["Smart reframe", reframe, "Design", "sparkles", "vertical portrait crop"],
+    ["Patch object", removeRegion, "Design", "sparkles", ""],
+    ["AI upscale", setUpscale, "Design", "sparkles", ""],
+    ["Portrait cutout", cutout, "Design", "sparkles", "remove background"],
+    ["Stabilize", () => trackTitle(true), "Design", "sparkles", ""],
+    ["Podcast mix", podcastMix, "Audio", "music", ""],
+    ["Track mixer", mixing, "Audio", "music", "volume stems wav"],
+    ["Stereo centre and sides", stereoParts, "Audio", "music", ""],
+    ["Sync to beats", beatCut, "Audio", "music", ""],
+    ["Reduce noise", () => processClip("clean"), "Audio", "music", ""],
+    ["Isolate speech", () => denoise(true), "Audio", "music", ""],
+    ["Clean speech", () => denoise(false), "Audio", "music", "denoise voice"],
+    ["Extract audio", extract, "Audio", "music", ""],
+    ["Remove pauses", silence, "Audio", "music", ""],
+    ["Auto captions", transcribe, "Text", "type", "subtitles speech srt"],
+    ["Transcript", transcript, "Text", "type", "subtitles captions words"],
+    ["Local models", speechModels, "Text", "type", "language vosk"],
+    ["Project library", sharedLibrary, "Project", "folders", ""],
+    ["Render queue", queuePanel, "Project", "folders", "background export mp4"],
+    [
+      "Export still",
+      () => canvas.toBlob((b) => download(b, "frame.png")),
+      "Project",
+      "folders",
+      "",
+    ],
+    ["Device link", linkPanel, "Project", "folders", "share transfer wifi"],
+    ["Extensions", pluginMenu, "Project", "folders", ""],
+    ["Accessibility", accessPanel, "Project", "folders", ""],
   ];
   modal(
     "Creator tools",
-    '<p>Select the source clip first. Tools that create media keep your original in the library.</p><div id="actions" class="grid"></div><p>Montage replaces the Footage track using your media. Beat sync uses the selected soundtrack. You can undo these edits.</p>',
+    `<div class="row"><input class="grow" type="search" aria-label="Find a tool" id="toolSearch" placeholder="Search tools or tasks"><select id="toolGroup" aria-label="Tool category"><option>All</option></select></div>
+<p id="toolHint" role="status"></p><div id="actions" class="grid"></div>`,
   );
-  for (const [name, fn] of buttons) {
-    const b = document.createElement("button");
-    b.textContent = name;
-    b.style.whiteSpace = "normal";
-    b.onclick = async () => {
-      $("#modal").close();
-      try {
-        await fn();
-      } catch (e) {
-        toast(e.message);
-      }
-    };
-    $("#actions").append(b);
+  const search = $("#toolSearch"),
+    group = $("#toolGroup"),
+    panel = $("#actions");
+  for (const category of new Set(buttons.map((b) => b[2])))
+    group.add(new Option(category, category));
+  const artwork = {
+    "Make montage": "film",
+    "Find scenes": "layers",
+    "Reverse video": "step-back",
+    "Sync cameras": "camera",
+    "Switch camera": "camera",
+    "Preview proxy": "image",
+    "Highlight reel": "sparkles",
+    "Timeline markers": "diamond",
+    "Studio collection": "library",
+    "Track mixer": "sliders-horizontal",
+    "Podcast mix": "mic",
+    "Local models": "package",
+    Transcript: "captions",
+    "Auto captions": "captions",
+    "Keyframe editor": "diamond",
+    "Adjustment layer": "layers",
+    "Export still": "image",
+    "Render queue": "share",
+    Accessibility: "circle-help",
+  };
+  function results() {
+    const query = search.value.trim().toLowerCase().split(/\s+/);
+    panel.replaceChildren();
+    for (const [name, fn, category, glyph, keywords] of buttons) {
+      if (group.value !== "All" && category !== group.value) continue;
+      if (
+        !query.every((word) =>
+          (name + " " + keywords + " " + category).toLowerCase().includes(word),
+        )
+      )
+        continue;
+      const b = document.createElement("button");
+      b.innerHTML = icon(artwork[name] || glyph);
+      b.setAttribute("aria-label", name);
+      b.append(name);
+      b.onclick = async () => {
+        $("#modal").close();
+        try {
+          await fn();
+        } catch (e) {
+          toast(e.message);
+        }
+      };
+      panel.append(b);
+    }
+    $("#toolHint").textContent = panel.childElementCount
+      ? panel.childElementCount +
+        " results · Select a source clip before using clip tools."
+      : "No matching tools. Try All or another search.";
+    if (
+      [...panel.children].some(
+        (b) => b.getAttribute("aria-label") === "Make montage",
+      )
+    )
+      $("#toolHint").textContent += " Montage replaces the Footage track.";
+    panel.scrollTop = 0;
   }
+  search.oninput = group.onchange = results;
+  search.onkeydown = (e) => {
+    if (e.key === "Enter" && !e.isComposing && panel.childElementCount === 1) {
+      e.preventDefault();
+      panel.firstChild.click();
+    }
+  };
+  results();
+  if (matchMedia("(pointer:fine)").matches) search.focus();
 }
 function montage() {
   const items = [...assets.values()].filter((a) => a.kind !== "audio");

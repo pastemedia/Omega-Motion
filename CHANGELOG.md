@@ -74,3 +74,10 @@ Tools → Device link pairs two trusted devices with WebRTC host candidates. Exc
 This cumulative preview includes the 1.2–1.6 releases. Choose Projects → Guide for a four-step walkthrough or Tools → Accessibility for contrast, reduced interface motion and larger toolbar targets. Tools → Link at playhead links overlapping clips for horizontal movement with magnetic mode off. Select a linked clip and use the same command to unlink. Podcast mix sets voice gain and EQ and enables dialogue compression.
 
 The separate native finishing tool supports `./finish flow60 input.mp4 output.mp4` with FFmpeg motion-compensated interpolation. Inspect the last frames for edge loss. See docs/VALIDATION.md for test results and outstanding production requirements. This build is unsigned on Windows and development-signed on Android. Physical device testing, direct Wi-Fi validation and production distribution remain outstanding.
+
+## 2.1 • Faster editing and delivery
+
+- Open Tools or press Ctrl+K to search 39 commands by category, name or task. Try “subtitles” or “background export”. Press Enter when one result remains.
+- Choose Markers on the timeline or press M to name and colour a time. Use Shift+M to manage markers and the bracket keys to jump. Snap includes markers. Transcript cuts remove markers inside the cut and shift later ones. Other edits keep markers at their project times.
+- Export offers Review copy, Social HD, Fast motion and 4K quality. Every preset preserves the project shape and shows dimensions, frame rate and a rough file size based on the target bitrate. Actual output size varies with content and encoder.
+- Back up with Pack before upgrading. Windows builds remain unsigned and Android builds use the development key. Physical device tests remain outstanding.

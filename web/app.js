@@ -576,6 +576,7 @@ function timeline() {
   btn("undo-2", "Undo", () => historyStep(undo, redo)).disabled = !undo.length;
   btn("redo-2", "Redo", () => historyStep(redo, undo)).disabled = !redo.length;
   btn("wand-sparkles", "Creator tools", actions, "Tools");
+  btn("", "Timeline markers", markerList, "Markers");
   btn("scissors", "Split", () => split(), "Split");
   btn("", "Trim left", () => split("in"), "In");
   btn("", "Trim right", () => split("out"), "Out");
@@ -633,6 +634,7 @@ function lanes() {
       String(i % 60).padStart(2, "0") +
       "</span>";
   box.innerHTML = r + "</div>";
+  drawMarkers();
   project.tracks.forEach((name, i) => {
     const row = document.createElement("div");
     row.className = "lane";
@@ -701,6 +703,7 @@ function lanes() {
             for (const n of [
               0,
               t,
+              ...(project.markers || []).map((m) => m.time),
               ...project.clips
                 .filter((x) => x !== c)
                 .flatMap((x) => [x.at, x.at + x.len]),
@@ -799,6 +802,24 @@ $("#projects").onclick = projects;
 document.onkeydown = (e) => {
   if ($("#modal").open || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))
     return;
+  if (rendering || !project) return;
+  if ((e.ctrlKey || e.metaKey) && e.code === "KeyK") {
+    e.preventDefault();
+    actions();
+    return;
+  }
+  if (!e.altKey && !e.ctrlKey && !e.metaKey) {
+    if (e.code === "KeyM") {
+      e.preventDefault();
+      if (e.shiftKey) markerList();
+      else markerEditor();
+      return;
+    }
+    if (e.key === "[" || e.key === "]") {
+      jumpMarker(e.key === "]");
+      return;
+    }
+  }
   if (e.code === "Space") {
     if (e.target.closest("button")) return;
     e.preventDefault();

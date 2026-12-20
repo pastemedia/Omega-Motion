@@ -35,10 +35,12 @@ function toast(msg) {
   timer = setTimeout(() => ($("#toast").textContent = ""), 3500);
 }
 function size(height = localStorage.previewHeight === "270" ? 270 : 540) {
+  [canvas.width, canvas.height] = outputDimensions(height);
+}
+function outputDimensions(height) {
   const [a, b] = project.ratio.split(":").map(Number),
     r = a / b;
-  canvas.width = 2 * Math.round((height * Math.max(1, r)) / 2);
-  canvas.height = 2 * Math.round((height * Math.max(1, 1 / r)) / 2);
+  return [r, 1 / r].map((n) => 2 * Math.round((height * Math.max(1, n)) / 2));
 }
 function baseClip(kind, at, track, len = 4) {
   return {

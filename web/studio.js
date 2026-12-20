@@ -106,6 +106,8 @@ async function unpack(file) {
     !p.tracks.every((k) => typeof k === "string")
   )
     throw Error("Invalid project");
+  if (p.markers !== undefined && !validMarkers(p.markers))
+    throw Error("Invalid timeline markers");
   if (p.graph && !validGraph(p.graph, p.tracks.length))
     throw Error("Invalid layer graph");
   const ids = new Map();
@@ -519,6 +521,7 @@ function exportMenu() {
       types.map((v) => "<option>" + v + "</option>").join("") +
       '</select></label><label>Mbps<input id="rate" type="number" min="1" max="80" value="8"></label><p>Frame mode waits for each seek. Compatible mode records in real time. Large exports require more memory.</p><button id="start" class="primary wide">Export video</button>',
   );
+  deliverySettings();
   if (window.VideoEncoder) {
     const b = document.createElement("button");
     b.className = "wide";
