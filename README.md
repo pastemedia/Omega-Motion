@@ -1,17 +1,27 @@
-# Omega Motion 2.3.0-preview.1 • developer preview
+# Omega Motion 2.4.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.3.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.4.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
 
-## New in the 2.3 preview
+## New in the 2.4 preview
+
+![Colour Studio](docs/ColourStudio.png)
+
+Select a video, image, motion background or adjustment layer and open **Tools → Colour studio**. Use the wheels to balance shadows, midtones and highlights. Drag a point on the master or RGB curves for finer control. Choose Split to compare your grade with the original.
+
+To correct just part of a shot, select an ellipse, box or gradient under Mask. Set the position, rotation and feather. Switch the preview to Mask to see where the grade applies in white. Invert to swap the affected area. The mask only limits Colour Studio corrections. Apply saves the grade as one undo step. Use Copy and Paste to reuse it during the session.
+
+[Phone layout](docs/ColourPhone.png) · Grading uses display-referred SDR. Try a lower preview resolution on slower devices.
+
+## Motion packs
 
 Open **Titles → Motion packs** to preview 16 editable graphics across four original design packs. Add an intro, lower third or chapter card at the playhead. Place a transition over a cut. Choose New starter for a separate editable sample project in the current aspect ratio.
 
-[Watch the 28-second showcase](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.3.0-preview.1/docs/Motion-Packs.mp4) · [Desktop gallery](docs/MotionPacks.png) · [Phone layout](docs/MotionPhone.png)
+[Watch the 28-second showcase](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.4.0-preview.1/docs/Motion-Packs.mp4) · [Desktop gallery](docs/MotionPacks.png) · [Phone layout](docs/MotionPhone.png)
 
 ## Caption Studio
 

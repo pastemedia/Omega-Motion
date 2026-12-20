@@ -55,3 +55,9 @@ Linux Chromium checks covered manual caption creation, a mobile preview, batch s
 The Linux Chromium test in tests/packs.cjs exercises all 16 layouts in landscape, portrait and square canvases. It checks that the artwork changes between entrance and midpoint, that the 16 midpoints are distinct and that the phone gallery fits a 360-pixel viewport. It also checks text editing, undo, project packing and reopening, timeline insertion and separate starter projects. FFmpeg decoded the centre pixel of a portrait export before and during the Signal wipe.
 
 The [showcase](Motion-Packs.mp4) was rendered in the editor at 960 × 540, 24 fps, for 28 seconds. Set EDITOR_URL to a local instance and run `node tests/showcase.cjs` to regenerate it. These tests do not establish performance on physical Windows or Android devices.
+
+## 2.4 preview
+
+In Linux Chromium, tests/colour.cjs checks neutral output, channel isolation, mask coverage, inversion, the 360-pixel layout, Cancel, Apply, undo, redo and reopening a packed project. A negative one-stop adjustment on an imported H.264 test pattern halved the sampled RGB sum within tolerance. The adjustment layer test checks the centre and edge of a uniform still.
+
+The export test applies a positive one-stop correction under a feathered ellipse to a grey still with RGB values of 90. FFmpeg decoded a frame at 0.25 seconds from the 960 × 540 MP4. The red channel measured 86 at the edge and 190 at the centre. The test allows for video conversion and compression. It checks spatial coverage, not calibrated colour accuracy. Physical Windows and Android performance remains unverified.

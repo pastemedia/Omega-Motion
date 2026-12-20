@@ -284,7 +284,8 @@ function draw() {
     }
     if (c.kind === "scene") {
       g.translate(-w / 2, -h / 2);
-      scene(g, w, h, c.scene, local);
+      if (c.colour) g.drawImage(colourPass(null, c, w, h, local), 0, 0);
+      else scene(g, w, h, c.scene, local);
     }
     if (c.graphic === "Motion") paintPack(g, c, w, h, local);
     else if (c.kind === "text" && c.subtitle) paintCaption(g, c, w, h, local);
@@ -332,7 +333,17 @@ function draw() {
           raw.width && enhanced.has(c.id) ? raw.width : sw,
           raw.height && enhanced.has(c.id) ? raw.height : sh,
         );
-        const input = c.cutout && segmenter ? portrait(graded) : graded;
+        const source = c.cutout && segmenter ? portrait(graded) : graded;
+        const ratio = Math.min(
+          enhanced.has(c.id) ? raw.width / sw : 1,
+          f * Math.max(1, scale),
+        );
+        const input = colourPass(
+          source,
+          c,
+          Math.max(1, Math.round(sw * ratio)),
+          Math.max(1, Math.round(sh * ratio)),
+        );
         const copies = c.shutter && c.keyframes.length > 1 ? 6 : 1;
         for (let i = copies - 1; i >= 0; i--) {
           const earlier = motion(

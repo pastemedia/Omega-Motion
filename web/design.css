@@ -565,3 +565,143 @@ dialog:has(#packPanel) {
     margin-block: 8px;
   }
 }
+dialog:has(#colourDesk) {
+  width: min(992px, 96vw);
+  max-height: 94dvh;
+}
+#colourDesk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(335px, 1fr);
+  gap: 24px;
+  margin: 16px 0;
+}
+#colourDesk canvas {
+  position: static;
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  box-shadow: none;
+}
+#colourMonitor {
+  background: #080910;
+  border-radius: 12px;
+  overflow: hidden;
+}
+#colourMonitor #colourView {
+  max-height: 43dvh;
+}
+#colourDesk .row {
+  margin: 8px 0;
+}
+#colourDesk [hidden] {
+  display: none;
+}
+#colourDesk #clipTime {
+  font: 11px monospace;
+  margin-left: auto;
+}
+#colourDesk p {
+  color: var(--muted);
+  font-size: 12px;
+}
+#colourFields label {
+  margin: 10px 0;
+}
+#colourFields label span {
+  width: 78px;
+}
+#colourFields button {
+  margin-right: 4px;
+}
+#tonalWheels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+  text-align: center;
+  font-size: 12px;
+}
+#tonalWheels .chroma {
+  display: block;
+  position: relative;
+  width: 95%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin: 9px auto;
+  touch-action: none;
+  padding: 0;
+  border: 3px solid #12131c;
+  background:
+    radial-gradient(circle, #868894, transparent 74%),
+    conic-gradient(
+      from 90deg,
+      #f65363,
+      #ffd862,
+      #47db8a,
+      #43cee9,
+      #6266f9,
+      #e161de,
+      #f65363
+    );
+}
+.chroma i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 1px 5px #000;
+  transform: translate(-50%, -50%);
+  background: #13162688;
+  pointer-events: none;
+}
+#tonalWheels label span {
+  display: none;
+}
+#tonalWheels label output {
+  width: 25px;
+}
+#tonalWheels label input {
+  min-width: 0;
+  width: 0;
+}
+#tonalWheels button:not(.chroma) {
+  padding: 3px 10px;
+  font-size: 11px;
+}
+#curvePlot {
+  margin-top: 12px;
+  touch-action: none;
+  cursor: crosshair;
+}
+@media (max-width: 760px) {
+  dialog:has(#colourDesk) {
+    padding: 12px;
+  }
+  #colourDesk {
+    display: block;
+    margin: 8px 0;
+  }
+  #colourMonitor #colourView {
+    max-height: 23dvh;
+  }
+  #colourDesk #colourHelp {
+    display: none;
+  }
+  #colourDesk .row button {
+    padding: 6px 9px;
+  }
+  #colourFields label {
+    margin: 5px 0;
+  }
+  #tonalWheels {
+    margin: 9px 0;
+    gap: 5px;
+  }
+  #tonalWheels .chroma {
+    max-width: 90px;
+  }
+}

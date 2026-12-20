@@ -133,6 +133,8 @@ async function unpack(file) {
         throw Error("Invalid settings");
     if (c.graphic === "Motion" && !validPack(c))
       throw Error("Invalid motion graphic");
+    if (c.colour !== undefined && (!validColour(c.colour) || !canGrade(c)))
+      throw Error("Invalid colour settings");
     if (!validCaption(c)) throw Error("Invalid subtitle style or timing");
     if (c.kind === "scene" && ![0, 1, 2].includes(c.scene))
       throw Error("Invalid background");

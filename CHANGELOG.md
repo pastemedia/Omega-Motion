@@ -99,3 +99,11 @@ Add to timeline creates an editable overlay. Place the playhead on a cut to cent
 New starter opens a separate project using the current aspect ratio, sample backgrounds and preset timing. It carries over the accent and the selected graphic’s copy and type colour. Pack retains the graphics for later editing. Use version 2.3 or newer to reopen projects with motion packs.
 
 [Watch the 28-second MP4 showcase](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.3.0-preview.1/docs/Motion-Packs.mp4) · [Desktop gallery](docs/MotionPacks.png) · [Phone layout](docs/MotionPhone.png)
+
+## 2.4 • Colour Studio
+
+Select a video, still, motion background or adjustment layer and open **Tools → Colour studio**. Balance shadows, midtones and highlights with three wheels. Adjust exposure, warmth, tint and vibrance. Shape the master and individual RGB curves, then use Split to compare the result. Copy and paste grades between clips or apply a correction in one undo step.
+
+Use a feathered ellipse, box or gradient to limit the new corrections. Inspect coverage in Mask view and invert it to grade the outside. These masks preserve layer transparency. Grading uses display-referred SDR and CPU processing, which can slow high-resolution previews and exports.
+
+[Desktop view](https://github.com/pastemedia/Omega-Motion/blob/v2.4.0-preview.1/docs/ColourStudio.png) · [Phone view](https://github.com/pastemedia/Omega-Motion/blob/v2.4.0-preview.1/docs/ColourPhone.png)

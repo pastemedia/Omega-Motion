@@ -160,7 +160,7 @@ function applyGrade(g, c, w, h) {
     (c.blur * h) / 540 +
     "px) " +
     nodeFilter(c, h);
-  g.drawImage(g.canvas, 0, 0);
+  g.drawImage(colourPass(g.canvas, c, w, h), 0, 0);
   g.restore();
 }
 async function insertRender(job) {

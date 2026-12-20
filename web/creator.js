@@ -3,6 +3,13 @@ function actions() {
   pause();
   const buttons = [
     [
+      "Colour studio",
+      colourStudio,
+      "Design",
+      "sliders-horizontal",
+      "color grading wheels mask curves exposure shadows midtones highlights",
+    ],
+    [
       "Motion packs",
       motionPacks,
       "Design",

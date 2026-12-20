@@ -487,6 +487,14 @@ function inspector() {
         : "") +
       "</details>";
   s.innerHTML += html;
+  if (canGrade(c)) {
+    const button = document.createElement("button");
+    button.className = "wide primary";
+    button.id = "colourStudio";
+    button.textContent = "Colour studio";
+    button.onclick = colourStudio;
+    s.querySelector("h2").after(button);
+  }
   if (c.graphic === "Motion") $("#reopenPack").onclick = () => motionPacks(c);
   if (c.kind === "text" && !c.graphic && !c.adjustment) {
     const b = document.createElement("button");
