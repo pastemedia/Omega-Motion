@@ -188,191 +188,210 @@ function draw() {
   g.fillStyle = "#07080b";
   g.fillRect(0, 0, w, h);
   mix.gain.value = project.master / 100;
-  const live = new Set();
-  for (const c of [...project.clips].sort((a, b) => a.track - b.track)) {
-    const local = t - c.at;
-    if (local < 0 || local >= c.len || project.mute.includes(c.track)) continue;
-    if (c.adjustment) {
-      if (!routed) applyGrade(g, c, w, h);
-      continue;
-    }
-    const m = motion(c, local),
-      p = c.asset ? media(c) : null;
-    const fade = c.fade
-      ? Math.min(1, local / c.fade, (c.len - local) / c.fade)
-      : 1;
-    if (p?.gain) {
-      live.add(c.id);
-      const target = sourceTime(c, local),
-        el = p.el;
-      if (
-        !el.seeking &&
-        Math.abs(el.currentTime - target) > (playing ? 0.16 : 0.012)
-      )
-        el.currentTime = target;
-      el.playbackRate = clamp(c.speed + (c.ramp || 0) * local, 0.25, 3);
-      p.gain.gain.value = (fade * c.volume * trackGain(c.track)) / 100;
-      p.pan.pan.value = c.pan / 100;
-      p.low.gain.value = c.bass;
-      p.high.gain.value = c.treble;
-      if (playing && el.paused && !el.ended) el.play().catch(() => {});
-    }
-    if (c.kind === "audio") continue;
-    if (routed) g = layer("T" + c.track);
-    g.save();
-    const enter = clamp(local / (c.intro || 0.55), 0, 1),
-      ease = (1 - enter) ** 3;
-    g.translate(
-      w * (0.5 + m.x / 100 - (c.transition === "Slide" ? ease : 0)),
-      h * (0.5 + m.y / 100),
-    );
-    g.rotate(
-      (m.angle * Math.PI) / 180 +
-        (c.transition === "Spin" ? ease * Math.PI * 2 : 0),
-    );
-    const scale =
-      (m.scale / 100) * (c.transition === "Zoom" ? 1 + 0.45 * ease : 1);
-    g.scale(scale, scale);
-    g.globalCompositeOperation = c.blend;
-    g.globalAlpha = clamp(
-      (m.opacity / 100) * fade * (c.transition === "Fade" ? enter : 1),
-      0,
-      1,
-    );
-    if (
-      c.brightness !== 100 ||
-      c.contrast !== 100 ||
-      c.saturation !== 100 ||
-      c.hue ||
-      c.blur ||
-      c.nodes?.length
-    )
-      g.filter =
-        "brightness(" +
-        c.brightness +
-        "%) contrast(" +
-        c.contrast +
-        "%) saturate(" +
-        c.saturation +
-        "%) hue-rotate(" +
-        c.hue +
-        "deg) blur(" +
-        (c.blur * h) / 540 +
-        "px) " +
-        nodeFilter(c, h);
-    if (c.transition === "Wipe" || c.transition === "Iris") {
-      g.beginPath();
-      if (c.transition === "Wipe") g.rect(-w / 2, -h / 2, w * enter, h);
-      else g.arc(0, 0, (Math.hypot(w, h) * enter) / 2, 0, 7);
-      g.clip();
-    }
-    if (c.mask === "Letterbox") {
-      g.beginPath();
-      g.rect(-w / 2, -h * 0.37, w, h * 0.74);
-      g.clip();
-    }
-    if (c.mask === "Polygon" && c.polygon) {
-      g.beginPath();
-      for (const [x, y] of c.polygon) g.lineTo(x * w, y * h);
-      g.closePath();
-      g.clip();
-    }
-    if (c.mask === "Circle") {
-      g.beginPath();
-      g.arc(0, 0, Math.min(w, h) / 2, 0, 7);
-      g.clip();
-    }
-    if (c.kind === "scene") {
-      g.translate(-w / 2, -h / 2);
-      if (c.colour) g.drawImage(colourPass(null, c, w, h, local), 0, 0);
-      else scene(g, w, h, c.scene, local);
-    }
-    if (c.graphic === "Motion") paintPack(g, c, w, h, local);
-    else if (c.kind === "text" && c.subtitle) paintCaption(g, c, w, h, local);
-    else if (c.kind === "text") {
-      g.font =
-        "700 " + Math.round((c.font * Math.min(w, h)) / 100) + "px Arial";
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      g.fillStyle = c.color;
-      g.shadowBlur = h * 0.012;
-      g.shadowColor = "#0009";
-      if (c.graphic === "Ribbon") {
-        g.fillStyle = "#375ed5";
-        g.fillRect(-w * 0.29, -h * 0.057, w * 0.58, h * 0.114);
-        g.fillStyle = "#78f0ff";
-        g.fillRect(-w * 0.29, h * 0.057, (w * 0.58 * local) / c.len, h * 0.009);
-        g.fillStyle = c.color;
+  const live = new Set(),
+    plan = cutPlan(t);
+  const layers = [...project.clips].sort((a, b) => a.track - b.track);
+  for (const layerClip of layers) {
+    const pair = plan.get(layerClip);
+    if (pair && pair.b === layerClip) continue;
+    for (const c of pair ? [pair.a, pair.b] : [layerClip]) {
+      const held = t < c.at || t >= c.at + c.len;
+      if ((held && !pair) || project.mute.includes(c.track)) continue;
+      const local = held ? cutLocal(c, t) : t - c.at;
+      if (c.adjustment) {
+        if (!routed) applyGrade(g, c, w, h);
+        continue;
       }
-      const rows =
-        c.graphic === "Countdown"
-          ? [String(Math.ceil(c.len - local))]
-          : (c.transition === "Typewriter"
-              ? c.text.slice(0, Math.ceil(enter * c.text.length))
-              : c.text
-            ).split("\n");
-      rows.forEach((r, i) =>
-        g.fillText(
-          r,
-          0,
-          (i - (rows.length - 1) / 2) * c.font * Math.min(w, h) * 0.012,
-          0.94 * w,
-        ),
+      const m = motion(c, local),
+        p = c.asset ? media(c) : null;
+      const fade = c.fade
+        ? Math.min(1, local / c.fade, (c.len - local) / c.fade)
+        : 1;
+      if (p?.gain) {
+        if (!held) live.add(c.id);
+        const target = sourceTime(c, local),
+          el = p.el;
+        if (
+          !el.seeking &&
+          Math.abs(el.currentTime - target) > (playing && !held ? 0.16 : 0.012)
+        )
+          el.currentTime = target;
+        el.playbackRate = clamp(c.speed + (c.ramp || 0) * local, 0.25, 3);
+        p.gain.gain.value = held
+          ? 0
+          : (fade * c.volume * trackGain(c.track)) / 100;
+        p.pan.pan.value = c.pan / 100;
+        p.low.gain.value = c.bass;
+        p.high.gain.value = c.treble;
+        if (playing && !held && el.paused && !el.ended)
+          el.play().catch(() => {});
+      }
+      if (c.kind === "audio") continue;
+      const targetLayer = routed ? layer("T" + c.track) : ctx;
+      g = pair ? cutLayer(c === pair.a ? 0 : 1, w, h) : targetLayer;
+      g.save();
+      const enter =
+          c.join && plan.has(c) ? 1 : clamp(local / (c.intro || 0.55), 0, 1),
+        ease = (1 - enter) ** 3;
+      g.translate(
+        w * (0.5 + m.x / 100 - (c.transition === "Slide" ? ease : 0)),
+        h * (0.5 + m.y / 100),
       );
-    }
-    if (p && c.kind !== "audio") {
-      const e = p.el,
-        sw = e.videoWidth || e.naturalWidth,
-        sh = e.videoHeight || e.naturalHeight;
-      if (sw && sh && (c.kind === "image" || e.readyState >= 2)) {
-        const f = (c.fit === "Fit" ? Math.min : Math.max)(w / sw, h / sh);
-        const raw = enhanced.get(c.id) || e;
-        const graded = grade(
-          c.patch ? patchImage(raw, c.patch) : raw,
-          c,
-          raw.width && enhanced.has(c.id) ? raw.width : sw,
-          raw.height && enhanced.has(c.id) ? raw.height : sh,
-        );
-        const source = c.cutout && segmenter ? portrait(graded) : graded;
-        const ratio = Math.min(
-          enhanced.has(c.id) ? raw.width / sw : 1,
-          f * Math.max(1, scale),
-        );
-        const coloured = colourPass(
-          source,
-          c,
-          Math.max(1, Math.round(sw * ratio)),
-          Math.max(1, Math.round(sh * ratio)),
-          local,
-        );
-        const input = privacyPass(
-          coloured,
-          e,
-          c,
-          local,
-          Math.max(1, Math.round(sw * ratio)),
-          Math.max(1, Math.round(sh * ratio)),
-        );
-        const copies = c.shutter && c.keyframes.length > 1 ? 6 : 1;
-        for (let i = copies - 1; i >= 0; i--) {
-          const earlier = motion(
-            c,
-            Math.max(0, local - (i * c.shutter) / 150 || local),
+      g.rotate(
+        (m.angle * Math.PI) / 180 +
+          (c.transition === "Spin" ? ease * Math.PI * 2 : 0),
+      );
+      const scale =
+        (m.scale / 100) * (c.transition === "Zoom" ? 1 + 0.45 * ease : 1);
+      g.scale(scale, scale);
+      g.globalCompositeOperation = c.blend;
+      g.globalAlpha = clamp(
+        (m.opacity / 100) * fade * (c.transition === "Fade" ? enter : 1),
+        0,
+        1,
+      );
+      if (
+        c.brightness !== 100 ||
+        c.contrast !== 100 ||
+        c.saturation !== 100 ||
+        c.hue ||
+        c.blur ||
+        c.nodes?.length
+      )
+        g.filter =
+          "brightness(" +
+          c.brightness +
+          "%) contrast(" +
+          c.contrast +
+          "%) saturate(" +
+          c.saturation +
+          "%) hue-rotate(" +
+          c.hue +
+          "deg) blur(" +
+          (c.blur * h) / 540 +
+          "px) " +
+          nodeFilter(c, h);
+      if (c.transition === "Wipe" || c.transition === "Iris") {
+        g.beginPath();
+        if (c.transition === "Wipe") g.rect(-w / 2, -h / 2, w * enter, h);
+        else g.arc(0, 0, (Math.hypot(w, h) * enter) / 2, 0, 7);
+        g.clip();
+      }
+      if (c.mask === "Letterbox") {
+        g.beginPath();
+        g.rect(-w / 2, -h * 0.37, w, h * 0.74);
+        g.clip();
+      }
+      if (c.mask === "Polygon" && c.polygon) {
+        g.beginPath();
+        for (const [x, y] of c.polygon) g.lineTo(x * w, y * h);
+        g.closePath();
+        g.clip();
+      }
+      if (c.mask === "Circle") {
+        g.beginPath();
+        g.arc(0, 0, Math.min(w, h) / 2, 0, 7);
+        g.clip();
+      }
+      if (c.kind === "scene") {
+        g.translate(-w / 2, -h / 2);
+        if (c.colour) g.drawImage(colourPass(null, c, w, h, local), 0, 0);
+        else scene(g, w, h, c.scene, local);
+      }
+      if (c.graphic === "Motion") paintPack(g, c, w, h, local);
+      else if (c.kind === "text" && c.subtitle) paintCaption(g, c, w, h, local);
+      else if (c.kind === "text") {
+        g.font =
+          "700 " + Math.round((c.font * Math.min(w, h)) / 100) + "px Arial";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillStyle = c.color;
+        g.shadowBlur = h * 0.012;
+        g.shadowColor = "#0009";
+        if (c.graphic === "Ribbon") {
+          g.fillStyle = "#375ed5";
+          g.fillRect(-w * 0.29, -h * 0.057, w * 0.58, h * 0.114);
+          g.fillStyle = "#78f0ff";
+          g.fillRect(
+            -w * 0.29,
+            h * 0.057,
+            (w * 0.58 * local) / c.len,
+            h * 0.009,
           );
-          g.save();
-          if (i) {
-            g.translate(
-              ((earlier.x - m.x) * w) / (scale * 100),
-              ((earlier.y - m.y) * h) / (scale * 100),
+          g.fillStyle = c.color;
+        }
+        const rows =
+          c.graphic === "Countdown"
+            ? [String(Math.ceil(c.len - local))]
+            : (c.transition === "Typewriter"
+                ? c.text.slice(0, Math.ceil(enter * c.text.length))
+                : c.text
+              ).split("\n");
+        rows.forEach((r, i) =>
+          g.fillText(
+            r,
+            0,
+            (i - (rows.length - 1) / 2) * c.font * Math.min(w, h) * 0.012,
+            0.94 * w,
+          ),
+        );
+      }
+      if (p && c.kind !== "audio") {
+        const e = p.el,
+          sw = e.videoWidth || e.naturalWidth,
+          sh = e.videoHeight || e.naturalHeight;
+        if (sw && sh && (c.kind === "image" || e.readyState >= 2)) {
+          const f = (c.fit === "Fit" ? Math.min : Math.max)(w / sw, h / sh);
+          const raw = enhanced.get(c.id) || e;
+          const graded = grade(
+            c.patch ? patchImage(raw, c.patch) : raw,
+            c,
+            raw.width && enhanced.has(c.id) ? raw.width : sw,
+            raw.height && enhanced.has(c.id) ? raw.height : sh,
+          );
+          const source = c.cutout && segmenter ? portrait(graded) : graded;
+          const ratio = Math.min(
+            enhanced.has(c.id) ? raw.width / sw : 1,
+            f * Math.max(1, scale),
+          );
+          const coloured = colourPass(
+            source,
+            c,
+            Math.max(1, Math.round(sw * ratio)),
+            Math.max(1, Math.round(sh * ratio)),
+            local,
+          );
+          const input = privacyPass(
+            coloured,
+            e,
+            c,
+            local,
+            Math.max(1, Math.round(sw * ratio)),
+            Math.max(1, Math.round(sh * ratio)),
+          );
+          const copies = c.shutter && c.keyframes.length > 1 ? 6 : 1;
+          for (let i = copies - 1; i >= 0; i--) {
+            const earlier = motion(
+              c,
+              Math.max(0, local - (i * c.shutter) / 150 || local),
             );
-            g.globalAlpha *= 0.18;
-          } else if (copies > 1) g.globalAlpha *= 0.8;
-          g.drawImage(input, (-sw * f) / 2, (-sh * f) / 2, sw * f, sh * f);
-          g.restore();
+            g.save();
+            if (i) {
+              g.translate(
+                ((earlier.x - m.x) * w) / (scale * 100),
+                ((earlier.y - m.y) * h) / (scale * 100),
+              );
+              g.globalAlpha *= 0.18;
+            } else if (copies > 1) g.globalAlpha *= 0.8;
+            g.drawImage(input, (-sw * f) / 2, (-sh * f) / 2, sw * f, sh * f);
+            g.restore();
+          }
         }
       }
+      g.restore();
+      if (pair && c === pair.b) drawCut(targetLayer, pair, w, h);
+      g = targetLayer;
     }
-    g.restore();
   }
   if (routed) outputGraph(project.graph);
   for (const [id, p] of players) if (!live.has(id) || !playing) p.el.pause();

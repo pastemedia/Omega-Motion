@@ -3,6 +3,13 @@ function actions() {
   pause();
   const buttons = [
     [
+      "Transitions",
+      () => transitionLibrary(),
+      "Edit",
+      "cutIcon",
+      "dissolve wipe blend fade push cut",
+    ],
+    [
       "Colour studio",
       colourStudio,
       "Design",
@@ -337,6 +344,7 @@ function extract() {
     delete audio.colour;
     delete audio.subject;
     delete audio.privacy;
+    delete audio.join;
     project.clips.push(audio);
     c.volume = 0;
     selected = audio.id;

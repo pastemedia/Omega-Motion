@@ -899,3 +899,175 @@ dialog:has(#privacyDesk) {
     margin: 8px 0;
   }
 }
+#cutLibrary {
+  position: fixed;
+  top: 8px;
+  bottom: auto;
+  margin: 0 auto;
+  width: min(985px, 97vw);
+  z-index: 60;
+  padding: 15px 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#cutLibrary h2 {
+  margin: 0;
+}
+#cutLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(255px, 1fr);
+  gap: 22px;
+  margin: 10px 0;
+}
+#cutGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  max-height: clamp(185px, 36vh, 380px);
+  overflow: auto;
+}
+#cutGrid button {
+  display: block;
+  text-align: left;
+  padding: 5px 5px 7px;
+  font-size: 12px;
+  border: 1px solid transparent;
+  cursor: grab;
+}
+#cutGrid button[aria-pressed="true"] {
+  background: #397eff26;
+  border-color: #669fff;
+}
+#cutLibrary canvas {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  box-shadow: none;
+  pointer-events: none;
+}
+#cutLibrary .row {
+  margin-bottom: 7px;
+}
+#cutLibrary .row button {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+#cutLibrary label {
+  margin: 9px 0;
+}
+#cutLibrary input,
+#cutLibrary select {
+  min-width: 0;
+}
+#cutLibrary .grow:is(select, input) {
+  width: 0;
+}
+#cutHint {
+  margin: 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+#cutBottom {
+  position: sticky;
+  bottom: 0;
+  background: #21232b;
+  padding: 5px;
+  border-radius: 10px;
+}
+[data-theme="light"] #cutBottom {
+  background: white;
+}
+.cutPoint {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  padding: 4px;
+  background: #163865;
+  color: white;
+  border: 1px solid #a9caff;
+  border-radius: 7px;
+  box-shadow: 0 2px 6px #0006;
+}
+.cutPoint.applied {
+  background: #5445be;
+}
+.cutPoint.over {
+  background: #228351;
+  transform: translate(-50%, -50%) scale(1.24);
+}
+.cutPoint svg {
+  pointer-events: none;
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 740px) {
+  #cutLibrary {
+    padding: 12px;
+  }
+  #cutLayout {
+    display: block;
+  }
+  #cutGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: 175px;
+  }
+  #cutLayout #cutPreview {
+    display: none;
+  }
+  #cutTabs {
+    overflow: auto;
+  }
+  #cutLibrary #cutTabs button {
+    padding: 6px;
+  }
+  #cutName {
+    font-size: 13px;
+  }
+  #cutLayout section + section {
+    margin-top: 10px;
+  }
+}
+@media (min-width: 741px) {
+  #cutLibrary #cutPreview {
+    height: clamp(86px, calc(var(--cut-space) - 355px), 158px);
+    object-fit: cover;
+  }
+  #cutGrid {
+    max-height: clamp(170px, calc(var(--cut-space) - 176px), 440px);
+  }
+  #cutGrid canvas {
+    height: clamp(41px, calc(var(--cut-space) / 4 - 90px), 74px);
+    object-fit: cover;
+  }
+  #cutGrid button {
+    padding: 3px 4px 4px;
+  }
+  #cutLibrary .row {
+    margin-bottom: 5px;
+  }
+  #cutLibrary label {
+    margin: 7px 0;
+  }
+  #cutLayout {
+    margin: 6px 0;
+  }
+}
+
+@media (max-width: 740px) {
+  #cutLibrary > .row:first-child {
+    flex-wrap: wrap;
+  }
+  #cutHint {
+    order: 3;
+    flex-basis: 100%;
+    margin: 0;
+  }
+  #cutClose {
+    margin-left: auto;
+  }
+}

@@ -138,6 +138,8 @@ async function unpack(file) {
       (c.kind !== "video" || !validSubject(c.subject))
     )
       throw Error("Invalid motion path");
+    if (c.join !== undefined && (!visualClip(c) || !validJoin(c.join)))
+      throw Error("Invalid transition");
     if (c.privacy !== undefined && !validPrivacy(c.privacy, c))
       throw Error("Invalid privacy settings");
     if (c.colour !== undefined && (!validColour(c.colour) || !canGrade(c)))

@@ -84,7 +84,7 @@ async function resolveFrame(c) {
   while (!el.readyState && performance.now() < limit) await wait(8);
   if (!el.readyState) throw Error("Video unavailable: " + label(c));
   const time = clamp(
-    sourceTime(c, t - c.at),
+    sourceTime(c, t < c.at || t >= c.at + c.len ? cutLocal(c, t) : t - c.at),
     0,
     Math.max(0, el.duration - 0.001),
   );
@@ -165,13 +165,13 @@ async function offlineExport(height, fps, bitrate, report) {
       if (!dialog.open) return;
       if (failed) throw failed;
       t = core.sample_time(i, fps);
+      const plan = cutPlan(t);
       await Promise.all(
         project.clips
           .filter(
             (c) =>
               c.kind === "video" &&
-              t >= c.at &&
-              t < c.at + c.len &&
+              (plan.get(c) || (t >= c.at && t < c.at + c.len)) &&
               !project.mute.includes(c.track),
           )
           .map(resolveFrame),
@@ -179,8 +179,7 @@ async function offlineExport(height, fps, bitrate, report) {
       for (const c of project.clips)
         if (
           c.superResolution &&
-          t >= c.at &&
-          t < c.at + c.len &&
+          (plan.get(c) || (t >= c.at && t < c.at + c.len)) &&
           (c.kind === "video" || !enhanced.has(c.id))
         )
           enhanced.set(c.id, await upscale(media(c).el));

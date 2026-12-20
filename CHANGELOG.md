@@ -131,3 +131,11 @@ Select a video or image and open **Tools → Privacy**. Detect faces or licence 
 **Review every exported frame before sharing.** Detection and tracking can miss targets or cover unrelated areas. The plate detector is designed for wide, single-line plates. For sensitive details, use an oversized solid cover with zero feather. Project packs include unmodified source media.
 
 [Desktop](https://github.com/pastemedia/Omega-Motion/blob/v2.7.0-preview.1/docs/Privacy.png) · [Phone](https://github.com/pastemedia/Omega-Motion/blob/v2.7.0-preview.1/docs/PrivacyPhone.png)
+
+## 2.8 • Transitions
+
+Open **Transitions** on the timeline. Drag an animated thumbnail onto a cut or choose the cut and tap Apply. Pick from 16 styles, adjust duration and easing, and save custom presets on this device. Select an applied transition to change or remove it.
+
+Transitions work between adjacent videos, images and motion backgrounds on the same track. They hold the first and last visible frames across the cut, leaving clip lengths and audio timing unchanged. The shorter clip limits the duration.
+
+[Watch all 16 transitions](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.8.0-preview.1/docs/Transitions.mp4) · [Desktop](https://github.com/pastemedia/Omega-Motion/blob/v2.8.0-preview.1/docs/Transitions.png) · [Phone](https://github.com/pastemedia/Omega-Motion/blob/v2.8.0-preview.1/docs/TransitionsPhone.png)

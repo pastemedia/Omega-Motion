@@ -77,3 +77,11 @@ FFmpeg decodes the spotlight MP4 at 0.25 and 0.75 seconds. The test samples two 
 The Linux Chromium test in tests/privacy.cjs draws a synthetic plate and verifies automatic detection, mobile layout, background model loading, Cancel, Apply, tracked mask editing, undo, redo and project reopening. FFmpeg decodes an exported frame and checks that a solid mask covers the plate while a sample of sky stays bright. A second export uses a saved path on a uniform clip. The dark location must move between 0.25 and 0.75 seconds.
 
 During development the detector placed an ellipse on the [MediaPipe portrait](https://storage.googleapis.com/mediapipe-assets/portrait.jpg). Plate boxes overlapped the labelled plate in images eu1 through eu6 from [OpenALPR benchmarks](https://github.com/openalpr/benchmarks/tree/master/endtoend/eu). These examples informed tuning and are not an independent accuracy benchmark. The fixtures are not bundled. Detection can miss targets and produce false positives. Always review the delivered video.
+
+## 2.8 preview
+
+The Linux Chromium test in tests/transitions.cjs checks 16 distinct thumbnails, category filtering, desktop drag-and-drop, the 360-pixel layout, preset reuse and deletion, removal, undo, redo and Pack reopening. It draws each style at three times in landscape, portrait and square projects.
+
+The MP4 test trims two H.264 videos so green frames lie outside both trims. FFmpeg decodes all 24 frames of a one-second export. The red-to-blue dissolve must increase the blue channel through the blend, retain both colours at the cut and exclude the green frames. The test measures frame averages. It does not establish physical device performance.
+
+The [showcase](Transitions.mp4) uses generated scenes and labels on a separate track at 960 × 540, 24 fps. Set EDITOR_URL to the local editor and run `node tests/transition-demo.cjs` to regenerate it.

@@ -564,6 +564,7 @@ function split(mode) {
       offset: sourceTime(c, d),
       speed: c.speed + (c.ramp || 0) * d,
     };
+    if (!mode) delete right.join;
     right.keyframes.forEach((k) => (k.time -= d));
     c.len = d;
     if (mode === "in") Object.assign(c, right, { id: c.id });
@@ -599,6 +600,7 @@ function timeline() {
   btn("undo-2", "Undo", () => historyStep(undo, redo)).disabled = !undo.length;
   btn("redo-2", "Redo", () => historyStep(redo, undo)).disabled = !redo.length;
   btn("wand-sparkles", "Creator tools", actions, "Tools");
+  btn("cutIcon", "Transitions", () => transitionLibrary(), "Transitions");
   btn("", "Timeline markers", markerList, "Markers");
   btn("scissors", "Split", () => split(), "Split");
   btn("", "Trim left", () => split("in"), "In");
@@ -769,6 +771,7 @@ function lanes() {
     }
     box.append(row);
   });
+  cutButtons();
   box.insertAdjacentHTML("beforeend", '<div id="head"></div>');
   $("#head").style.left = 85 + t * zoom + "px";
   box.onpointerdown = (e) => {
@@ -823,7 +826,11 @@ document.ondrop = (e) => {
 };
 $("#projects").onclick = projects;
 document.onkeydown = (e) => {
-  if ($("#modal").open || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))
+  if (
+    cutSession ||
+    $("#modal").open ||
+    /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
+  )
     return;
   if (rendering || !project) return;
   if ((e.ctrlKey || e.metaKey) && e.code === "KeyK") {

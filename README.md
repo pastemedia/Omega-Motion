@@ -1,13 +1,26 @@
-# Omega Motion 2.7.0-preview.1 • developer preview
+# Omega Motion 2.8.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.7.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v2.8.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
 
-## New in the 2.7 preview
+## New in the 2.8 preview
+
+![Transition library and timeline cut targets](docs/Transitions.png)
+
+[Watch the 25.5-second showcase](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.8.0-preview.1/docs/Transitions.mp4) · [Phone layout](docs/TransitionsPhone.png)
+
+1. Place two videos, stills or motion backgrounds edge to edge on the same track. Open **Transitions** on the timeline or in Tools.
+2. Browse Blend, Push, Wipe and Geometry. The animated samples use illustrated scenes. Pause freezes the samples for comparison. Set a duration from 0.1 to 4 seconds and pick Linear, Smooth, Ease in or Ease out.
+3. Drag a thumbnail to a highlighted cut. On a phone, tap a thumbnail and then a cut, or choose the cut from the list and tap **Apply**. Scrub across the timeline to review your footage. Tap the cut icon again to change or remove the effect.
+4. For a reusable preset, enter a name and choose **Save preset** before applying. Presets stay on this device. Applied transitions travel with packed projects.
+
+Each effect is centred on the cut. The incoming first frame is held before the cut and the outgoing last frame is held after it. Audio and edit timing stay in place. Each clip must be at least 0.1 seconds long. The shorter clip limits the transition duration. The transition belongs to the incoming clip and replaces its entrance while the cut exists. Moving that clip to a different cut changes the outgoing shot.
+
+## Privacy tools
 
 ![Privacy panel with a mosaic over a sample plate](docs/Privacy.png)
 
@@ -75,7 +88,7 @@ To correct just part of a shot, select an ellipse, box or gradient under Mask. S
 
 Open **Titles → Motion packs** to preview 16 editable graphics across four original design packs. Add an intro, lower third or chapter card at the playhead. Place a transition over a cut. Choose New starter for a separate editable sample project in the current aspect ratio.
 
-[Watch the 28-second showcase](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.7.0-preview.1/docs/Motion-Packs.mp4) · [Desktop gallery](docs/MotionPacks.png) · [Phone layout](docs/MotionPhone.png)
+[Watch the 28-second showcase](https://github.com/pastemedia/Omega-Motion/raw/refs/tags/v2.8.0-preview.1/docs/Motion-Packs.mp4) · [Desktop gallery](docs/MotionPacks.png) · [Phone layout](docs/MotionPhone.png)
 
 ## Caption Studio
 
