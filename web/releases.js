@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-const version = "v1.2.0-preview.1",
+const version = "v1.3.0-preview.1",
   releasePage = "https://github.com/pastemedia/Omega-Motion/releases";
 async function checkRelease(manual) {
   try {

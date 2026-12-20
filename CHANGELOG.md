@@ -52,3 +52,7 @@
 Use Export → Queue MP4 to render up to five snapshots sequentially while editing. Save completed files from Tools → Render queue before closing. Active jobs need the app open. Low memory mode limits pending frames. Recovery rotates three snapshots per project.
 
 For optional desktop finishing with an installed FFmpeg, compile `c++ -std=c++17 native/finish.cpp -o finish` and run `./finish libx264 input.mp4 output.mp4` or `./finish preview input.mp4`. An appropriate FFmpeg build and hardware are required for h264_nvenc, h264_amf, h264_qsv or h264_mediacodec. This separate command operates on rendered files. The application still uses WebCodecs. Native timeline playback, Direct3D, Vulkan and device-specific acceleration remain unverified or outstanding.
+
+## 1.3 • Studio collection
+
+Choose Tools → Studio collection for 1,550 procedural variations across nine categories. These combine 100 entrance timings, 100 title designs, 100 colour grades, 150 effects, 100 ribbons, 300 synthesized sounds, 100 short music loops, 500 symbol and colour combinations and 100 sample-based templates. These are parameter combinations, not individually recorded or hand-drawn assets. Symbol rendering varies by device. Listen before adding audio. Templates create separate editable projects.

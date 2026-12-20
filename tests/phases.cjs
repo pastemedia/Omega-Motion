@@ -32,6 +32,27 @@ const { chromium } = require("playwright"),
       ),
     );
     await p.click("#close");
+    assert(
+      await p.evaluate(() => {
+        collection();
+        return (
+          marks.length === 50 &&
+          Object.values(collectionCounts).reduce((a, b) => a + b) === 1550 &&
+          Object.keys(collectionCounts).every((k) =>
+            ["Music", "Sounds"].includes(k)
+              ? audioRecipe(k, 0).size > 44
+              : new Set(
+                  Array.from({ length: collectionCounts[k] }, (_, i) =>
+                    JSON.stringify(recipe(k, i)),
+                  ),
+                ).size === collectionCounts[k],
+          )
+        );
+      }),
+    );
+    await p.selectOption("#category", "Stickers");
+    await p.click("#choices button");
+    assert(await p.evaluate(() => current().text === marks[0]));
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
