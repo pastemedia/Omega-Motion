@@ -1,11 +1,21 @@
-# Omega Motion 5.3.0-preview.1 • developer preview
+# Omega Motion 5.4.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v5.3.0-preview.1) · [Phone layout](docs/Touch52.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v5.4.0-preview.1) · [Phone layout](docs/Touch52.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Workspace44.png)
+
+## 5.4 • Animated titles and motion presets
+
+- Open **Titles → Design title** and choose Cascade, Spring, Fan or Curtain. Animate words or letters forward, in reverse or from the centre. Adjust the stagger, pause the preview and drag the time slider to inspect the entrance and exit.
+- **My title styles** saves animation, typography, alignment, colours and plate settings on this device. Loading a style keeps the headline and supporting line you typed. Letter animation groups combining marks and emoji when the browser supports grapheme segmentation. Right-to-left headlines animate together to preserve shaping.
+- In the Studio inspector, **Animation presets** offers Push in, Float up, Swing and Pulse. Save your own motion from a clip with 2–2,000 keys within its duration. Applying a preset replaces transform keys in one undoable edit and scales their timing to the target clip.
+- **Keyframe editor** adds Anticipate, Overshoot and Back in and out. Drag either handle between −50% and 150% for the whole clip or a single interval. Opacity stays within 0–100% and scale stays positive.
+- Preset libraries stay on the device. Applied settings travel with the project. Use 5.4 or later for projects with the new title effects or extended interval curves.
+
+[Watch the 10-second demo](docs/Ridge54.mp4) · [Editable sample project](docs/Ridge54.omotion) · [Title designer](docs/Type54.png) · [Phone layout](docs/TypePhone54.png) · [Presets](docs/Presets54.png) · [Easing](docs/Curve54.png)
 
 ## 5.3 • Equalisation, audio restoration and voice-over
 

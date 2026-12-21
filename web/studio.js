@@ -239,7 +239,8 @@ async function unpack(file) {
       throw Error("Invalid sequence");
     if (
       c.titleDesign &&
-      (!Number.isFinite(c.titleDesign.duration) ||
+      (!validStagger(c.titleDesign) ||
+        !Number.isFinite(c.titleDesign.duration) ||
         c.titleDesign.duration <= 0 ||
         (c.titleDesign.detail !== undefined &&
           (typeof c.titleDesign.detail !== "string" ||
@@ -312,10 +313,7 @@ async function unpack(file) {
     if (
       c.keyframes.some(
         (f) =>
-          (f.ease !== undefined &&
-            (!Array.isArray(f.ease) ||
-              f.ease.length !== 2 ||
-              !f.ease.every((v) => Number.isFinite(v) && v >= 0 && v <= 1))) ||
+          (f.ease !== undefined && !validEase54(f.ease)) ||
           !["time", "x", "y", "angle", "scale", "opacity"].every((k) =>
             Number.isFinite(f[k]),
           ),

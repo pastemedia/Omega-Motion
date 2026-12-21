@@ -149,7 +149,13 @@ function actions() {
       "layers",
       "nested sequence timeline",
     ],
-    ["Title designer", titleDesigner, "Text", "type", "animated headline"],
+    [
+      "Title designer",
+      titleDesigner,
+      "Text",
+      "type",
+      "animated headline kinetic typography word letter stagger preset",
+    ],
     ["Audio ducking", duckPanel, "Audio", "music", "voice music"],
     ["LUT browser", lutBrowser, "Design", "image", "cube colour grade"],
     [

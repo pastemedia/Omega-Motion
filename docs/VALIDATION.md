@@ -283,3 +283,9 @@ Run `tests/studio53.cjs` with EDITOR_URL pointing to the served web directory. A
 These measurements apply to steady synthetic tones at the filter frequencies. Noise reduction on real recordings varies. The test also checks 50 Hz notch placement, legacy five-band mapping, invalid settings, source comparison and dialog overflow.
 
 Chromium with a simulated microphone checks permission retry, live level updates, countdown cancellation, microphone release, take playback, retaking and clip placement at 0.65 seconds. Physical Android and Windows microphone quality, latency and device permissions remain unverified.
+
+## 5.4 preview
+
+Run `tests/studio54.cjs` with EDITOR_URL pointing to the served web directory. The Chromium workflow checks distinct paused frames for all four title effects, combining mark and emoji grouping, style reuse without overwriting text, and dialog widths at 390 pixels. It checks anticipation and overshoot numerically, applies a four-second motion preset to a one-second clip, undoes and redoes the change, reopens a Pack and verifies a 24-frame MP4 with FFprobe.
+
+The [sample project](Ridge54.omotion) uses four procedural scenes and four animated titles. It was reopened in the editor and exported as [960 × 540 H.264](Ridge54.mp4) at 24 fps. FFprobe reported 240 frames and 10 seconds. Tests used Linux Chromium. Font rendering, performance and touch interaction on physical Windows and Android devices remain unverified.

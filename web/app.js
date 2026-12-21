@@ -605,6 +605,7 @@ function inspector() {
   if (studio) creativeUI(c);
   if ($("#key")) {
     if (c.keyframes.length) graph(c);
+    installMotionPresets(c);
     if (["video", "image"].includes(c.kind)) gradeUI(c);
     $("#key").onclick = () =>
       edit(() => {

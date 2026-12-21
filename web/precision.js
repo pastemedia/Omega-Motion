@@ -102,7 +102,7 @@ function curvePanel(c) {
   const box = document.createElement("section");
   box.id = "motionCurve";
   box.innerHTML =
-    '<label>Easing<select id="easeStyle"><option>Linear</option><option>Ease in</option><option>Ease out</option><option>Ease both</option><option>Custom</option></select></label><svg viewBox="0 0 300 138" aria-label="Motion progress over time"><path d="M15 12H285V126H15Z M15 69H285 M150 12V126" stroke="currentColor" opacity=".2" fill="none"/><path id="tangents" stroke="#afa9de" stroke-dasharray="4 4" fill="none"/><path id="easingPath" stroke="#509bff" stroke-width="3" fill="none"/><circle cx="105" r="8" fill="#edab5b"/><circle cx="195" r="8" fill="#ba87ff"/></svg><small>Drag either handle vertically. This curve applies between all keys on this clip.</small>';
+    '<label>Easing<select id="easeStyle"><option>Linear</option><option>Ease in</option><option>Ease out</option><option>Ease both</option><option>Anticipate</option><option>Overshoot</option><option>Back in and out</option><option>Custom</option></select></label><svg viewBox="0 0 300 138" aria-label="Motion progress over time"><path d="M15 41H285V97H15Z M15 69H285 M150 12V126" stroke="currentColor" opacity=".2" fill="none"/><path id="tangents" stroke="#afa9de" stroke-dasharray="4 4" fill="none"/><path id="easingPath" stroke="#509bff" stroke-width="3" fill="none"/><circle cx="105" r="8" fill="#edab5b"/><circle cx="195" r="8" fill="#ba87ff"/></svg><small>Drag either handle vertically. This curve applies between all keys on this clip.</small>';
   $("#keyList").before(box);
   const style = $("#easeStyle"),
     svg = box.querySelector("svg");
@@ -111,6 +111,9 @@ function curvePanel(c) {
     "Ease in": [0, 0.33],
     "Ease out": [0.67, 1],
     "Ease both": [0, 1],
+    Anticipate: [-0.5, 0.45],
+    Overshoot: [0.55, 1.5],
+    "Back in and out": [-0.5, 1.5],
   };
   let values = c.smooth ? [...(c.curve || [0, 1])] : presets.Linear.slice();
   const segment = document.createElement("select");
@@ -146,13 +149,13 @@ function curvePanel(c) {
     refresh();
   };
   box.querySelector("small").textContent =
-    "Drag the handles to change motion progress. Interval curves override the clip default.";
+    "Drag below 0% for anticipation or above 100% for overshoot. Interval curves override the clip default.";
   const knobs = [...svg.querySelectorAll("circle")];
   const sliders = knobs.map((node, i) => {
     const label = document.createElement("label");
     label.innerHTML =
       (i ? "End" : "Start") +
-      '<input type="range" min="0" max="100"><output></output>';
+      '<input type="range" min="-50" max="150"><output></output>';
     box.append(label);
     const input = label.querySelector("input");
     input.oninput = () => {
@@ -166,7 +169,7 @@ function curvePanel(c) {
         const y = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(
           svg.getScreenCTM().inverse(),
         ).y;
-        values[i] = clamp(Math.round((126 - y) / 1.14), 0, 100) / 100;
+        values[i] = clamp(Math.round((97 - y) / 0.56), -50, 150) / 100;
         paint();
       };
       node.onpointerup = node.onpointercancel = () => {
@@ -178,7 +181,7 @@ function curvePanel(c) {
   });
   function paint() {
     const [a, b] = values.map((v, i) => {
-      const y = 126 - v * 114;
+      const y = 97 - v * 56;
       knobs[i].setAttribute("cy", y);
       sliders[i].value = Math.round(v * 100);
       sliders[i].nextElementSibling.textContent = sliders[i].value + "%";
@@ -186,9 +189,9 @@ function curvePanel(c) {
     });
     $("#easingPath").setAttribute(
       "d",
-      "M15 126 C105 " + a + " 195 " + b + " 285 12",
+      "M15 97 C105 " + a + " 195 " + b + " 285 41",
     );
-    $("#tangents").setAttribute("d", "M15 126L105 " + a + " M285 12L195 " + b);
+    $("#tangents").setAttribute("d", "M15 97L105 " + a + " M285 41L195 " + b);
     style.value =
       Object.keys(presets).find((k) =>
         presets[k].every((v, i) => v === values[i]),

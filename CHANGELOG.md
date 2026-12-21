@@ -354,3 +354,11 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - Use **Preview EQ** and toggle **Original** to compare up to six seconds of source audio from the playhead or clip start. This comparison plays at source speed before the noise gate, clip volume and timeline mix. Applying changes updates playback and export.
 - Open **Record voice-over** to check the microphone level. Choose an optional three or five second count-in and whether to play the timeline. Use headphones to avoid feedback. The microphone turns off when you finish recording. Listen back, retake or add the recording at the original playhead position.
 - Save a project backup before upgrading. Projects saved with ten-band EQ require 5.3 or later.
+
+## 5.4 • Animated titles and motion presets
+
+- Open **Titles → Design title** and choose Cascade, Spring, Fan or Curtain. Animate words or letters forward, in reverse or from the centre. Adjust the stagger, pause the preview and drag the time slider to inspect the entrance and exit.
+- **My title styles** saves animation, typography, alignment, colours and plate settings on this device. Loading a style keeps the headline and supporting line you typed. Letter animation groups combining marks and emoji when the browser supports grapheme segmentation. Right-to-left headlines animate together to preserve shaping.
+- In the Studio inspector, **Animation presets** offers Push in, Float up, Swing and Pulse. Save your own motion from a clip with 2–2,000 keys within its duration. Applying a preset replaces transform keys in one undoable edit and scales their timing to the target clip.
+- **Keyframe editor** adds Anticipate, Overshoot and Back in and out. Drag either handle between −50% and 150% for the whole clip or a single interval. Opacity stays within 0–100% and scale stays positive.
+- Preset libraries stay on the device. Applied settings travel with the project. Use 5.4 or later for projects with the new title effects or extended interval curves.

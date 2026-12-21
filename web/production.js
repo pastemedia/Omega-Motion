@@ -397,7 +397,9 @@ function paintTitle(g, c, w, h, local) {
     );
     g.fillStyle = c.color;
   }
-  g.fillText(c.text, 0, 0, w * 0.88);
+  if (staggerStyles.includes(style.motion))
+    paintStaggeredTitle(g, c, size, width, f);
+  else g.fillText(c.text, 0, 0, w * 0.88);
   if (style.detail) {
     g.font = "600 " + size * 0.38 + "px Arial";
     g.fillText(style.detail, 0, size * 1.2, width);
@@ -429,7 +431,7 @@ function titleDesigner() {
       };
   modal(
     "Title designer",
-    '<canvas id="titlePreview" width="640" height="360"></canvas><input id="headline" class="wide" maxlength="160" aria-label="Headline"><input class="wide" id="titleDetail" maxlength="120" placeholder="Supporting line" aria-label="Supporting line"><label>Alignment<select id="titleAlign"><option>Centre</option><option>Left</option><option>Right</option></select></label><label><input type="checkbox" id="titlePlate">Background plate</label><label>Animation<select id="animation"><option>Slide</option><option>Reveal</option><option>Rise</option><option>Pop</option><option>Fade</option></select></label><label>Typeface<select id="typeface"><option>Sans</option><option>Serif</option><option>Mono</option></select></label><label>Text<input id="ink" type="color"></label><label>Underline<input id="accent" type="color"></label><label>Size<input id="titleSize" type="range" min="3" max="30"></label><label>Entrance / exit (s)<input id="timing" type="range" min=".1" max="2" step=".1"></label><button id="makeTitle" class="wide primary"></button>',
+    '<section id="titleWorkspace"><div><canvas id="titlePreview" width="640" height="360"></canvas><div class="row"><button id="titlePlay">Pause</button><input type="range" min="0" max="1000" aria-label="Title preview time" id="titleSeek" class="grow"><output id="titleStamp"></output></div></div><div><input id="headline" class="wide" maxlength="160" aria-label="Headline"><input class="wide" id="titleDetail" maxlength="120" placeholder="Supporting line" aria-label="Supporting line"><label>Alignment<select id="titleAlign"><option>Centre</option><option>Left</option><option>Right</option></select></label><label><input type="checkbox" id="titlePlate">Background plate</label><label>Animation<select id="animation"><option>Slide</option><option>Reveal</option><option>Rise</option><option>Pop</option><option>Fade</option></select></label><label>Typeface<select id="typeface"><option>Sans</option><option>Serif</option><option>Mono</option></select></label><label>Text<input id="ink" type="color"></label><label>Underline<input id="accent" type="color"></label><label>Size<input id="titleSize" type="range" min="3" max="30"></label><label>Entrance / exit (s)<input id="timing" type="range" min=".1" max="2" step=".1"></label><button id="makeTitle" class="wide primary"></button></div></section>',
   );
   const preview = $("#titlePreview"),
     g = preview.getContext("2d");
@@ -441,12 +443,30 @@ function titleDesigner() {
   plate.onchange = () => (draft.titleDesign.plate = plate.checked);
   draft.titleDesign.align ??= "Centre";
   draft.titleDesign.detail ??= "";
-  let tick = performance.now();
+  const sync = titleControls(draft),
+    scrub = $("#titleSeek"),
+    toggle = $("#titlePlay");
+  let tick = performance.now(),
+    position = 0,
+    running = true;
+  scrub.oninput = () => {
+    position = (+scrub.value * draft.len) / 1000;
+    running = false;
+    toggle.textContent = "Play";
+  };
+  toggle.onclick = () => {
+    running = !running;
+    tick = performance.now() - position * 1000;
+    toggle.textContent = running ? "Pause" : "Play";
+  };
   for (const [id, obj, key] of [
     ["headline", draft, "text"],
     ["titleDetail", draft.titleDesign, "detail"],
     ["titleAlign", draft.titleDesign, "align"],
     ["animation", draft.titleDesign, "motion"],
+    ["typeUnit", draft.titleDesign, "unit"],
+    ["typeOrder", draft.titleDesign, "order"],
+    ["typeDelay", draft.titleDesign, "stagger"],
     ["typeface", draft.titleDesign, "face"],
     ["ink", draft, "color"],
     ["accent", draft.titleDesign, "accent"],
@@ -457,16 +477,31 @@ function titleDesigner() {
     field.value = obj[key];
     field.oninput = () => {
       obj[key] = field.type === "range" ? +field.value : field.value;
+      sync();
+      dirtyPreview = true;
       tick = performance.now();
     };
   }
+  titleStyleShelf();
+  let dirtyPreview = true;
+  $("#titleWorkspace").addEventListener("input", () => (dirtyPreview = true));
   function show() {
     if (!preview.isConnected || !$("#modal").open) return;
+    if (!running && !dirtyPreview) {
+      requestAnimationFrame(show);
+      return;
+    }
+    dirtyPreview = false;
     g.fillStyle = "#141926";
     g.fillRect(0, 0, w, h);
     g.save();
     g.translate(w / 2, h / 2);
-    paintTitle(g, draft, w, h, ((performance.now() - tick) / 1000) % draft.len);
+    if (running) {
+      position = ((performance.now() - tick) / 1000) % draft.len;
+      scrub.value = (position * 1000) / draft.len;
+    }
+    $("#titleStamp").textContent = position.toFixed(2) + " s";
+    paintTitle(g, draft, w, h, position);
     g.restore();
     requestAnimationFrame(show);
   }

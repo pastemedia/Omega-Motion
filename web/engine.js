@@ -100,6 +100,8 @@ function motion(c, local) {
   const m = { ...c };
   for (const k of ["x", "y", "scale", "angle", "opacity"])
     m[k] = a[k] + (b[k] - a[k]) * f;
+  m.scale = Math.max(0.01, m.scale);
+  m.opacity = clamp(m.opacity, 0, 100);
   return m;
 }
 function media(c) {
