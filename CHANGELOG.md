@@ -301,3 +301,9 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **Sound → Mixer → Audio transitions** adds independent fades and crossfades with equal power, linear and smooth curves. Check the proposed start time before applying. Crossfade moves an unlinked audio clip into the overlap. Video timing stays fixed. Clear source fades removes that clip’s audio envelope. Undo reverses the entire edit.
 - **Keyboard shortcuts** accepts Shift with a letter or digit. Defaults include Shift+B for masks, Shift+A for audio transitions, Shift+T for frame trim, Shift+P for motion packs, Shift+M for markers and Shift+E for export.
 - **Long timelines** release distant thumbnail and waveform elements as you scroll and rebuild them on return. This limits the number of strips kept on screen for projects with 80 or more clips.
+
+## 4.7 • Playback and rendering performance
+
+- **Playback and offline export** build a timeline index once per session. Each frame looks up the clips it needs, including both sides of a transition. Overlapping layers keep their original track and stacking order.
+- **Memory use** on long edits is more predictable. Preview and offline rendering release idle players above eight, or four on Android and in reduced-memory modes. Active layers stay loaded even when they exceed the limit. Offline rendering also discards unused optical-flow and upscaled frames. Real-time recording still preloads its media.
+- **Playback stability** improvements prevent duplicate play requests and slow retries after a playback failure. Hiding the editor pauses preview to keep the playhead from jumping ahead. Press Play when you return. Export jobs are exempt from this pause.

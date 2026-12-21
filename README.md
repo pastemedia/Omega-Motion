@@ -1,11 +1,19 @@
-# Omega Motion 4.6.0-preview.1 • developer preview
+# Omega Motion 4.7.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.6.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.7.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Workspace44.png)
+
+## 4.7 • Playback and rendering performance
+
+- **Playback and offline export** build a timeline index once per session. Each frame looks up the clips it needs, including both sides of a transition. Overlapping layers keep their original track and stacking order.
+- **Memory use** on long edits is more predictable. Preview and offline rendering release idle players above eight, or four on Android and in reduced-memory modes. Active layers stay loaded even when they exceed the limit. Offline rendering also discards unused optical-flow and upscaled frames. Real-time recording still preloads its media.
+- **Playback stability** improvements prevent duplicate play requests and slow retries after a playback failure. Hiding the editor pauses preview to keep the playhead from jumping ahead. Press Play when you return. Export jobs are exempt from this pause.
+
+[Performance measurements and limitations](docs/VALIDATION.md#47-preview)
 
 ## 4.6 • Bézier masks and audio transitions
 

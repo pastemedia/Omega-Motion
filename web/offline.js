@@ -85,6 +85,7 @@ async function offlineSound(duration, solo, raw = false) {
     src.start(start, c.offset);
     src.stop(stop);
   }
+  cache.clear();
   const b = await audio.startRendering();
   if (raw) return b;
   const samples = new Int16Array(frames * 2);
@@ -170,38 +171,26 @@ async function offlineExport(height, fps, bitrate, report) {
       },
     });
     encoder.configure(config);
-    // The timeline is fixed for this render. Reuse the cut index across frames.
-    const joins = cutPairs().filter((pair) => pair.b.join);
-    const byId = new Map(project.clips.map((c) => [c.id, c]));
-    const videos = project.clips.filter(
-      (c) => c.kind === "video" && !project.mute.includes(c.track),
-    );
-    const upscaleClips = project.clips.filter((c) => c.superResolution);
+    const index = renderIndex();
     const maxQueue = memorySaver() ? 1 : 5;
     for (let i = 0; i < count; i++) {
       if (!dialog.open) return;
       if (failed) throw failed;
       t = core.sample_time(i, fps);
-      const plan = cutPlan(t, joins);
-      for (const id of flowFrames.keys()) {
-        const c = byId.get(id);
-        if (!c || (!plan.get(c) && (t < c.at || t >= c.at + c.len))) {
-          flowFrames.delete(id);
-          enhanced.delete(id);
-        }
+      const { plan, layers } = index.at(t);
+      const visible = layers.filter((c) => !project.mute.includes(c.track));
+      if (flowFrames.size || enhanced.size) {
+        const active = new Set(visible.map((c) => c.id));
+        for (const cache of [flowFrames, enhanced])
+          for (const id of cache.keys()) if (!active.has(id)) cache.delete(id);
       }
       await Promise.all(
-        videos
-          .filter((c) => plan.get(c) || (t >= c.at && t < c.at + c.len))
-          .map(resolveFrame),
+        visible.filter((c) => c.kind === "video").map(resolveFrame),
       );
-      for (const c of upscaleClips)
-        if (
-          (plan.get(c) || (t >= c.at && t < c.at + c.len)) &&
-          (c.kind === "video" || !enhanced.has(c.id))
-        )
+      for (const c of visible)
+        if (c.superResolution && (c.kind === "video" || !enhanced.has(c.id)))
           enhanced.set(c.id, await upscale(media(c).el));
-      draw(plan);
+      draw(plan, layers);
       const image = new VideoFrame(canvas, {
         timestamp: Math.round(t * 1e6),
         duration: Math.round(1e6 / fps),

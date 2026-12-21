@@ -210,3 +210,17 @@ The suite uses Linux Chromium with desktop and phone viewport sizes. Real group 
 - Both bundled guidance models completed a one-second still portrait video. A simulated detection sequence exercised weak-match recovery and rejection of a large jump. This does not measure tracking accuracy on moving subjects.
 - Scrolling through 500 clips and returning to the start kept fewer than 50 filmstrips attached at each sampled position. This measures DOM elements, not process memory or playback speed.
 - Device installation, hardware playback and touch accuracy on physical Windows and Android devices remain unverified.
+
+## 4.7 preview
+
+Linux Chromium, synthetic media and the Playwright checks in `tests/studio47.cjs`.
+
+| Check | Observed result |
+|---|---|
+| 5,002 clips with 4,999 dissolves and two long overlapping layers | All 600 queries returned the same ordered clips as a scan. One run took 338.4 ms for scans versus 20 ms to build the index and 2.4 ms to query it. This isolates layer selection and excludes decoding, drawing and encoding. |
+| Indexed versus ordinary canvas rendering | Identical pixel output at 13 sample times including transition edges, a backward seek and the end of the edit. |
+| Seeking through 16 video clips | Eight retained players in standard mode and four in 270p mode. Both transition inputs remained available. The first retired player had its source and seek listener removed. |
+| Simulated hidden editor | The playhead stopped, players paused and manual resume rebuilt the index. |
+| Offline export with 16 short clips, dissolves and a separate audio layer | 48 video frames at 24 fps with two seconds of audio. At most four players observed in 270p mode at five-frame sampling intervals. |
+
+These measurements do not establish a whole-export speedup, peak RAM use or physical device performance. Windows and Android installation and sustained playback on hardware remain unverified.

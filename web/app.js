@@ -65,6 +65,7 @@ function historyStep(from, to) {
 }
 let coverTimer;
 function refresh() {
+  playbackIndex = null;
   disposePlayers();
   $("#name").value = project.name;
   $("#ratio").value = project.ratio;

@@ -120,20 +120,23 @@ function media(c) {
   high.type = "highshelf";
   high.frequency.value = 5000;
   const eq = connectEQ(ac, high, c);
-  ac.createMediaElementSource(el).connect(low).connect(high);
+  const source = ac.createMediaElementSource(el);
+  source.connect(low).connect(high);
   eq.at(-1).connect(pan).connect(gain).connect(mix);
   el.onseeked = el.onloadeddata = () => {
     if (!playing && !rendering) draw();
   };
-  const player = { eq, el, gain, pan, low, high };
+  const player = { source, eq, el, gain, pan, low, high };
   players.set(c.id, player);
   return player;
 }
 function releasePlayer(id, p) {
+  p.el.onseeked = p.el.onloadeddata = null;
   p.el.pause();
   p.el.removeAttribute("src");
   p.el.load();
-  p.gain.disconnect();
+  for (const node of [p.source, p.low, p.high, ...p.eq, p.pan, p.gain])
+    node.disconnect();
   players.delete(id);
 }
 function disposePlayers() {
@@ -191,7 +194,7 @@ function scene(g, w, h, k, time) {
     g.fillRect(x, y, 1.6, 1.6);
   }
 }
-function draw(preparedPlan) {
+function draw(preparedPlan, preparedLayers) {
   if (!project) return;
   const w = canvas.width,
     h = canvas.height;
@@ -207,15 +210,22 @@ function draw(preparedPlan) {
   mix.gain.value = project.master / 100;
   const live = new Set(),
     plan = preparedPlan instanceof Map ? preparedPlan : cutPlan(t);
-  const layers = project.clips
-    .filter((c) => plan.has(c) || (t >= c.at && t < c.at + c.len))
-    .sort((a, b) => a.track - b.track);
+  const layers =
+    preparedLayers ??
+    project.clips
+      .filter((c) => plan.get(c) || (t >= c.at && t < c.at + c.len))
+      .sort((a, b) => a.track - b.track);
   for (const layerClip of layers) {
     const pair = plan.get(layerClip);
     if (pair && pair.b === layerClip) continue;
     for (const c of pair ? [pair.a, pair.b] : [layerClip]) {
       const held = t < c.at || t >= c.at + c.len;
-      if ((held && !pair) || project.mute.includes(c.track)) continue;
+      if (
+        (preparedLayers && rendering && !playing && c.kind === "audio") ||
+        (held && !pair) ||
+        project.mute.includes(c.track)
+      )
+        continue;
       const local = held ? cutLocal(c, t) : t - c.at;
       if (c.adjustment) {
         if (!routed) applyGrade(g, c, w, h);
@@ -258,8 +268,25 @@ function draw(preparedPlan) {
         p.pan.pan.value = stereoPosition(c);
         p.low.gain.value = c.bass;
         p.high.gain.value = c.treble;
-        if (playing && !held && !c.freeze && el.paused && !el.ended)
-          el.play().catch(() => {});
+        if (
+          playing &&
+          !held &&
+          !c.freeze &&
+          el.paused &&
+          !el.ended &&
+          !p.starting &&
+          !(p.retryAt > performance.now())
+        ) {
+          p.starting = true;
+          el.play()
+            .catch((err) => {
+              if (err.name !== "AbortError")
+                p.retryAt = performance.now() + 1000;
+            })
+            .finally(() => {
+              p.starting = false;
+            });
+        }
       }
       if (c.kind === "audio" || c.angleHidden) continue;
       const targetLayer = routed ? layer("T" + c.track) : ctx;
@@ -430,19 +457,18 @@ function draw(preparedPlan) {
     }
   }
   if (routed) outputGraph(project.graph);
-  if (
-    (memorySaver() || adaptivePreview.height < 540) &&
-    !rendering &&
-    players.size > 4
-  ) {
-    const required = new Set(
-      layers.flatMap((c) =>
-        plan.get(c) ? [plan.get(c).a.id, plan.get(c).b.id] : [c.id],
-      ),
-    );
-    for (const [id, p] of players) {
-      if (players.size <= 4) break;
-      if (!required.has(id)) releasePlayer(id, p);
+  // Real-time recording explicitly preloads its sources. Preview and
+  // frame-by-frame export can release idle decoders between cuts.
+  if (!rendering || (preparedLayers && !playing)) {
+    const limit = memorySaver() || adaptivePreview.height < 540 ? 4 : 8;
+    if (players.size > limit) {
+      const required = new Set(
+        layers.filter((c) => !project.mute.includes(c.track)).map((c) => c.id),
+      );
+      for (const [id, p] of players) {
+        if (players.size <= limit) break;
+        if (!required.has(id)) releasePlayer(id, p);
+      }
     }
   }
   for (const [id, p] of players) if (!live.has(id) || !playing) p.el.pause();
@@ -453,26 +479,33 @@ function draw(preparedPlan) {
   if ($("#head")) $("#head").style.left = 85 + t * zoom + "px";
   if (typeof scope === "function") scope();
 }
-let frame;
+let frame, playbackIndex;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && playing && !rendering) pause();
+});
 function tick() {
   if (!playing) return;
-  samplePlayback(performance.now());
-  t = Math.min(end(), (performance.now() - origin) / 1000);
+  const now = performance.now();
+  samplePlayback(now);
+  const index = (playbackIndex ??= renderIndex());
+  t = Math.min(index.duration, (now - origin) / 1000);
   if (!rendering && review.loop) {
-    const [a, b] = reviewBounds(end());
+    const [a, b] = reviewBounds(index.duration);
     if (t >= b) {
       t = a;
       origin = performance.now() - t * 1000;
     }
   }
-  if (t >= end()) {
+  if (t >= index.duration) {
     pause();
     return;
   }
-  draw();
+  const { plan, layers } = index.at(t);
+  draw(plan, layers);
   frame = requestAnimationFrame(tick);
 }
 function pause() {
+  playbackIndex = null;
   playing = false;
   resetPreview();
   cancelAnimationFrame(frame);
@@ -492,6 +525,7 @@ function play() {
     const [a, b] = reviewBounds(end());
     if (t < a || t >= b) t = a;
   } else if (t >= end() - 0.01) t = 0;
+  playbackIndex = renderIndex();
   origin = performance.now() - t * 1000;
   playing = true;
   $("#play").innerHTML = icon("pause");

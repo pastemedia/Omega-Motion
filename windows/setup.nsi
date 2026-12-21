@@ -22,7 +22,7 @@ Section "Omega Motion"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\Omega Motion.lnk" "$INSTDIR\OmegaMotion.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\OmegaMotion" "DisplayName" "Omega Motion"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\OmegaMotion" "DisplayVersion" "4.6.0-preview.1"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\OmegaMotion" "DisplayVersion" "4.7.0-preview.1"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\OmegaMotion" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
 Section "Uninstall"
