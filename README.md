@@ -1,11 +1,21 @@
-# Omega Motion 4.3.0-preview.1 • developer preview
+# Omega Motion 4.4.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.3.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.4.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
-![Omega Motion multitrack workspace](docs/Workspace40.png)
+![Omega Motion multitrack workspace](docs/Workspace44.png)
+
+## 4.4 • Precision editing and voice cleanup
+
+- **Workspace** adds shortcut icons across Edit, Titles, Colour, Sound and Deliver, with clearer selected states and keyboard focus. Narrow panels keep compact labels.
+- **Timeline → Snap settings** selects clip edges, playhead, markers, detected beats and motion keys within the current sequence. Adjust the snap distance from 2 to 24 pixels and optionally round free movement to the timeline frame rate. Hold Alt to bypass snapping.
+- **Sound → Cleanup** compares up to eight seconds of original and processed audio. Adjust offline RNNoise strength, filter low rumble and reduce sound between phrases. Applying creates a mono WAV clip and mutes the source clip. Undo reverses the edit. Processing decodes the full source locally, so long recordings need more memory.
+- **Titles → Motion packs → Template editor** adds typeface, letter spacing, uppercase and shadow controls. Save typography with a reusable template or include the styled clip in a portable project.
+- **Workspace → Preview quality → Adaptive** adjusts playback between 540p, 360p and 270p based on frame times. At reduced resolution the player releases idle decoders. Pausing restores 540p. Export resolution stays independent.
+
+[Snap settings](docs/Snap44.png) · [Voice cleanup](docs/Cleanup44.png) · [Template typography](docs/Type44.png)
 
 ## 4.3 • Scene highlights and colour playback
 

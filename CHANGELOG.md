@@ -277,3 +277,11 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **Titles → Captions** adds Neon, Stamp, Signal and Drift presets. The first three follow word timing. Drift brings words into place in sequence.
 - **Timeline → Tracks** renames tracks and moves the selected tracks by a signed frame count within the open sequence. Negative shifts cannot cross the start. Disable magnetic editing to move the main footage track. Undo restores the complete change.
 - **Playback** uses WebGL 2 when available for unmasked wheel and curve grades without hue mixing. Deliver → Device check reports support. Masked grades, hue mixing and exports keep the CPU colour path. Actual hardware acceleration depends on the graphics driver.
+
+## 4.4 • Precision editing and voice cleanup
+
+- **Workspace** adds shortcut icons across Edit, Titles, Colour, Sound and Deliver, with clearer selected states and keyboard focus. Narrow panels keep compact labels.
+- **Timeline → Snap settings** selects clip edges, playhead, markers, detected beats and motion keys within the current sequence. Adjust the snap distance from 2 to 24 pixels and optionally round free movement to the timeline frame rate. Hold Alt to bypass snapping.
+- **Sound → Cleanup** compares up to eight seconds of original and processed audio. Adjust offline RNNoise strength, filter low rumble and reduce sound between phrases. Applying creates a mono WAV clip and mutes the source clip. Undo reverses the edit. Processing decodes the full source locally, so long recordings need more memory.
+- **Titles → Motion packs → Template editor** adds typeface, letter spacing, uppercase and shadow controls. Save typography with a reusable template or include the styled clip in a portable project.
+- **Workspace → Preview quality → Adaptive** adjusts playback between 540p, 360p and 270p based on frame times. At reduced resolution the player releases idle decoders. Pausing restores 540p. Export resolution stays independent.

@@ -174,7 +174,7 @@ function applyLayout(name, custom) {
 function layoutMenu() {
   modal(
     "Workspace",
-    '<div id="layoutOptions" class="grid"></div><hr><label>Preview quality<select id="quality"><option value="540">Standard · 540p</option><option value="270">Low memory · 270p</option></select></label><button id="remember" class="wide">Save panel sizes as Custom</button><button class="wide" id="immersive">Full-screen editor</button><button class="wide" id="cover">Set current frame as project cover</button><button class="wide" id="rename">Rename project</button>',
+    '<div id="layoutOptions" class="grid"></div><hr><label>Preview quality<select id="quality"><option value="auto">Adaptive · 270–540p</option><option value="540">Standard · 540p</option><option value="270">Low memory · 270p</option></select></label><button id="remember" class="wide">Save panel sizes as Custom</button><button class="wide" id="immersive">Full-screen editor</button><button class="wide" id="cover">Set current frame as project cover</button><button class="wide" id="rename">Rename project</button>',
   );
   for (const name of [...Object.keys(layouts), "Custom"]) {
     const b = document.createElement("button");
@@ -185,7 +185,9 @@ function layoutMenu() {
     };
     $("#layoutOptions").append(b);
   }
-  $("#quality").value = localStorage.previewHeight === "270" ? "270" : "540";
+  $("#quality").value = ["270", "auto"].includes(localStorage.previewHeight)
+    ? localStorage.previewHeight
+    : "540";
   $("#quality").onchange = (e) => {
     localStorage.previewHeight = e.target.value;
     size();

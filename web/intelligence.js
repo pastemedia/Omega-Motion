@@ -35,56 +35,99 @@ async function denoise(isolate) {
   if (c?.freeze || !["video", "audio"].includes(c?.kind))
     throw Error("Select a clip with sound");
   modal("Cleaning speech", '<progress id="voiceProgress" max="1"></progress>');
+  const progress = $("#voiceProgress");
+  const active = () =>
+    progress.isConnected && $("#modal").open && current() === c;
   try {
-    const { Rnnoise } = await import("./vendor/rnnoise.js");
-    const input = await ac.decodeAudioData(
-      await assets.get(c.asset).file.arrayBuffer(),
-    );
-    const context = new OfflineAudioContext(1, Math.ceil(c.len * 48000), 48000),
-      node = context.createBufferSource();
-    node.buffer = input;
-    scheduleRates(node.playbackRate, c, 0);
-    node.connect(context.destination);
-    node.start(0, c.offset);
-    const raw = (await context.startRendering()).getChannelData(0);
-    const rn = (await Rnnoise.load()).createDenoiseState(),
-      block = new Float32Array(480);
-    let gate = 0;
-    try {
-      for (let i = 0; i < raw.length; i += 480) {
-        for (let j = 0; j < 480; j++) block[j] = (raw[i + j] || 0) * 32768;
-        const prob = rn.processFrame(block);
-        gate = Math.max(gate * 0.93, Math.min(1, prob * 3));
-        for (let j = 0; j < 480 && i + j < raw.length; j++)
-          raw[i + j] = block[j] * (isolate ? gate : 1);
-        if (i % 96000 === 0) {
-          if (!$("#modal").open) return;
-          $("#voiceProgress").value = i / raw.length;
-          await wait(1);
-        }
-      }
-    } finally {
-      rn.destroy();
-    }
-    const file = monoWav(raw),
-      id = uid();
-    await loadAsset(file, id);
-    await request(store("media", true).put(file, id));
-    project.assets.push(id);
-    edit(() => {
-      const sound = {
-        ...baseClip("audio", c.at, 3, c.len),
-        asset: id,
-        volume: c.volume,
-        fade: c.fade,
-      };
-      project.clips.push(sound);
-      selected = sound.id;
-      c.volume = 0;
-    });
+    const result = await cleanSamples(c, isolate, false, progress, active);
+    if (active() && result) await insertVoice(c, result.wet, active);
   } finally {
-    $("#modal").close();
+    if (progress.isConnected) $("#modal").close();
   }
+}
+async function cleanSamples(c, isolate, rumble, progress, active) {
+  const { Rnnoise } = await import("./vendor/rnnoise.js");
+  const input = await ac.decodeAudioData(
+    await assets.get(c.asset).file.arrayBuffer(),
+  );
+  const context = new OfflineAudioContext(1, Math.ceil(c.len * 48000), 48000),
+    node = context.createBufferSource();
+  node.buffer = input;
+  scheduleRates(node.playbackRate, c, 0);
+  node.connect(context.destination);
+  node.start(0, c.offset);
+  const raw = (await context.startRendering()).getChannelData(0);
+  if (!active()) return;
+  const wet = new Float32Array(raw.length);
+  const rn = (await Rnnoise.load()).createDenoiseState(),
+    block = new Float32Array(480);
+  // High-pass the model input only. Keep the original available for A/B.
+  const pole = Math.exp((-2 * Math.PI * 80) / 48000);
+  let previous = 0,
+    filtered = 0,
+    gate = 0;
+  try {
+    for (let i = 0; i < raw.length + 480; i += 480) {
+      for (let j = 0; j < 480; j++) {
+        const v = raw[i + j] || 0;
+        if (rumble) {
+          filtered = pole * (filtered + v - previous);
+          previous = v;
+        }
+        block[j] = (rumble ? filtered : v) * 32768;
+      }
+      const prob = rn.processFrame(block);
+      gate = Math.max(gate * 0.93, Math.min(1, prob * 3));
+      // RNNoise has one 10 ms frame of latency. Flush the tail and align the wet mix.
+      if (i >= 480)
+        for (let j = 0; j < 480 && i - 480 + j < raw.length; j++)
+          wet[i - 480 + j] = block[j] * (isolate ? gate : 1);
+      if (i % 96000 === 0) {
+        if (!active()) return;
+        progress.value = i / raw.length;
+        await wait(1);
+      }
+    }
+  } finally {
+    rn.destroy();
+  }
+  progress.value = 1;
+  return { dry: raw, wet };
+}
+async function insertVoice(c, samples, active) {
+  const id = uid(),
+    file = monoWav(samples);
+  const asset = await loadAsset(file, id, false);
+  if (!active()) {
+    URL.revokeObjectURL(asset.url);
+    return;
+  }
+  await request(store("media", true).put(file, id));
+  if (!active()) {
+    URL.revokeObjectURL(asset.url);
+    store("media", true).delete(id);
+    return;
+  }
+  assets.set(id, asset);
+  analyzeAsset(asset);
+  edit(() => {
+    project.assets.push(id);
+    const sound = {
+      ...baseClip("audio", c.at, 3, c.len),
+      asset: id,
+      volume: c.volume,
+      fade: c.fade,
+    };
+    if (c.sequence) {
+      sound.sequence = c.sequence;
+      sound.sequenceName = c.sequenceName;
+    } else if (project.magnetic && c.track === 0)
+      sound.anchor = { id: c.id, offset: 0 };
+    else if (c.anchor) sound.anchor = { ...c.anchor };
+    project.clips.push(sound);
+    selected = sound.id;
+    c.volume = 0;
+  });
 }
 async function upscale(el) {
   if (!superModel) {

@@ -34,6 +34,7 @@ const workflowGroups = [
     "Sound",
     "music",
     [
+      ["Cleanup", () => voiceDesk()],
       ["Dynamics", () => dynamicsStudio()],
       ["Spectrum", () => spectrumStudio()],
       ["Loudness", () => loudnessStudio()],
@@ -72,6 +73,8 @@ function workflowDock() {
     for (const [title, run] of group[2]) {
       const b = document.createElement("button");
       b.textContent = title;
+      const glyph = symbols[shortcutIcons[title] || title];
+      if (glyph) b.insertAdjacentHTML("afterbegin", glyph);
       b.onclick = async () => {
         pause();
         try {

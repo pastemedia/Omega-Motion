@@ -1,13 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 function snapTargets(clip, length) {
-  const points = [0, t, ...(project.markers || []).map((m) => m.time)];
+  const points = [0];
+  if (snapConfig.playhead) points.push(t);
+  if (snapConfig.markers)
+    for (const m of project.markers || []) points.push(m.time);
   for (const other of project.clips) {
     if (
+      (other.sequence || null) !== (clip.sequence || null) ||
       other === clip ||
       (length && !project.magnetic && clip.group && other.group === clip.group)
     )
       continue;
-    points.push(other.at, other.at + other.len);
+    if (snapConfig.edges) points.push(other.at, other.at + other.len);
+    if (snapConfig.beats)
+      for (const beat of other.beats || [])
+        if (beat >= 0 && beat <= other.len) points.push(other.at + beat);
+    if (snapConfig.keys)
+      for (const k of other.keyframes || [])
+        if (k.time >= 0 && k.time <= other.len) points.push(other.at + k.time);
   }
   return points.sort((a, b) => a - b);
 }
@@ -16,8 +26,10 @@ function nearestEdge(value, clip, length = 0, bypass = false, targets) {
   line.hidden = true;
   if (!snap || bypass) return value;
   targets ??= snapTargets(clip, length);
-  let distance = 7 / zoom,
-    result = value;
+  let distance = snapConfig.radius / zoom,
+    result = snapConfig.frames
+      ? Math.round(value * deskPrefs.fps) / deskPrefs.fps
+      : value;
   for (const offset of length ? [0, length] : [0]) {
     let lo = 0,
       hi = targets.length;

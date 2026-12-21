@@ -340,6 +340,7 @@ function templateControls(draft, sync, render) {
   box.innerHTML =
     '<summary>Template editor</summary><label>Animation<select id="packMotion"><option>Standard</option><option>Quick</option><option>Gentle</option></select></label><label>Type scale<input id="packScale" type="range" min="60" max="130"></label><div class="row"><input class="grow" maxlength="40" id="templateName" placeholder="Template name"><button id="storeTemplate">Save</button></div><div id="templates"></div>';
   $("#packApply").before(box);
+  templateType(draft, box, render);
   let items = [];
   try {
     const saved = JSON.parse(localStorage.motionTemplates || "[]");
@@ -356,6 +357,10 @@ function templateControls(draft, sync, render) {
     "len",
     "graphicMotion",
     "typeScale",
+    "graphicFont",
+    "graphicCaps",
+    "graphicSpacing",
+    "graphicShadow",
   ];
   function list() {
     $("#templates").replaceChildren();

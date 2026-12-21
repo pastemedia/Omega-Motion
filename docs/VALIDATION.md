@@ -190,3 +190,9 @@ These tests use Linux Chromium. Check real touch input, graphics performance, au
 Run tests/run.sh. tests/studio43.cjs generates a two-scene video and checks selection, separate project creation, source offsets and preservation of the original edit. It also verifies track timing and undo, project exchange, four distinct caption renders and horizontal fit of the highlights and track dialogs at 360 × 760.
 
 The 128 × 64 colour test compares WebGL 2 playback and CPU pixel output with wheel, curve and vibrance changes. The largest channel difference was 1 on a 0–255 scale in Linux Chromium. A simulated graphics failure exercised the CPU fallback. This checks output and does not measure graphics performance or verify hardware use on Windows or Android.
+
+## 4.4 preview
+
+Run tests/run.sh. tests/studio44.cjs checks the five desktop shortcut groups, persisted snap settings, beat and keyframe targets, frame rounding and bypass. Simulated frame intervals exercise quality reduction, recovery, pause and export exclusion. The test also saves and recalls a motion template, packs and reopens it, and exercises original and cleaned playback, WAV duration and undo at a 390 × 844 viewport.
+
+Linux Chromium tests do not measure perceived speech quality or sustained native device performance. Check speech intelligibility, timing, touch input and memory pressure on Windows and Android before production use.

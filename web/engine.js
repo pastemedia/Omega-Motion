@@ -431,10 +431,14 @@ function draw(preparedPlan) {
     }
   }
   if (routed) outputGraph(project.graph);
-  if (memorySaver() && !rendering && players.size > 4) {
+  if (
+    (memorySaver() || adaptivePreview.height < 540) &&
+    !rendering &&
+    players.size > 4
+  ) {
     const required = new Set(
       layers.flatMap((c) =>
-        plan.has(c) ? [plan.get(c).a.id, plan.get(c).b.id] : [c.id],
+        plan.get(c) ? [plan.get(c).a.id, plan.get(c).b.id] : [c.id],
       ),
     );
     for (const [id, p] of players) {
@@ -453,6 +457,7 @@ function draw(preparedPlan) {
 let frame;
 function tick() {
   if (!playing) return;
+  samplePlayback(performance.now());
   t = Math.min(end(), (performance.now() - origin) / 1000);
   if (!rendering && review.loop) {
     const [a, b] = reviewBounds(end());
@@ -470,6 +475,7 @@ function tick() {
 }
 function pause() {
   playing = false;
+  resetPreview();
   cancelAnimationFrame(frame);
   $("#play").innerHTML = icon("play");
   for (const p of players.values()) p.el.pause();

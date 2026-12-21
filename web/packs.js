@@ -74,6 +74,7 @@ function packClip(pack, kind, at, track = 2) {
 }
 function validPack(c) {
   return (
+    validType(c) &&
     c.kind === "text" &&
     Object.hasOwn(designPacks, c.pack) &&
     Object.hasOwn(packLengths, c.layout) &&
@@ -107,6 +108,7 @@ function paintPack(g, c, w, h, local) {
     g.fill();
   }
   function line(text, x, y, size, color, max, align = "center", small = false) {
+    g.save();
     g.textAlign = align;
     g.textBaseline = "middle";
     g.fillStyle = color;
@@ -115,8 +117,16 @@ function paintPack(g, c, w, h, local) {
       (small ? "600 " : c.pack === "Folio" ? "400 " : "800 ") +
       size * ((c.typeScale || 100) / 100) +
       "px " +
-      (small ? "Arial" : d.font);
-    g.fillText(text, x, y, max);
+      (graphicFonts[c.graphicFont] || (small ? "Arial" : d.font));
+    if (c.graphicSpacing)
+      g.letterSpacing = (size * c.graphicSpacing) / 100 + "px";
+    if (c.graphicShadow) {
+      g.shadowColor = "rgba(0,0,0," + c.graphicShadow / 100 + ")";
+      g.shadowBlur = size * 0.15;
+      g.shadowOffsetY = size * 0.06;
+    }
+    g.fillText(c.graphicCaps ? text.toUpperCase() : text, x, y, max);
+    g.restore();
   }
   g.save();
   g.translate(-w / 2, -h / 2);
@@ -480,6 +490,7 @@ function motionPacks(original = null) {
   };
   templateControls(draft, sync, request);
   function sync() {
+    syncType(draft);
     $("#packScale").value = draft.typeScale || 100;
     $("#packMotion").value = draft.graphicMotion || "Standard";
     kind.value = draft.layout;
@@ -606,6 +617,13 @@ function motionPacks(original = null) {
     item.layout = draft.layout;
     item.graphicMotion = draft.graphicMotion;
     item.typeScale = draft.typeScale;
+    for (const k of [
+      "graphicFont",
+      "graphicCaps",
+      "graphicSpacing",
+      "graphicShadow",
+    ])
+      item[k] = draft[k];
     item.text = draft.text;
     item.byline = draft.byline;
     item.color = draft.color;

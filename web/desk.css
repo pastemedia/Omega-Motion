@@ -1573,3 +1573,70 @@ body #inspector {
 #modal:has(#trackNames) .row {
   flex-wrap: wrap;
 }
+
+#workActions button svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+#workModes {
+  background:
+    linear-gradient(180deg, #ffffff08, transparent), var(--desk-raised);
+  box-shadow: inset 0 0 0 1px #9299ac24;
+}
+#workModes button[aria-pressed="true"] {
+  box-shadow:
+    0 2px 5px #0002,
+    inset 0 1px 0 #ffffff17;
+}
+#workActions button {
+  font-weight: 500;
+  transition: background-color 0.15s;
+}
+#workActions button:focus-visible,
+#workModes button:focus-visible {
+  outline: 2px solid var(--desk-accent);
+  outline-offset: -2px;
+}
+@container (max-width:570px) {
+  #workActions button svg {
+    display: none;
+  }
+}
+#snapOptions label:has([type="checkbox"]),
+#templateType label:has([type="checkbox"]),
+#modal:has(#voiceNote) label:has([type="checkbox"]) {
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 34px;
+}
+#snapOptions input[type="checkbox"],
+#templateType input[type="checkbox"],
+#voiceLow,
+#speechGate {
+  width: 18px;
+  flex: none;
+  height: 18px;
+}
+#voiceProgress {
+  width: 100%;
+  accent-color: var(--desk-accent);
+}
+#audition {
+  background: var(--desk-raised);
+  border-radius: 12px;
+  padding: 4px;
+}
+#audition button {
+  flex: 1;
+  min-height: 40px;
+  padding: 5px;
+}
+#templateType output {
+  min-width: 35px;
+}
+#commitVoice,
+#saveSnap {
+  margin-top: 12px;
+  min-height: 44px;
+}

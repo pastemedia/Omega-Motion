@@ -698,6 +698,7 @@ function timeline() {
     snap = !snap;
     timeline();
   }).classList.toggle("active", snap);
+  btn("snapPrefs", "Snap settings", snapStudio);
   btn(
     "plus",
     "Add track",
