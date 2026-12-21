@@ -38,6 +38,9 @@ const { chromium } = require("playwright"),
     await p.click('#sources button:text("Use proxy")');
     await p.screenshot({ path: "dist/MediaManager.png" });
     await p.click("#freeProxy");
+    await p.waitForFunction(() =>
+      project.assets.every((id) => !assets.get(id).preview),
+    );
     assert(!(await p.evaluate(() => assets.get(project.assets[0]).preview)));
     await p.click("#close");
     await p.evaluate(async () => {

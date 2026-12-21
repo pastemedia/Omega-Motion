@@ -5,12 +5,13 @@ const memorySaver = () =>
   localStorage.previewHeight === "270";
 const missingSources = () => project.assets.filter((id) => !assets.has(id));
 
-function setPreview(a, blob, height) {
+function setPreview(a, blob, height, redraw = true) {
   if (a.preview) URL.revokeObjectURL(a.preview.url);
   a.preview = blob
     ? { url: URL.createObjectURL(blob), height, bytes: blob.size }
     : null;
   a.proxy = a.preview?.url;
+  if (!redraw) return;
   disposePlayers();
   draw();
 }
@@ -59,7 +60,7 @@ function mediaManager() {
   pause();
   modal(
     "Media manager",
-    `<p>Preview copies last until you switch projects. Export uses originals. Relink a missing source to update all its cuts in this project.</p>
+    `<p>Previews are cached on this device. Clear them here to reclaim space. Export uses originals. Relink a missing source to update all its cuts in this project.</p>
   <div class="row"><select aria-label="Proxy height" id="proxyHeight"><option value="240">240p</option><option value="360" selected>360p</option><option value="540">540p</option><option value="720">720p</option></select>
   <button id="batchProxy" class="primary">Build missing proxies</button><button id="freeProxy">Clear all</button></div>
   <p id="mediaStatus" role="status"></p><section id="sources"></section>`,
@@ -96,6 +97,8 @@ function mediaManager() {
           "26",
         ]);
         if (!live() || assets.get(a.id) !== a) return;
+        await persistPreview(a, data, +height.value);
+        if (!live()) return;
         setPreview(a, data, +height.value);
       }
     });
@@ -108,10 +111,14 @@ function mediaManager() {
     batch.disabled = !todo.length;
     batch.onclick = () => build(todo);
     clear.disabled = todo.length === videos.length;
-    clear.onclick = () => {
-      for (const a of videos) if (a.preview) setPreview(a, null);
-      paint();
-    };
+    clear.onclick = () =>
+      run(async () => {
+        for (const a of videos)
+          if (a.preview) {
+            await clearCachedPreview(a);
+            setPreview(a, null);
+          }
+      });
     status.textContent =
       missingSources().length +
       " missing · " +
@@ -163,14 +170,19 @@ function mediaManager() {
           name.textContent += " · " + a.preview.height + "p";
           action(a.proxy ? "Use original" : "Use proxy", () => {
             a.proxy = a.proxy ? null : a.preview.url;
+            proxyRecord(a, "toggle").catch(() =>
+              toast("Could not save proxy preference"),
+            );
             disposePlayers();
             draw();
             paint();
           });
-          action("Clear", () => {
-            setPreview(a, null);
-            paint();
-          });
+          action("Clear", () =>
+            run(async () => {
+              await clearCachedPreview(a);
+              setPreview(a, null);
+            }),
+          );
         }
         action(a.preview ? "Rebuild" : "Build", () => build([a]));
       }
@@ -195,3 +207,72 @@ document.addEventListener("visibilitychange", () => {
   )
     draw();
 });
+
+// Proxies are disposable. Keep them separate from projects and originals.
+let proxyDatabase;
+async function proxyRecord(a, change) {
+  if (!proxyDatabase) {
+    const req = indexedDB.open("omega-motion-proxies", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("previews");
+    proxyDatabase = request(req);
+  }
+  const database = await proxyDatabase;
+  const tx = database.transaction(
+      "previews",
+      change ? "readwrite" : "readonly",
+    ),
+    cache = tx.objectStore("previews");
+  if (!change) return request(cache.get(a.id));
+  const done = new Promise((resolve, reject) => {
+    tx.oncomplete = resolve;
+    tx.onabort = () => reject(tx.error);
+  });
+  if (change === "delete") cache.delete(a.id);
+  else if (change === "toggle") {
+    const get = cache.get(a.id);
+    get.onsuccess = () => {
+      if (get.result) cache.put({ ...get.result, enabled: !!a.proxy }, a.id);
+    };
+  } else cache.put(change, a.id);
+  return done;
+}
+async function restorePreview(a) {
+  if (batchFrame || a.kind !== "video") return;
+  try {
+    const saved = await proxyRecord(a);
+    if (
+      saved &&
+      saved.size === a.file.size &&
+      saved.name === a.file.name &&
+      saved.modified === a.file.lastModified
+    ) {
+      setPreview(a, saved.data, saved.height, false);
+      if (!saved.enabled) a.proxy = null;
+    }
+  } catch {
+    /* The original remains available without local caching. */
+  }
+}
+async function persistPreview(a, data, height) {
+  try {
+    await proxyRecord(a, {
+      name: a.file.name,
+      size: a.file.size,
+      modified: a.file.lastModified,
+      height,
+      data,
+      enabled: true,
+    });
+  } catch {
+    await proxyRecord(a, "delete").catch(() => {});
+    toast("Cache unavailable. Preview only available this session.");
+  }
+}
+
+async function clearCachedPreview(a) {
+  try {
+    await proxyRecord(a, "delete");
+  } catch {
+    toast("Preview removed from memory. Unable to clear device storage.");
+  }
+}

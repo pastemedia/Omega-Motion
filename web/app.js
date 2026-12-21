@@ -147,7 +147,7 @@ async function activate(p) {
     const file = await request(store("media").get(id));
     if (file)
       try {
-        await loadAsset(file, id);
+        await restorePreview(await loadAsset(file, id));
       } catch {
         /* Offer relink for unplayable sources. */
       }

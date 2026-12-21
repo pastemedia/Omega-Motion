@@ -12,17 +12,20 @@ function sourceTime(c, local) {
     ? timelineCore.source_time(c.offset, local, c.speed, c.ramp || 0)
     : c.offset + local * (c.speed + (local * (c.ramp || 0)) / 2);
 }
-async function offlineSound(duration, solo) {
+async function offlineSound(duration, solo, raw = false) {
   const frames = Math.ceil(duration * 48000);
   if (frames > 48000 * 900)
     throw Error("Use shorter sections for offline export (15 min maximum)");
   const audio = new OfflineAudioContext(2, frames, 48000);
   const cache = new Map();
-  let bus = audio.destination;
+  const trim = audio.createGain();
+  trim.gain.value = 10 ** ((project.trimDb || 0) / 20);
+  trim.connect(audio.destination);
+  let bus = trim;
   if (project.mastering && project.mastering !== "Off") {
     bus = audio.createDynamicsCompressor();
     configureBus(bus, project.mastering);
-    bus.connect(audio.destination);
+    bus.connect(trim);
   }
   for (const c of project.clips) {
     if (
@@ -77,8 +80,9 @@ async function offlineSound(duration, solo) {
     src.start(start, c.offset);
     src.stop(stop);
   }
-  const b = await audio.startRendering(),
-    samples = new Int16Array(frames * 2);
+  const b = await audio.startRendering();
+  if (raw) return b;
+  const samples = new Int16Array(frames * 2);
   for (let ch = 0; ch < 2; ch++) {
     const data = b.getChannelData(ch);
     for (let i = 0; i < frames; i++)
@@ -177,36 +181,38 @@ async function offlineExport(height, fps, bitrate, report) {
       },
     });
     encoder.configure(config);
+    // The timeline is fixed for this render. Reuse the cut index across frames.
+    const joins = cutPairs().filter((pair) => pair.b.join);
+    const byId = new Map(project.clips.map((c) => [c.id, c]));
+    const videos = project.clips.filter(
+      (c) => c.kind === "video" && !project.mute.includes(c.track),
+    );
+    const upscaleClips = project.clips.filter((c) => c.superResolution);
+    const maxQueue = memorySaver() ? 1 : 5;
     for (let i = 0; i < count; i++) {
       if (!dialog.open) return;
       if (failed) throw failed;
       t = core.sample_time(i, fps);
-      const plan = cutPlan(t);
+      const plan = cutPlan(t, joins);
       for (const id of flowFrames.keys()) {
-        const c = project.clips.find((c) => c.id === id);
+        const c = byId.get(id);
         if (!c || (!plan.get(c) && (t < c.at || t >= c.at + c.len))) {
           flowFrames.delete(id);
           enhanced.delete(id);
         }
       }
       await Promise.all(
-        project.clips
-          .filter(
-            (c) =>
-              c.kind === "video" &&
-              (plan.get(c) || (t >= c.at && t < c.at + c.len)) &&
-              !project.mute.includes(c.track),
-          )
+        videos
+          .filter((c) => plan.get(c) || (t >= c.at && t < c.at + c.len))
           .map(resolveFrame),
       );
-      for (const c of project.clips)
+      for (const c of upscaleClips)
         if (
-          c.superResolution &&
           (plan.get(c) || (t >= c.at && t < c.at + c.len)) &&
           (c.kind === "video" || !enhanced.has(c.id))
         )
           enhanced.set(c.id, await upscale(media(c).el));
-      draw();
+      draw(plan);
       const image = new VideoFrame(canvas, {
         timestamp: Math.round(t * 1e6),
         duration: Math.round(1e6 / fps),
@@ -216,8 +222,16 @@ async function offlineExport(height, fps, bitrate, report) {
       } finally {
         image.close();
       }
-      while (encoder.encodeQueueSize > (memorySaver() ? 1 : 5) && !failed)
-        await wait(5);
+      while (encoder.encodeQueueSize > maxQueue && !failed)
+        await new Promise((resolve) => {
+          const ready = () => {
+            clearTimeout(timer);
+            encoder.removeEventListener("dequeue", ready);
+            resolve();
+          };
+          const timer = setTimeout(ready, 20);
+          encoder.addEventListener("dequeue", ready);
+        });
       if (i % 5 === 0) {
         $("#renderStatus").textContent = "Frame " + (i + 1) + " of " + count;
         $("#count").value = i / count;

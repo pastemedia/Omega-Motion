@@ -997,3 +997,57 @@ body #inspector {
 #modal #colourTabs {
   flex-wrap: wrap;
 }
+#sceneRows {
+  max-height: 38vh;
+  overflow: auto;
+}
+#sceneRows label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 7px;
+  border-bottom: 1px solid #8883;
+  font-variant-numeric: tabular-nums;
+}
+#sceneRows img {
+  width: 72px;
+  border-radius: 6px;
+}
+#sceneRows input {
+  width: 18px;
+}
+#easeSegment {
+  flex: 1;
+  min-width: 0;
+}
+#motionCurve .row {
+  flex-wrap: wrap;
+}
+#cutDesign summary {
+  cursor: pointer;
+  padding: 6px 0;
+  color: inherit;
+}
+#cutDesign input {
+  min-width: 0;
+}
+#cutLibrary:has(#cutDesign[open]) {
+  max-height: calc(100dvh - 24px) !important;
+}
+@media (max-width: 740px) {
+  #cutLayout:has(#cutDesign[open]) > section:first-child {
+    display: none;
+  }
+  #cutLayout:has(#cutDesign[open]) #cutPreview {
+    display: block;
+    height: clamp(80px, 16dvh, 150px);
+    object-fit: contain;
+  }
+  #cutLibrary:has(#cutDesign[open]) #cutBottom {
+    position: static;
+  }
+  #cutLibrary:has(#cutDesign[open]) label {
+    margin: 8px 0;
+  }
+}

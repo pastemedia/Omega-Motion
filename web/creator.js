@@ -155,6 +155,13 @@ function actions() {
     ["Isolate speech", () => denoise(true), "Audio", "music", ""],
     ["Clean speech", () => denoise(false), "Audio", "music", "denoise voice"],
     ["Extract audio", extract, "Audio", "music", ""],
+    [
+      "Loudness normalisation",
+      loudnessStudio,
+      "Audio",
+      "music",
+      "LUFS output normalize volume",
+    ],
     ["Remove pauses", silence, "Audio", "music", "silence AI gaps"],
     [
       "Caption studio",
@@ -351,8 +358,9 @@ async function processClip(mode) {
       type: "video/mp4",
     });
     if (mode === "proxy") {
+      await persistPreview(a, file, 360);
       setPreview(a, file, 360);
-      toast("360p preview for this session. Export uses the original.");
+      toast("360p preview ready. Export uses the original.");
     } else {
       const id = uid();
       await loadAsset(file, id);
@@ -385,74 +393,193 @@ function extract() {
 }
 async function scenes() {
   const c = current();
-  if (c?.kind !== "video" || c.freeze)
+  if (c?.kind !== "video" || c.freeze || !assets.has(c.asset))
     throw Error("Select a moving video clip");
+  pause();
+  modal(
+    "Find scenes",
+    '<p id="scanInfo" role="status">Loading offline face detector…</p><progress id="detect" max="1"></progress><div id="scanSettings"></div><section id="sceneRows"></section><button class="primary wide" disabled id="splitScenes">Apply selected cuts</button>',
+  );
+  const info = $("#scanInfo"),
+    rows = $("#sceneRows"),
+    progress = $("#detect"),
+    apply = $("#splitScenes");
+  const open = () => rows.isConnected && $("#modal").open && current() === c;
   const v = document.createElement("video"),
-    a = document.createElement("canvas");
+    pad = document.createElement("canvas"),
+    small = document.createElement("canvas");
   v.muted = true;
   v.playsInline = true;
   v.preload = "auto";
-  a.width = 48;
-  a.height = 27;
-  const g = a.getContext("2d", { willReadFrequently: true });
-  modal("Finding scene changes", '<progress id="detect" max="1"></progress>');
+  v.src = assets.get(c.asset).url;
+  small.width = 48;
+  small.height = 27;
+  const g = small.getContext("2d", { willReadFrequently: true });
+  const samples = [];
+  let ai = true;
   try {
-    await new Promise((ok, no) => {
-      v.onloadeddata = ok;
-      v.onerror = no;
-      v.src = assets.get(c.asset).url;
-    });
-    let previous;
-    const marks = [0];
-    for (let local = 0; local < c.len; local += 0.2) {
-      if (!$("#modal").open) return;
-      $("#detect").value = local / c.len;
-      const target = sourceTime(c, local);
-      if (Math.abs(target - v.currentTime) > 0.002)
-        await new Promise((ok, no) => {
-          v.onseeked = ok;
-          v.onerror = no;
-          v.currentTime = target;
-        });
+    try {
+      await preparePrivacy({ faces: true });
+    } catch {
+      ai = false;
+    }
+    if (!open()) return;
+    info.textContent = ai
+      ? "Comparing colour and face changes…"
+      : "Face model unavailable. Comparing colours…";
+    const step = Math.max(0.2, c.len / 1800);
+    let previous, lastFace;
+    for (let i = 0; i * step < c.len; i++) {
+      if (!open()) return;
+      const time = i * step,
+        limit = performance.now() + 8000;
+      while (!v.readyState && !v.error && open() && performance.now() < limit)
+        await wait(10);
+      if (!open()) return;
+      if (!v.readyState) throw Error("Unable to read this video");
+      v.currentTime = clamp(
+        sourceTime(c, time),
+        0,
+        Math.max(0, v.duration - 0.001),
+      );
+      while (
+        (v.seeking || v.readyState < 2) &&
+        open() &&
+        performance.now() < limit
+      )
+        await wait(5);
+      if (!open()) return;
+      if (v.seeking || v.readyState < 2)
+        throw Error("Cannot seek to " + fmt(time));
+      progress.value = time / c.len;
+      if (!i) {
+        pad.width = Math.round(320 * Math.min(1, v.videoWidth / v.videoHeight));
+        pad.height = Math.round(
+          320 * Math.min(1, v.videoHeight / v.videoWidth),
+        );
+      }
+      pad.getContext("2d").drawImage(v, 0, 0, pad.width, pad.height);
       g.drawImage(v, 0, 0, 48, 27);
       const image = g.getImageData(0, 0, 48, 27).data;
+      let face;
+      if (ai)
+        try {
+          face = findFace(pad);
+        } catch {
+          ai = false;
+        }
       if (previous) {
-        let diff = 0;
-        for (let i = 0; i < image.length; i += 4)
-          diff += Math.abs(image[i + 1] - previous[i + 1]);
-        if (
-          diff / 1296 > 42 &&
-          local - marks.at(-1) > 0.45 &&
-          local < c.len - 0.25
-        )
-          marks.push(local);
+        let sum = 0;
+        for (let k = 0; k < image.length; k += 4)
+          for (let ch = 0; ch < 3; ch++)
+            sum += Math.abs(image[k + ch] - previous[k + ch]);
+        const change = sum / (48 * 27 * 3);
+        const subject =
+          ai &&
+          (!!face !== !!lastFace ||
+            (face &&
+              Math.hypot(face.x - lastFace.x, face.y - lastFace.y) > 30));
+        const score = change + (subject && change > 10 ? 23 : 0);
+        if (score >= 15 && time < c.len - 0.1)
+          samples.push({
+            time,
+            score,
+            subject,
+            thumb: small.toDataURL("image/jpeg"),
+          });
       }
       previous = image;
+      lastFace = face;
     }
-    if (marks.length === 1) return toast("No cuts detected");
-    const clips = marks.map((a, i) => {
-      const part = {
-        ...structuredClone(c),
-        id: uid(),
-        at: c.at + a,
-        offset: sourceTime(c, a),
-        speed: clipRate(c, a),
-        ...rateSlice(c, a, marks[i + 1] ?? c.len),
-        len: (marks[i + 1] ?? c.len) - a,
-      };
-      part.keyframes.forEach((k) => (k.time -= a));
-      return part;
-    });
-    edit(() => {
-      project.clips.splice(project.clips.indexOf(c), 1, ...clips);
-      selected = clips[0].id;
-    });
-    toast(clips.length + " scenes");
+    progress.value = 1;
+    const slider = rhythmSlider(
+      $("#scanSettings"),
+      "sceneSensitivity",
+      "Sensitivity",
+      0,
+      100,
+      1,
+      60,
+      render,
+    );
+    function render() {
+      rows.replaceChildren();
+      const choices = [];
+      for (const sample of samples) {
+        if (
+          sample.score < 85 - 0.7 * slider.value ||
+          sample.time - (choices.at(-1)?.time ?? -1) < 0.4 - 1e-6
+        )
+          continue;
+        const label = document.createElement("label"),
+          check = document.createElement("input"),
+          img = new Image();
+        img.src = sample.thumb;
+        img.alt = "";
+        check.type = "checkbox";
+        check.checked = true;
+        label.append(
+          check,
+          img,
+          document.createTextNode(
+            fmt(c.at + sample.time) +
+              (sample.subject ? " · Face change" : " · Colour change"),
+          ),
+        );
+        rows.append(label);
+        choices.push({ ...sample, check });
+        check.onchange = update;
+      }
+      function update() {
+        const marks = choices.filter((s) => s.check.checked).map((s) => s.time);
+        info.textContent =
+          (ai ? "Offline AI + colour" : "Colour only") +
+          " · " +
+          marks.length +
+          (marks.length === 1 ? " cut selected · " : " cuts selected · ") +
+          step.toFixed(2) +
+          " s sampling";
+        apply.disabled = !marks.length;
+        apply.onclick = () => {
+          if (open() && marks.length) {
+            splitScenesAt(c, [0, ...marks]);
+            $("#modal").close();
+          }
+        };
+      }
+      update();
+    }
+    render();
+  } catch (e) {
+    info.textContent = e.message;
   } finally {
     v.removeAttribute("src");
     v.load();
-    $("#modal").close();
   }
+}
+function splitScenesAt(c, marks) {
+  const clips = marks.map((a, i) => {
+    const part = {
+      ...structuredClone(c),
+      id: uid(),
+      at: c.at + a,
+      offset: sourceTime(c, a),
+      speed: clipRate(c, a),
+      ...rateSlice(c, a, marks[i + 1] ?? c.len),
+      len: (marks[i + 1] ?? c.len) - a,
+    };
+    if (i) {
+      delete part.join;
+      part.transition = "None";
+    }
+    part.keyframes.forEach((k) => (k.time -= a));
+    return part;
+  });
+  edit(() => {
+    project.clips.splice(project.clips.indexOf(c), 1, ...clips);
+    selected = clips[0].id;
+  });
+  toast(clips.length + " scenes");
 }
 function soundAsset(name) {
   const duration = name === "Drift" ? 12 : name === "Rise" ? 2 : 0.65,

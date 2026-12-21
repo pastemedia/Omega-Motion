@@ -56,6 +56,8 @@ function scopes(pixels, g) {
 }
 let scopeMode = 0;
 const masteringBus = ac.createDynamicsCompressor();
+const outputTrim = ac.createGain();
+outputTrim.connect(meter);
 let activeBus = "";
 function configureBus(node, name) {
   const [threshold, ratio, attack, release] =
@@ -71,15 +73,16 @@ function configureBus(node, name) {
   node.knee.value = name === "Limit" ? 0 : 8;
 }
 function syncMaster() {
+  outputTrim.gain.value = 10 ** ((project.trimDb || 0) / 20);
   const name = project.mastering || "Off";
   if (activeBus === name) return;
   activeBus = name;
   mix.disconnect();
   masteringBus.disconnect();
-  if (name === "Off") mix.connect(meter);
+  if (name === "Off") mix.connect(outputTrim);
   else {
     configureBus(masteringBus, name);
-    mix.connect(masteringBus).connect(meter);
+    mix.connect(masteringBus).connect(outputTrim);
   }
 }
 function matchAudio(a, b) {

@@ -100,6 +100,8 @@ async function unpack(file) {
     throw Error("Unsupported project");
   if (
     !Number.isFinite(p.master) ||
+    (p.trimDb !== undefined &&
+      (!Number.isFinite(p.trimDb) || p.trimDb < -96 || p.trimDb > 24)) ||
     typeof p.name !== "string" ||
     !Array.isArray(p.tracks) ||
     p.tracks.length < 4 ||
@@ -250,6 +252,10 @@ async function unpack(file) {
     if (
       c.keyframes.some(
         (f) =>
+          (f.ease !== undefined &&
+            (!Array.isArray(f.ease) ||
+              f.ease.length !== 2 ||
+              !f.ease.every((v) => Number.isFinite(v) && v >= 0 && v <= 1))) ||
           !["time", "x", "y", "angle", "scale", "opacity"].every((k) =>
             Number.isFinite(f[k]),
           ),
@@ -352,7 +358,7 @@ function audioPanel(s) {
   s.innerHTML =
     '<h2>Audio mixer</h2><label>Master<input id="master" type="range" min="0" max="150" value="' +
     project.master +
-    '"></label><progress max="1" value="0" id="level"></progress><h3>Channels</h3><div id="channels"></div><button id="normalize" class="wide">Normalize selected audio</button><button class="wide" id="beats">Detect beats</button><p>Adjust clip volume, bass, treble and pan in Studio.</p>';
+    '"></label><progress max="1" value="0" id="level"></progress><button id="lufs" class="wide">Loudness normalisation</button><h3>Channels</h3><div id="channels"></div><button id="normalize" class="wide">Normalize selected audio</button><button class="wide" id="beats">Detect beats</button><p>Adjust clip volume, bass, treble and pan in Studio.</p>';
   s.insertAdjacentHTML(
     "afterbegin",
     '<label>Mastering<select id="mastering"><option>Off</option><option>Dialogue</option><option>Music</option><option>Limit</option></select></label>',
@@ -397,6 +403,7 @@ function audioPanel(s) {
     b.onclick = () => importFiles([soundAsset(name)]);
     $("#sounds").append(b);
   }
+  $("#lufs").onclick = loudnessStudio;
   $("#normalize").onclick = () => audioAnalysis(false);
   $("#beats").onclick = () => audioAnalysis(true);
 }

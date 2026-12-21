@@ -119,6 +119,10 @@ function numericKeys() {
         field.value = key[name];
         c.keyframes.sort((a, b) => a.time - b.time);
         summary.textContent = fmt(key.time);
+        if (name === "time") {
+          $("#motionCurve").remove();
+          curvePanel(c);
+        }
         t = c.at + key.time;
         refresh();
       };
@@ -133,6 +137,10 @@ function numericKeys() {
       group.remove();
       refresh();
       if (!c.keyframes.length) $("#modal").close();
+      else {
+        $("#motionCurve").remove();
+        curvePanel(c);
+      }
     };
     group.append(button);
   }

@@ -142,3 +142,11 @@ At 390 × 844 with low-memory mode enabled, seeking through 14 consecutive clips
 2. Play angles for 20 seconds, switch ten times and apply. Grade one shot in Mixer. Queue a 540p MP4 and continue editing. Pause at a checkpoint, change the project name and resume. Check the saved video for accurate cuts, colour and uninterrupted audio.
 3. On Android, record `adb shell dumpsys meminfo studio.omegamotion.editor` before and after five home/resume cycles while paused. Confirm the preview and sound resume. Repeat with a render active, noting any suspension. On Windows, record browser task manager memory and CPU for the editor tab.
 4. Clear proxies, save a pack, close the app and reopen the pack. Check source resolution, grades and cut times. Repeat three times. Record peak memory, export duration, lost edits, crashes and any audible sync drift.
+
+## 3.7 preview
+
+Run `bash tests/run.sh` in the Linux test environment. The new `tests/finish37.cjs` creates two seconds of red and blue footage and a 1 kHz tone with a gap. Chromium found one cut at 1.00 seconds and one pause. The model loaded for this synthetic test. This checks the colour boundary and does not establish accuracy on faces or real footage.
+
+The stereo mix measured −22.3 LUFS before normalisation. FFmpeg's ebur128 filter independently measured −16.006 LUFS on the normalised PCM for a −16 LUFS target. This test does not measure intersample peaks or AAC loudness.
+
+The test reloads a cached proxy, checks the original URL in render mode, verifies interval easing against a linear neighbour, and round-trips transition motion, interval controls and output trim through a portable pack. At 390 × 844 the transition preview was visible and controls cleared the Apply bar. This is Chromium viewport coverage. Physical Android and Windows checks remain pending.

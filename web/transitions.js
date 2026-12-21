@@ -15,7 +15,14 @@ function validJoin(j) {
     cutEases.includes(j.ease) &&
     Number.isFinite(j.duration) &&
     j.duration >= 0.1 &&
-    j.duration <= 4
+    j.duration <= 4 &&
+    (j.design === undefined ||
+      (Array.isArray(j.design) &&
+        j.design.length === 3 &&
+        j.design.every(
+          (x, i) =>
+            Number.isFinite(x) && Math.abs(x) <= 100 && (i !== 0 || x >= 0),
+        )))
   );
 }
 function cutPairs() {
@@ -44,10 +51,10 @@ function cutEase(x, ease) {
 }
 // Only the incoming clip owns a join. Bound each half to half a clip so
 // consecutive transitions never require three simultaneous sources.
-function cutPlan(time) {
+function cutPlan(time, pairs) {
   const plan = new Map();
-  if (!project.clips.some((c) => c.join)) return plan;
-  for (const { a, b } of cutPairs()) {
+  if (!pairs && !project.clips.some((c) => c.join)) return plan;
+  for (const { a, b } of pairs || cutPairs()) {
     if (!b.join) continue;
     // Keep the old entrance dormant only while this cut exists.
     if (!plan.has(b)) plan.set(b, null);
@@ -156,9 +163,21 @@ function paintJoin(g, a, b, style, p) {
   }
   g.restore();
 }
+function designedJoin(g, a, b, join, p) {
+  if (!join.design || p <= 0 || p >= 1)
+    return paintJoin(g, a, b, join.style, p);
+  const [zoom, x, y] = join.design;
+  const amount = (zoom / 100) * Math.sin(Math.PI * p),
+    { width: w, height: h } = g.canvas;
+  g.save();
+  g.translate(-w * amount * (0.5 + x / 200), -h * amount * (0.5 + y / 200));
+  g.scale(1 + amount, 1 + amount);
+  paintJoin(g, a, b, join.style, p);
+  g.restore();
+}
 function drawCut(g, pair, w, h) {
   const result = cutLayer(2, w, h);
-  paintJoin(result, cutPads[0], cutPads[1], pair.style, pair.progress);
+  designedJoin(result, cutPads[0], cutPads[1], pair.b.join, pair.progress);
   g.drawImage(result.canvas, 0, 0);
 }
 symbols.cutIcon =
@@ -211,7 +230,7 @@ function transitionLibrary(incoming) {
   <section><canvas id="cutPreview" width="420" height="224" aria-label="Transition preview"></canvas>
   <div class="row"><strong class="grow" id="cutName"></strong><button id="cutPlay">Pause</button></div>
   <label>Duration<input type="range" id="cutDuration" step=".05" min=".1" max="4"><output id="cutSeconds"></output></label>
-  <label>Easing<select id="cutEase"></select></label>
+  <label>Easing<select id="cutEase"></select></label><details id="cutDesign"><summary>Motion designer</summary></details>
   <div class="row"><input id="presetName" class="grow" maxlength="32" placeholder="Preset name" aria-label="Preset name"><button id="storeCut">Save preset</button></div>
   <div class="row"><select id="savedCuts" class="grow" aria-label="Saved presets"></select><button id="deleteCut">Delete</button></div>
   </section></div>
@@ -353,7 +372,27 @@ function transitionLibrary(incoming) {
     playingThumbs = !playingThumbs;
     update();
   };
+  const designControls = ["Zoom pulse", "Focus X", "Focus Y"].map((name, i) =>
+    rhythmSlider(
+      $("#cutDesign"),
+      "design" + i,
+      name,
+      i ? -100 : 0,
+      100,
+      1,
+      0,
+      () => {
+        draft.design = designControls.map((field) => +field.value);
+        if (!draft.design.some(Boolean)) delete draft.design;
+        paint(0.5);
+      },
+    ),
+  );
   function update() {
+    designControls.forEach((field, i) => {
+      field.value = draft.design?.[i] || 0;
+      field.nextElementSibling.textContent = field.value;
+    });
     duration.value = draft.duration;
     ease.value = draft.ease;
     $("#cutName").textContent = draft.style;
@@ -473,7 +512,7 @@ function transitionLibrary(incoming) {
     }
     const g = $("#cutPreview").getContext("2d");
     g.clearRect(0, 0, 420, 224);
-    paintJoin(g, a, b, draft.style, cutEase(f, draft.ease));
+    designedJoin(g, a, b, draft, cutEase(f, draft.ease));
   }
   function tickCuts(now) {
     if (!dialog.isConnected) return;

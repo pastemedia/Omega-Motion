@@ -78,7 +78,7 @@ async function silence() {
     throw Error("Select a video or audio clip");
   modal(
     "Remove pauses",
-    '<p id="voiceStatus">Reading audio…</p><div id="gapControls"></div><button id="protectWords" class="wide">Protect spoken words · Offline AI</button><p id="gapTotal"></p><div id="gapList"></div><p>Checked ranges will be removed. Later clips on this track move earlier. Review captions and other tracks separately.</p><button id="removeGaps" class="primary wide" disabled>Apply cuts</button>',
+    '<p id="voiceStatus">Reading audio…</p><button id="calibrate" class="wide" disabled>Auto threshold</button><div id="gapControls"></div><button id="protectWords" class="wide">Protect spoken words · Offline AI</button><p id="gapTotal"></p><div id="gapList"></div><p>Checked ranges will be removed. Later clips on this track move earlier. Review captions and other tracks separately.</p><button id="removeGaps" class="primary wide" disabled>Apply cuts</button>',
   );
   const panel = $("#gapControls"),
     info = $("#voiceStatus"),
@@ -129,6 +129,19 @@ async function silence() {
     0.1,
     render,
   );
+  const auto = $("#calibrate");
+  auto.disabled = false;
+  auto.onclick = () => {
+    const db = suggestThreshold(pcm);
+    if (db === null) {
+      info.textContent =
+        "No clear separation between quiet and loud passages. Adjust manually.";
+      return;
+    }
+    threshold.value = db;
+    threshold.oninput();
+    info.textContent = "Suggested " + db + " dB · Review the checked ranges";
+  };
   function render() {
     const gaps = quietGaps(
       pcm,

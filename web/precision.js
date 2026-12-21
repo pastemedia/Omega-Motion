@@ -74,7 +74,7 @@ function curvePanel(c) {
   const box = document.createElement("section");
   box.id = "motionCurve";
   box.innerHTML =
-    '<label>Clip easing<select id="easeStyle"><option>Linear</option><option>Ease in</option><option>Ease out</option><option>Ease both</option><option>Custom</option></select></label><svg viewBox="0 0 300 138" aria-label="Motion progress over time"><path d="M15 12H285V126H15Z M15 69H285 M150 12V126" stroke="currentColor" opacity=".2" fill="none"/><path id="tangents" stroke="#afa9de" stroke-dasharray="4 4" fill="none"/><path id="easingPath" stroke="#509bff" stroke-width="3" fill="none"/><circle cx="105" r="8" fill="#edab5b"/><circle cx="195" r="8" fill="#ba87ff"/></svg><small>Drag either handle vertically. This curve applies between all keys on this clip.</small>';
+    '<label>Easing<select id="easeStyle"><option>Linear</option><option>Ease in</option><option>Ease out</option><option>Ease both</option><option>Custom</option></select></label><svg viewBox="0 0 300 138" aria-label="Motion progress over time"><path d="M15 12H285V126H15Z M15 69H285 M150 12V126" stroke="currentColor" opacity=".2" fill="none"/><path id="tangents" stroke="#afa9de" stroke-dasharray="4 4" fill="none"/><path id="easingPath" stroke="#509bff" stroke-width="3" fill="none"/><circle cx="105" r="8" fill="#edab5b"/><circle cx="195" r="8" fill="#ba87ff"/></svg><small>Drag either handle vertically. This curve applies between all keys on this clip.</small>';
   $("#keyList").before(box);
   const style = $("#easeStyle"),
     svg = box.querySelector("svg");
@@ -85,6 +85,40 @@ function curvePanel(c) {
     "Ease both": [0, 1],
   };
   let values = c.smooth ? [...(c.curve || [0, 1])] : presets.Linear.slice();
+  const segment = document.createElement("select");
+  segment.id = "easeSegment";
+  segment.setAttribute("aria-label", "Keyframe interval");
+  segment.add(new Option("Clip default", ""));
+  c.keyframes
+    .slice(0, -1)
+    .forEach((k, i) =>
+      segment.add(
+        new Option(fmt(k.time) + " → " + fmt(c.keyframes[i + 1].time), i),
+      ),
+    );
+  const reset = document.createElement("button");
+  reset.textContent = "Use clip default";
+  reset.disabled = true;
+  const row = document.createElement("div");
+  row.className = "row";
+  row.append(segment, reset);
+  box.prepend(row);
+  const key = () => (segment.value === "" ? null : c.keyframes[+segment.value]);
+  segment.onchange = () => {
+    reset.disabled = !key();
+    values = [
+      ...(key()?.ease || (c.smooth ? c.curve || [0, 1] : presets.Linear)),
+    ];
+    paint();
+  };
+  reset.onclick = () => {
+    checkpoint();
+    delete key().ease;
+    segment.onchange();
+    refresh();
+  };
+  box.querySelector("small").textContent =
+    "Drag the handles to change motion progress. Interval curves override the clip default.";
   const knobs = [...svg.querySelectorAll("circle")];
   const sliders = knobs.map((node, i) => {
     const label = document.createElement("label");
@@ -134,8 +168,11 @@ function curvePanel(c) {
   }
   function commit() {
     checkpoint();
-    c.smooth = style.value !== "Linear";
-    c.curve = values.slice();
+    if (key()) key().ease = values.slice();
+    else {
+      c.smooth = style.value !== "Linear";
+      c.curve = values.slice();
+    }
     refresh();
   }
   style.onchange = () => {

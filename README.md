@@ -1,15 +1,27 @@
-# Omega Motion 3.6.0-preview.1 • developer preview
+# Omega Motion 3.7.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.6.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.7.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
 
+## 3.7 • Scene review, motion and loudness
+
+- **Find scenes** suggests cuts from RGB changes and offline face detection. Adjust sensitivity, inspect thumbnails and deselect false positives before applying. It samples every 0.2 seconds or more on long clips, up to 1,800 samples. Rapid cuts may be missed. Colour-only detection is available when the face model cannot load.
+- **Remove pauses → Auto threshold** estimates a threshold from quiet and loud 20 ms windows. Review checked ranges, adjust duration and padding or protect recognised speech before cutting. If levels are too similar, use the manual slider.
+- **Keyframe editor** lets you select an interval and drag its easing handles. Each override follows the starting key. Use clip default restores the shared curve for that interval.
+- **Transitions → Motion designer** adds an animated zoom pulse with adjustable horizontal and vertical focus to any transition. The effect follows the chosen easing and is saved with your preset and project. Collapse the designer on phones to return to the style grid.
+- **Loudness normalisation** measures the stereo mix with K weighting and gated integration. Choose −14, −16 or −23 LUFS, check the estimated result and apply a fixed output trim. Boost is capped at 24 dB and estimated sample peaks at −1 dBFS. This does not guarantee encoded true peaks. Measure again after edits.
+- **Media manager** caches previews and source preferences on this device across project reopenings. Cached previews are disposable and excluded from portable packs. Clear one or all project proxies to reclaim space. Export uses the originals.
+- **Offline export** builds the transition index once per job, shares the frame plan between source seeking and drawing, and responds to encoder queue events. Performance depends on media, hardware and effects.
+
+[Scene review](docs/SceneReview.png) · [Interval graph](docs/Intervals.png) · [Motion designer](docs/Designer37.png) · [Phone](docs/Designer37Phone.png) · [Loudness](docs/Loudness.png)
+
 ## 3.6 • Media management and live camera cuts
 
-- **Media manager** builds proxies sequentially at 240p, 360p, 540p or 720p. Open Media after importing clips, choose a height and build one or all missing previews. Switch between proxy and original, rebuild or clear copies. The size shown is compressed proxy data. Copies last until you leave the project. Exports use originals.
+- **Media manager** builds proxies sequentially at 240p, 360p, 540p or 720p. Open Media after importing clips, choose a height and build one or all missing previews. Switch between proxy and original, rebuild or clear copies. The size shown is compressed proxy data. From 3.7 onward, copies can persist on this device. Exports use originals.
 - **Relink** replaces a missing or unreadable file across its cuts in the current project. Choose the original take. The editor checks media type and duration but cannot verify take identity. Review the result before saving a portable pack. Earlier recovery snapshots and queued jobs keep their own source references.
 - **Background renders** use the edit captured at queue time. Choose Export → Queue MP4 → Continue editing. The progress button reopens the queue. Pause at a frame checkpoint or resume. Encoding yields more time to playback while you edit. Keep the app open and save finished files before closing. Switching away on mobile may suspend rendering.
 - **Switch camera** plays a muted preview through the overlap. Tap angles or use 1–9 to mark cuts and Space to pause. Scrub to refine the edit, then apply. Audio continues on the original tracks. Preview frame updates depend on decoder speed.

@@ -95,7 +95,8 @@ function motion(c, local) {
   const a = keys[Math.max(0, lo - 1)],
     b = keys[lo] || a;
   let f = a === b ? 0 : clamp((local - a.time) / (b.time - a.time), 0, 1);
-  if (c.smooth) f = bezier(c, f);
+  if (a.ease) f = bezier({ curve: a.ease }, f);
+  else if (c.smooth) f = bezier(c, f);
   const m = { ...c };
   for (const k of ["x", "y", "scale", "angle", "opacity"])
     m[k] = a[k] + (b[k] - a[k]) * f;
@@ -190,7 +191,7 @@ function scene(g, w, h, k, time) {
     g.fillRect(x, y, 1.6, 1.6);
   }
 }
-function draw() {
+function draw(preparedPlan) {
   if (!project) return;
   const w = canvas.width,
     h = canvas.height;
@@ -205,7 +206,7 @@ function draw() {
   g.fillRect(0, 0, w, h);
   mix.gain.value = project.master / 100;
   const live = new Set(),
-    plan = cutPlan(t);
+    plan = preparedPlan instanceof Map ? preparedPlan : cutPlan(t);
   const layers = project.clips
     .filter((c) => plan.has(c) || (t >= c.at && t < c.at + c.len))
     .sort((a, b) => a.track - b.track);
