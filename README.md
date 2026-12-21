@@ -1,11 +1,21 @@
-# Omega Motion 4.7.0-preview.1 • developer preview
+# Omega Motion 4.8.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.7.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.8.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Workspace44.png)
+
+## 4.8 • Creative effects and kinetic titles
+
+- **Edit → Transitions → Lens** adds Rack focus, Gate slide, Split zoom and Solar flare. Try the animated thumbnails, adjust duration and easing, then apply to a cut between adjacent visual clips. The library now has 28 transitions.
+- **Colour → Effects** adds Soft bloom, Zoom echo, Analogue and Light leak. Set strength and cycle time, with accent colour for Analogue and Light leak. One effect can be applied per scene, video or image. Reopen the tool to replace or remove it.
+- **Titles → Kinetic type** creates a single-line title with a staggered word animation. Choose Word lift, Bounce, Fan out or Spotlight. Select a kinetic title to edit it. Short phrases work best.
+- **Presets** save the style, strength, timing and accent on this device. Type and effect presets are separate. Loading a preset preserves your words. Pack includes applied styles, so the project travels without the preset library.
+- **Live preview** lets you pause, scrub and compare with Original before applying. Titles use sample artwork. Effects animate on a scene or a still source frame before grading. Privacy-protected clips use sample artwork. Review playback on the timeline for the full composite.
+
+[Watch the 16-second preview](docs/Creative48.mp4) · [Effects](docs/Effects48.png) · [Kinetic type](docs/Type48.png) · [Phone layout](docs/TypePhone48.png)
 
 ## 4.7 • Playback and rendering performance
 

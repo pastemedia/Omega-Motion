@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 const cutStyles = {
+  Lens: ["Rack focus", "Gate slide", "Split zoom", "Solar flare"],
   Blend: ["Dissolve", "Dip to black", "Flash", "Zoom blend"],
   Push: ["Push left", "Push right", "Push up", "Push down"],
   Wipe: ["Sweep", "Diagonal", "Iris", "Diamond"],
@@ -94,7 +95,9 @@ function paintJoin(g, a, b, style, p) {
   const place = (img, x = 0, y = 0) => g.drawImage(img, x, y, w, h);
   if (p <= 0 || p >= 1) return place(p <= 0 ? a : b);
   g.save();
-  if (cutStyles.Cinema.includes(style)) cinemaJoin(g, a, b, style, p, w, h);
+  if (cutStyles.Lens.includes(style)) lensJoin(g, a, b, style, p, w, h);
+  else if (cutStyles.Cinema.includes(style))
+    cinemaJoin(g, a, b, style, p, w, h);
   else if (cutStyles.Optics.includes(style))
     opticalJoin(g, a, b, style, p, w, h);
   else if (style === "Dissolve" || style === "Zoom blend") {

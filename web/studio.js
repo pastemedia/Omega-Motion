@@ -189,6 +189,12 @@ async function unpack(file) {
       throw Error("Invalid interpolation rate");
     if (c.soundShape !== undefined && !validSoundShape(c.soundShape))
       throw Error("Invalid equaliser settings");
+    if (
+      c.motionStyle !== undefined &&
+      (!(c.kind === "text" || visualClip(c)) ||
+        !validMotionStyle(c.motionStyle, c.kind === "text"))
+    )
+      throw Error("Invalid motion style");
     if (!validLanguages(c)) throw Error("Invalid subtitle languages");
     if (c.chroma && !validKey(c.chroma)) throw Error("Invalid chroma key");
     if (c.graphic === "Motion" && !validPack(c))
@@ -771,6 +777,7 @@ async function record(res, fps, mimeType, videoBitsPerSecond) {
     pause();
     capture?.getTracks().forEach((x) => x.stop());
     $("#modal").close();
+    effectPads.length = 0;
     rendering = false;
     document.body.classList.remove("rendering");
     disposePlayers();

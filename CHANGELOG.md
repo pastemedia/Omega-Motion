@@ -307,3 +307,11 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **Playback and offline export** build a timeline index once per session. Each frame looks up the clips it needs, including both sides of a transition. Overlapping layers keep their original track and stacking order.
 - **Memory use** on long edits is more predictable. Preview and offline rendering release idle players above eight, or four on Android and in reduced-memory modes. Active layers stay loaded even when they exceed the limit. Offline rendering also discards unused optical-flow and upscaled frames. Real-time recording still preloads its media.
 - **Playback stability** improvements prevent duplicate play requests and slow retries after a playback failure. Hiding the editor pauses preview to keep the playhead from jumping ahead. Press Play when you return. Export jobs are exempt from this pause.
+
+## 4.8 • Creative effects and kinetic titles
+
+- **Edit → Transitions → Lens** adds Rack focus, Gate slide, Split zoom and Solar flare. Try the animated thumbnails, adjust duration and easing, then apply to a cut between adjacent visual clips. The library now has 28 transitions.
+- **Colour → Effects** adds Soft bloom, Zoom echo, Analogue and Light leak. Set strength and cycle time, with accent colour for Analogue and Light leak. One effect can be applied per scene, video or image. Reopen the tool to replace or remove it.
+- **Titles → Kinetic type** creates a single-line title with a staggered word animation. Choose Word lift, Bounce, Fan out or Spotlight. Select a kinetic title to edit it. Short phrases work best.
+- **Presets** save the style, strength, timing and accent on this device. Type and effect presets are separate. Loading a preset preserves your words. Pack includes applied styles, so the project travels without the preset library.
+- **Live preview** lets you pause, scrub and compare with Original before applying. Titles use sample artwork. Effects animate on a scene or a still source frame before grading. Privacy-protected clips use sample artwork. Review playback on the timeline for the full composite.

@@ -18,7 +18,7 @@ const { chromium } = require("playwright"),
     await p.click(".welcome button");
     const open = () => p.click('#tools [aria-label="Transitions"]');
     await open();
-    assert.equal(await p.locator("#cutGrid button").count(), 24);
+    assert.equal(await p.locator("#cutGrid button").count(), 28);
     assert.equal(await p.locator(".cutPoint").count(), 2);
     await p.click("#cutPlay");
     await p.screenshot({ path: "dist/Transitions.png" });
@@ -27,7 +27,7 @@ const { chromium } = require("playwright"),
         () =>
           new Set(all("#cutGrid canvas").map((pad) => pad.toDataURL())).size,
       ),
-      24,
+      28,
     );
     await p.click('#cutTabs button:text("Wipe")');
     assert.equal(await p.locator("#cutGrid button").count(), 4);

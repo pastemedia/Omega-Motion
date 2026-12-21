@@ -356,10 +356,18 @@ function draw(preparedPlan, preparedLayers) {
       }
       if (c.kind === "scene") {
         g.translate(-w / 2, -h / 2);
-        if (c.colour) g.drawImage(colourPass(null, c, w, h, local), 0, 0);
+        if (c.motionStyle) {
+          const source = c.colour
+            ? colourPass(null, c, w, h, local)
+            : sceneSource(c, w, h, local);
+          g.drawImage(stylizeFrame(source, w, h, c.motionStyle, local), 0, 0);
+        } else if (c.colour)
+          g.drawImage(colourPass(null, c, w, h, local), 0, 0);
         else scene(g, w, h, c.scene, local);
       }
-      if (c.kind === "text" && c.titleDesign) paintTitle(g, c, w, h, local);
+      if (c.kind === "text" && c.motionStyle) paintKinetic(g, c, w, h, local);
+      else if (c.kind === "text" && c.titleDesign)
+        paintTitle(g, c, w, h, local);
       else if (c.graphic === "Motion") paintPack(g, c, w, h, local);
       else if (c.kind === "text" && c.subtitle) paintCaption(g, c, w, h, local);
       else if (c.kind === "text") {
@@ -424,7 +432,7 @@ function draw(preparedPlan, preparedLayers) {
             Math.max(1, Math.round(sh * ratio)),
             local,
           );
-          const input = privacyPass(
+          const protectedFrame = privacyPass(
             coloured,
             e,
             c,
@@ -432,6 +440,15 @@ function draw(preparedPlan, preparedLayers) {
             Math.max(1, Math.round(sw * ratio)),
             Math.max(1, Math.round(sh * ratio)),
           );
+          const input = c.motionStyle
+            ? stylizeFrame(
+                protectedFrame,
+                Math.max(1, Math.round(sw * ratio)),
+                Math.max(1, Math.round(sh * ratio)),
+                c.motionStyle,
+                local,
+              )
+            : protectedFrame;
           const copies = c.shutter && c.keyframes.length > 1 ? 6 : 1;
           for (let i = copies - 1; i >= 0; i--) {
             const earlier = motion(

@@ -274,6 +274,7 @@ async function offlineExport(height, fps, bitrate, report) {
     worker?.terminate();
     if (encoder && encoder.state !== "closed") encoder.close();
     $("#modal").close();
+    effectPads.length = 0;
     rendering = false;
     disposePlayers();
     size();

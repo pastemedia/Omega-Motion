@@ -305,6 +305,8 @@ for (const [key, path] of Object.entries(actionGlyphs))
     '"/></svg>';
 
 const shortcutIcons = {
+  "Kinetic type": "type",
+  Effects: "sparkles",
   "Design title": "type",
   "Motion packs": "layers",
   Captions: "captions",

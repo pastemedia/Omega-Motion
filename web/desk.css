@@ -1727,3 +1727,64 @@ body #inspector {
 #incomingRow[hidden] {
   display: none;
 }
+#modal:has(#motionLab) {
+  width: min(940px, 96vw);
+}
+#motionLab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+  gap: 22px;
+}
+#motionLab > div {
+  min-width: 0;
+}
+#labPad {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 44dvh;
+  object-fit: contain;
+  background: #101319;
+  border-radius: 14px;
+  margin: 0 0 12px;
+}
+#motionLab input {
+  min-width: 0;
+}
+#motionLab select {
+  max-width: 63%;
+}
+#labTintRow[hidden] {
+  display: none;
+}
+#labRanges label {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 32px;
+  gap: 6px;
+}
+#labRanges input {
+  width: 100%;
+}
+#labRanges output {
+  text-align: right;
+}
+#labBefore[aria-pressed="true"] {
+  color: #57acff;
+}
+#labName,
+#labTime {
+  width: 0;
+}
+@media (max-width: 780px) {
+  #motionLab {
+    grid-template-columns: 100%;
+    gap: 4px;
+  }
+  #labPad {
+    max-height: 29dvh;
+  }
+  #motionLab button {
+    padding-inline: 10px;
+  }
+}

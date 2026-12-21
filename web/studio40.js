@@ -16,6 +16,7 @@ const workflowGroups = [
     "type",
     [
       ["Design title", () => titleDesigner()],
+      ["Kinetic type", () => motionStudio(true)],
       ["Motion packs", () => motionPacks()],
       ["Captions", () => captionStudio()],
       ["New cue", () => captionStudio(true)],
@@ -28,6 +29,7 @@ const workflowGroups = [
       ["Film looks", () => colourStudio("Looks")],
       ["Grade", () => colourStudio()],
       ["Lighting", () => colourStudio("Lighting")],
+      ["Effects", () => motionStudio(false)],
       ["Scopes", () => scopeStudio()],
     ],
   ],
