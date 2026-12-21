@@ -50,6 +50,7 @@ const workflowGroups = [
     [
       ["Export", () => exportMenu()],
       ["Queue", () => queuePanel()],
+      ["Performance", () => performanceDesk()],
       ["Device check", () => hardwareReport()],
       ["Recovery", () => storageStudio()],
     ],
@@ -521,6 +522,7 @@ async function exportCodec(
   fps,
   bitrate,
   probe = (config) => VideoEncoder.isConfigSupported(config),
+  preference = renderPrefs.encoder,
 ) {
   const base = {
     width,
@@ -529,8 +531,17 @@ async function exportCodec(
     bitrate,
     latencyMode: "realtime",
   };
+  const choices =
+    preference === "no-preference"
+      ? ["no-preference"]
+      : [
+          preference === "prefer-software"
+            ? "prefer-software"
+            : "prefer-hardware",
+          "no-preference",
+        ];
   for (const config of [
-    ...["prefer-hardware", "no-preference"].map((hardwareAcceleration) => ({
+    ...choices.map((hardwareAcceleration) => ({
       ...base,
       hardwareAcceleration,
       codec: "avc1.420034",

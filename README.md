@@ -1,11 +1,21 @@
-# Omega Motion 4.9.0-preview.1 • developer preview
+# Omega Motion 5.0.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.9.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v5.0.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Workspace44.png)
+
+## 5.0 • Rendering and performance controls
+
+- **Deliver → Performance** brings colour processing, encoder preferences and memory controls into one panel. Enable playback stats for the preview draw rate, dimensions and retained player count. The overlay stays out of exports.
+- **Balanced** uses WebGL for eligible playback and a new C++ colour kernel compiled to WebAssembly for eligible exports. The kernel handles curves, exposure, white balance and tonal wheels in 256 KiB blocks. Masks, lighting, hue mixing and vibrance retain the reference CPU path when needed.
+- **WebGL export** opts into shader grading on compatible devices. Small rounding differences are possible. Reference CPU keeps wheel and curve processing on the original path.
+- **MP4 encoding** offers Hardware first, Device default and Software first. Test encoder runs three local sample frames. Frame-by-frame 4K export tests a frame before rendering and tries the next candidate on failure. The browser controls actual hardware use.
+- **Compact memory** keeps up to two players when possible and limits the encoder queue to one frame. Active sources stay loaded. Automatic mode adjusts queue depth to output size. Release idle players frees unused decoders without closing the project.
+
+[Performance panel](docs/Performance50.png) · [Phone layout](docs/PerformancePhone50.png) · [4K benchmark and limitations](docs/VALIDATION.md#50-preview)
 
 ## 4.9 • Speech editing, captions and subject tracking
 
@@ -389,7 +399,7 @@ First launch opens the [Projects dashboard](docs/Dashboard.png). Choose Resume t
 
 ## Preview status
 
-Windows packages are unsigned. The APK is debug-signed. No physical Windows or Android testing has been performed. The C++ timing module runs as WebAssembly alongside a browser renderer. Offline export requests hardware H.264 where supported and falls back to VP8 plus local FFmpeg conversion. Browser seeking and decoding still determine source-frame accuracy. This preview does not include native background rendering services or unattended software installation.
+Windows packages are unsigned. The APK is debug-signed. No physical Windows or Android testing has been performed. The C++ timing and colour modules run as WebAssembly alongside a browser renderer. Offline export requests hardware H.264 where supported and falls back to VP8 plus local FFmpeg conversion. Browser seeking and decoding still determine source-frame accuracy. This preview does not include native background rendering services or unattended software installation.
 
 ## Limitations
 
@@ -403,7 +413,7 @@ For integration tests install Node.js, Playwright, Chromium at /usr/bin/chromium
 
 ### Distribution
 
-Use a Linux x64 build machine with dpkg-deb for NSIS. The included compiled timeline module can be rebuilt with Zig 0.13 and C++17 via `bash native/build.sh`. Run `bash package.sh` after building. The Windows installer is created when NSIS is present. The installer does not remove user projects.
+Use a Linux x64 build machine with dpkg-deb for NSIS. The included compiled timeline and colour modules can be rebuilt with Zig 0.13 and C++17 via `bash native/build.sh`. Run `bash package.sh` after building. The Windows installer is created when NSIS is present. The installer does not remove user projects.
 
 For an authorized production build, run `windows/sign.ps1 -Thumbprint <certificate thumbprint>` on Windows with NSIS, Windows SDK SignTool, an installed code-signing certificate and the staged executable. This signs the app before rebuilding and signing the installer. Repackage after signing. On Android, supply the production keystore path in MOTION_KEYSTORE and key alias in MOTION_ALIAS and run `bash android/release.sh` after building. Enter passwords at the signer prompt. Keep private keys outside the repository. A different signing key requires backing up projects before uninstalling an incompatible APK.
 

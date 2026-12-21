@@ -1810,3 +1810,64 @@ body #inspector {
 #tracker select {
   max-width: 58%;
 }
+#modal:has(#perfDesk) {
+  width: min(520px, 96vw);
+}
+#perfDesk select {
+  max-width: 55%;
+}
+#perfDesk p {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.perfStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.perfStats div,
+#perfBench {
+  background: #829bc31a;
+  border: 1px solid #90a2be22;
+  border-radius: 14px;
+  padding: 12px;
+}
+.perfStats div {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.perfStats strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+}
+#perfBench {
+  margin: 14px 0;
+}
+#perfResult {
+  margin-bottom: 0;
+}
+@media (max-width: 500px) {
+  .perfStats div {
+    padding: 8px;
+  }
+  .perfStats strong {
+    font-size: 12px;
+  }
+}
+#playStats {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  pointer-events: none;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #0b1023d9;
+  color: #ecf6ff;
+  font: 11px monospace;
+}
+#perfMonitor {
+  width: 18px;
+  height: 18px;
+}

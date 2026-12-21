@@ -148,7 +148,25 @@ async function offlineExport(height, fps, bitrate, report) {
     const count = Math.ceil(end() * fps - 1e-6),
       duration = count / fps;
     const { width, height: h } = canvas;
-    const config = await exportCodec(width, h, fps, bitrate);
+    const config =
+      height >= 2160
+        ? (
+            await testedCodec(
+              width,
+              h,
+              fps,
+              bitrate,
+              renderPrefs.encoder,
+              (option) => checkFrames(option, 1),
+            )
+          ).config
+        : await exportCodec(width, h, fps, bitrate);
+    if (!dialog.open) return;
+    $("#renderStatus").insertAdjacentElement(
+      "afterend",
+      document.createElement("small"),
+    ).textContent = encoderLabel(config);
+    await gradeReady;
     const direct = config.codec !== "vp8";
     if (!dialog.open) return;
     const audio = await offlineSound(duration);
@@ -172,7 +190,7 @@ async function offlineExport(height, fps, bitrate, report) {
     });
     encoder.configure(config);
     const index = renderIndex();
-    const maxQueue = memorySaver() ? 1 : 5;
+    const maxQueue = queueLimit(width, h);
     for (let i = 0; i < count; i++) {
       if (!dialog.open) return;
       if (failed) throw failed;
@@ -200,7 +218,7 @@ async function offlineExport(height, fps, bitrate, report) {
       } finally {
         image.close();
       }
-      while (encoder.encodeQueueSize > maxQueue && !failed)
+      while (encoder.encodeQueueSize >= maxQueue && !failed)
         await new Promise((resolve) => {
           const ready = () => {
             clearTimeout(timer);
@@ -224,7 +242,17 @@ async function offlineExport(height, fps, bitrate, report) {
       );
     if (failed) throw failed;
     $("#renderStatus").textContent = "Encoding MP4…";
-    const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
+    const bytes = new Uint8Array(
+      parts.reduce((sum, p) => sum + p.byteLength, 0),
+    );
+    let offset = 0;
+    for (const part of parts) {
+      bytes.set(
+        part instanceof Uint8Array ? part : new Uint8Array(part),
+        offset,
+      );
+      offset += part.byteLength;
+    }
     parts.length = 0;
     worker = new Worker("convert.js");
     const blob = await new Promise((ok, no) => {
@@ -274,7 +302,7 @@ async function offlineExport(height, fps, bitrate, report) {
     worker?.terminate();
     if (encoder && encoder.state !== "closed") encoder.close();
     $("#modal").close();
-    effectPads.length = 0;
+    releaseRenderPads();
     rendering = false;
     disposePlayers();
     size();

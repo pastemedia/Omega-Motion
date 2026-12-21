@@ -252,9 +252,9 @@ function colourPass(source, c, w, h, local = 0) {
   if (source) g.drawImage(source, 0, 0, w, h);
   else scene(g, w, h, c.scene, local);
   if (
-    playing &&
-    !rendering &&
-    !batchFrame &&
+    renderPrefs.grade !== "reference" &&
+    ((playing && !rendering && !batchFrame) ||
+      (rendering && renderPrefs.grade === "webgl")) &&
     !c.subject?.follow &&
     c.colour !== mattePreview &&
     !c.colour.light &&
@@ -264,15 +264,15 @@ function colourPass(source, c, w, h, local = 0) {
     const result = acceleratedGrade(colourPad, c.colour);
     if (result) return result;
   }
-  g.putImageData(
-    colourPixels(
-      g.getImageData(0, 0, w, h),
-      c.subject?.follow ? followMask(c, local) : c.colour,
-      c.colour === mattePreview,
-    ),
-    0,
-    0,
-  );
+  const image = g.getImageData(0, 0, w, h);
+  const settings = c.subject?.follow ? followMask(c, local) : c.colour;
+  if (
+    renderPrefs.grade === "reference" ||
+    c.colour === mattePreview ||
+    !compiledGrade(image, settings)
+  )
+    colourPixels(image, settings, c.colour === mattePreview);
+  g.putImageData(image, 0, 0);
   return colourPad;
 }
 function canGrade(c) {

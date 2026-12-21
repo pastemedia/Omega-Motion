@@ -305,6 +305,7 @@ for (const [key, path] of Object.entries(actionGlyphs))
     '"/></svg>';
 
 const shortcutIcons = {
+  Performance: "sliders-horizontal",
   "Kinetic type": "type",
   Effects: "sparkles",
   "Design title": "type",

@@ -239,3 +239,18 @@ These measurements do not establish a whole-export speedup, peak RAM use or phys
 - A fixed transcript tested keyword matching, confidence ranking, an empty result, preview playback and a one-second selection limit. With the bundled offline model, searching an 8.30-second voice sample for “nine” selected a single 1.21-second passage. Its separate project retained the matching caption.
 - A 390-pixel viewport fitted the passage selector. Focus, Flip and Trail produced distinct previews. Pack restored Trail with word timings. The nine-second caption demo exported 216 frames at 960 × 540 and 24 fps.
 - Installation, sustained playback and model performance on physical Windows and Android devices remain unverified.
+
+## 5.0 preview
+
+Linux Chromium with synthetic media. C++17 native assertions and the Zig 0.13 WebAssembly build passed. In the browser, the compiled path matched the reference for all 8,294,400 RGBA pixels of a deterministic 4K test image. Masked and vibrance grades declined the compiled path. The tests also exercised a simulated encoder startup failure, a real three-frame 1080p encoder probe, opt-in WebGL export, compact memory settings, playback stats and a 390-pixel layout.
+
+### Short 4K export benchmark
+
+| Colour mode | First run | Second run | Mean |
+|---|---:|---:|---:|
+| Reference CPU | 3.256 s | 2.990 s | 3.123 s |
+| Balanced | 1.768 s | 2.307 s | 2.038 s |
+
+Run `tests/render50.cjs` with EDITOR_URL pointing to the served web directory. Each run rendered the same six-frame 3840 × 2160 scene at 24 fps with exposure, warmth and midtone adjustments. Timing runs from entry into offline export through MP4 creation, including encoder startup, excluding the download. The order was reference, balanced, balanced, reference. FFprobe verified H.264 dimensions and frame counts. The last output from each mode decoded to identical video frames.
+
+These two runs per mode compare processing paths within 5.0. They do not establish a typical speedup for longer edits or a comparison with an earlier release. The format suite also passed short 4K exports at 30 and 60 fps. Sustained performance, physical GPU usage and Windows and Android device validation remain open.

@@ -477,15 +477,17 @@ function draw(preparedPlan, preparedLayers) {
   // Real-time recording explicitly preloads its sources. Preview and
   // frame-by-frame export can release idle decoders between cuts.
   if (!rendering || (preparedLayers && !playing)) {
-    const limit = memorySaver() || adaptivePreview.height < 540 ? 4 : 8;
+    const limit =
+      renderPrefs.memory === "compact"
+        ? 2
+        : memorySaver() || adaptivePreview.height < 540
+          ? 4
+          : 8;
     if (players.size > limit) {
       const required = new Set(
         layers.filter((c) => !project.mute.includes(c.track)).map((c) => c.id),
       );
-      for (const [id, p] of players) {
-        if (players.size <= limit) break;
-        if (!required.has(id)) releasePlayer(id, p);
-      }
+      trimPlayers(required, limit);
     }
   }
   for (const [id, p] of players) if (!live.has(id) || !playing) p.el.pause();
@@ -519,9 +521,11 @@ function tick() {
   }
   const { plan, layers } = index.at(t);
   draw(plan, layers);
+  if (!rendering && renderPrefs.monitor) sampleMonitor(now);
   frame = requestAnimationFrame(tick);
 }
 function pause() {
+  resetMonitor();
   playbackIndex = null;
   playing = false;
   resetPreview();

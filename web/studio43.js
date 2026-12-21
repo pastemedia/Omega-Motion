@@ -267,7 +267,7 @@ function setupPreviewGrade() {
   bind(1, "tables");
   const controls = gl.getUniformLocation(program, "controls");
   let last, w, h;
-  return (input, s) => {
+  const render = (input, s) => {
     if (gl.isContextLost()) return null;
     const resized = input.width !== w || input.height !== h;
     if (s !== last) {
@@ -317,10 +317,29 @@ function setupPreviewGrade() {
       );
     gl.uniform3f(controls, 2 ** s.exposure, s.vibrance / 100, s.mix / 100);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (resized && gl.getError() !== gl.NO_ERROR)
+    if ((resized || rendering) && gl.getError() !== gl.NO_ERROR)
       throw Error("Grade unavailable");
     return pad;
   };
+  render.release = () => {
+    if (!w || gl.isContextLost()) return;
+    pad.width = pad.height = 1;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA,
+      1,
+      1,
+      0,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      null,
+    );
+    last = null;
+    w = h = 0;
+  };
+  return render;
 }
 function acceleratedGrade(input, s) {
   try {

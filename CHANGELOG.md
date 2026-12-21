@@ -323,3 +323,11 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **Titles → Captions** adds Focus, Flip and Trail. Focus dims surrounding words, Flip reveals each word as it starts and Trail fades earlier words. Imported captions without word timings use estimated timing.
 - **Motion tracker** adds Forward and back to flag feature matches that fail a reverse check. Gentle and Strong smoothing reduce jitter when you apply the path. Manual keys and endpoints stay fixed. The extra check costs processing time.
 - **Portrait cutout → Match edges** uses nearby colours to refine uncertain mask pixels. Check the mask before applying, especially when clothing and the background have similar colours. The slider defaults to zero for existing projects.
+
+## 5.0 • Rendering and performance controls
+
+- **Deliver → Performance** brings colour processing, encoder preferences and memory controls into one panel. Enable playback stats for the preview draw rate, dimensions and retained player count. The overlay stays out of exports.
+- **Balanced** uses WebGL for eligible playback and a new C++ colour kernel compiled to WebAssembly for eligible exports. The kernel handles curves, exposure, white balance and tonal wheels in 256 KiB blocks. Masks, lighting, hue mixing and vibrance retain the reference CPU path when needed.
+- **WebGL export** opts into shader grading on compatible devices. Small rounding differences are possible. Reference CPU keeps wheel and curve processing on the original path.
+- **MP4 encoding** offers Hardware first, Device default and Software first. Test encoder runs three local sample frames. Frame-by-frame 4K export tests a frame before rendering and tries the next candidate on failure. The browser controls actual hardware use.
+- **Compact memory** keeps up to two players when possible and limits the encoder queue to one frame. Active sources stay loaded. Automatic mode adjusts queue depth to output size. Release idle players frees unused decoders without closing the project.

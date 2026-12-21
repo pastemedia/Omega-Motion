@@ -771,7 +771,7 @@ async function record(res, fps, mimeType, videoBitsPerSecond) {
     pause();
     capture?.getTracks().forEach((x) => x.stop());
     $("#modal").close();
-    effectPads.length = 0;
+    releaseRenderPads();
     rendering = false;
     document.body.classList.remove("rendering");
     disposePlayers();
