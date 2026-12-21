@@ -346,3 +346,11 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **Auto** puts Undo, Split, Trim left and Trim right first at widths up to 780 pixels. **Standard** keeps the original order at any width. Your choice stays on the device and is included when you save a named workspace.
 - Tap a frame arrow to step once or hold it to keep stepping one frame at a time. The selected review frame rate sets the frame duration. Release to stop. On taller touch screens the frame arrows and pinned tools have larger targets.
 - **Shift + Left/Right** or Shift-click a frame arrow to move ten frames. **Ctrl + mouse wheel** over the timeline zooms around the pointer. Drag with the middle mouse button to pan across time and tracks.
+
+## 5.3 • Equalisation, audio restoration and voice-over
+
+- Select a video or audio clip and open **Equaliser and noise gate**. Adjust ten bands from 50 Hz to 14 kHz by up to 12 dB each. The graph shows the combined filter response. Existing five-band settings retain their original frequencies.
+- Use **Low cut** at 60, 80, 100 or 120 Hz to reduce rumble. **Hum removal** targets 50 or 60 Hz and the next two harmonics. These narrow filters work best on steady mains hum.
+- Use **Preview EQ** and toggle **Original** to compare up to six seconds of source audio from the playhead or clip start. This comparison plays at source speed before the noise gate, clip volume and timeline mix. Applying changes updates playback and export.
+- Open **Record voice-over** to check the microphone level. Choose an optional three or five second count-in and whether to play the timeline. Use headphones to avoid feedback. The microphone turns off when you finish recording. Listen back, retake or add the recording at the original playhead position.
+- Save a project backup before upgrading. Projects saved with ten-band EQ require 5.3 or later.

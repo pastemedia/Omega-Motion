@@ -246,12 +246,15 @@ function reframe() {
   }
   $("#modal").addEventListener("close", dispose);
 }
-const eqFrequencies = [100, 300, 1000, 3000, 9000];
+// Keep the five legacy indexes intact for older project files and presets.
+const eqFrequencies = [100, 300, 1000, 3000, 9000, 50, 180, 550, 5500, 14000];
 function validSoundShape(s) {
   return (
     s &&
     Array.isArray(s.bands) &&
-    s.bands.length === 5 &&
+    [5, 10].includes(s.bands.length) &&
+    [undefined, 0, 50, 60].includes(s.hum) &&
+    [undefined, 0, 60, 80, 100, 120].includes(s.lowCut) &&
     s.bands.every((v) => Number.isFinite(v) && Math.abs(v) <= 12) &&
     Number.isFinite(s.depth) &&
     s.depth >= 0 &&
@@ -265,16 +268,27 @@ function validSoundShape(s) {
   );
 }
 function connectEQ(context, node, c) {
-  return eqFrequencies.map((hz, i) => {
+  const filters = [],
+    shape = c.soundShape;
+  function append(type, hz, q, gain = 0) {
+    if (hz >= context.sampleRate / 2) return;
     const filter = context.createBiquadFilter();
-    filter.type = "peaking";
+    filter.type = type;
     filter.frequency.value = hz;
-    filter.Q.value = 1;
-    filter.gain.value = c.soundShape?.bands[i] || 0;
-    node.connect(filter);
-    node = filter;
-    return filter;
+    filter.Q.value = q;
+    filter.gain.value = gain;
+    filters.push(filter);
+    node = node.connect(filter);
+  }
+  if (shape?.lowCut) append("highpass", shape.lowCut, -3);
+  if (shape?.hum)
+    for (const multiple of [1, 2, 3]) append("notch", shape.hum * multiple, 24);
+  eqFrequencies.forEach((hz, i) => {
+    const gain = shape?.bands[i];
+    if (gain) append("peaking", hz, 1, gain);
   });
+  if (!filters.length) filters.push(node.connect(context.createGain()));
+  return filters;
 }
 function noiseGain(c, time) {
   const s = c.soundShape;
@@ -307,6 +321,7 @@ async function soundStudio() {
   const c = current();
   if (!["audio", "video"].includes(c?.kind) || c.freeze)
     throw Error("Select video or audio");
+  pause();
   const s = structuredClone(
     c.soundShape || {
       bands: [0, 0, 0, 0, 0],
@@ -317,7 +332,7 @@ async function soundStudio() {
   );
   modal(
     "Equaliser and noise gate",
-    '<label>Preset<select id="eqPreset"></select></label><div id="eqBands"></div><h3>Noise gate</h3><div id="noiseParams"></div><p id="noiseStatus">Set reduction to 0 dB to bypass the gate. Applying analyses the original audio locally.</p><button id="saveSound" class="wide primary">Apply to clip</button><button id="resetSound" class="wide">Remove EQ and gate</button>',
+    '<section id="soundLab"><canvas id="eqCurve" width="1200" height="230" aria-label="EQ and restoration response in decibels"></canvas><label>Preset<select id="eqPreset"></select></label><div id="eqBands"></div><h3>Restoration</h3><div id="cleanAudio"><label>Low cut<select id="lowCut"></select></label><label>Hum removal<select id="hum"></select></label></div><p>Hum removal filters the selected frequency and its next two harmonics.</p><div class="row"><button class="grow" id="listenEQ">Preview EQ</button><button id="dryEQ">Original</button></div><p id="eqInfo">Listen to up to six seconds of source audio with EQ and restoration, before the gate and mix.</p></section><h3>Noise gate</h3><div id="noiseParams"></div><p id="noiseStatus">Set reduction to 0 dB to bypass the gate. Applying analyses the original audio locally.</p><button id="saveSound" class="wide primary">Apply to clip</button><button id="resetSound" class="wide">Remove EQ, restoration and gate</button>',
   );
   const presets = {
     Custom: null,
@@ -338,17 +353,27 @@ async function soundStudio() {
       -12,
       12,
       1,
-      s.bands[i],
+      s.bands[i] ?? 0,
       () => {
         select.value = "Custom";
       },
     ),
   );
-  select.onchange = () =>
-    presets[select.value]?.forEach((value, i) => {
-      sliders[i].value = value;
-      sliders[i].nextElementSibling.textContent = value;
+  for (const input of [...sliders].sort(
+    (a, b) =>
+      eqFrequencies[sliders.indexOf(a)] - eqFrequencies[sliders.indexOf(b)],
+  ))
+    $("#eqBands").append(input.parentElement);
+  const updateEQ = equaliserPreview(c, s, sliders);
+  select.onchange = () => {
+    const values = presets[select.value];
+    if (!values) return;
+    sliders.forEach((input, i) => {
+      input.value = values[i] ?? 0;
+      input.nextElementSibling.textContent = input.value;
     });
+    updateEQ();
+  };
   const threshold = rhythmSlider(
     $("#noiseParams"),
     "gateThreshold",

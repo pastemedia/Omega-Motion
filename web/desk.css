@@ -1999,3 +1999,80 @@ body #inspector {
     min-height: 44px;
   }
 }
+#modal:has(#soundLab) {
+  width: min(680px, 95vw);
+}
+#eqCurve {
+  position: static;
+  max-width: 100%;
+  max-height: none;
+  touch-action: auto;
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+#eqBands,
+#cleanAudio {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 22px;
+}
+#eqBands label {
+  margin-block: 6px;
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 25px;
+  gap: 6px;
+}
+#eqBands input {
+  min-width: 0;
+  width: 100%;
+}
+#eqBands output {
+  width: auto;
+  text-align: right;
+  color: var(--desk-accent);
+}
+#dryEQ[aria-pressed="true"] {
+  background: #315bce;
+  color: white;
+}
+#micLevel {
+  background: linear-gradient(
+    90deg,
+    #38b69c 0%,
+    #55dbab 78%,
+    #ffbf4d 87%,
+    #fa5858 98%
+  );
+  height: 16px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 16px 0 8px;
+}
+#micBar {
+  height: 100%;
+  box-shadow: 440px 0 0 440px var(--desk-raised);
+  width: 0;
+}
+#takeStudio output {
+  min-width: 0;
+  font: 13px monospace;
+}
+#takePlayer {
+  width: 100%;
+  margin-bottom: 12px;
+}
+#takeStudio #stopMic {
+  color: white;
+  background: #c73249;
+}
+#takeStudio [hidden] {
+  display: none;
+}
+@media (max-width: 600px) {
+  #eqBands,
+  #cleanAudio {
+    grid-template-columns: 100%;
+  }
+}

@@ -1,11 +1,21 @@
-# Omega Motion 5.2.0-preview.1 • developer preview
+# Omega Motion 5.3.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v5.2.0-preview.1) · [Phone layout](docs/Touch52.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v5.3.0-preview.1) · [Phone layout](docs/Touch52.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Workspace44.png)
+
+## 5.3 • Equalisation, audio restoration and voice-over
+
+- Select a video or audio clip and open **Equaliser and noise gate**. Adjust ten bands from 50 Hz to 14 kHz by up to 12 dB each. The graph shows the combined filter response. Existing five-band settings retain their original frequencies.
+- Use **Low cut** at 60, 80, 100 or 120 Hz to reduce rumble. **Hum removal** targets 50 or 60 Hz and the next two harmonics. These narrow filters work best on steady mains hum.
+- Use **Preview EQ** and toggle **Original** to compare up to six seconds of source audio from the playhead or clip start. This comparison plays at source speed before the noise gate, clip volume and timeline mix. Applying changes updates playback and export.
+- Open **Record voice-over** to check the microphone level. Choose an optional three or five second count-in and whether to play the timeline. Use headphones to avoid feedback. The microphone turns off when you finish recording. Listen back, retake or add the recording at the original playhead position.
+- Save a project backup before upgrading. Projects saved with ten-band EQ require 5.3 or later.
+
+[Equaliser](docs/Equaliser53.png) · [Microphone check](docs/Voice53.png) · [Take review](docs/Review53.png)
 
 ## 5.2 • Touch editing and timeline shortcuts
 

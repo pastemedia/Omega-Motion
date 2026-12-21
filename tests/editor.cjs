@@ -250,9 +250,11 @@ const { chromium } = require("playwright"),
     });
     console.log("3x inference and speech isolation passed");
     await p.click("#voice");
+    await p.click("#startMic");
     await p.waitForSelector("#stopMic");
     await p.waitForTimeout(1000);
     await p.click("#stopMic");
+    await p.click("#keepMic");
     await p.waitForFunction(
       () =>
         current()?.kind === "audio" &&

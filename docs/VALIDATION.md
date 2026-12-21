@@ -266,3 +266,20 @@ These are Linux browser checks. Native Windows and Android testing, including su
 Run `tests/studio52.cjs` with EDITOR_URL set to the served web directory. The 1360 × 820 workflow changes the order of shortcuts, recalls a saved workspace, reloads preferences, moves ten frames in both directions and checks zoom anchoring within 10 ms. A middle-button drag pans 90 pixels without changing clip data or playhead time.
 
 At 390 × 844, Chromium touch emulation checks the automatic tool order, Split and Undo, a single frame tap, the Next frame target size, repeat on hold and stopping after release or cancellation. These checks run in Linux. Native Windows mouse drivers and physical Android touch behavior still require device testing.
+
+## 5.3 preview
+
+Run `tests/studio53.cjs` with EDITOR_URL pointing to the served web directory. A two-second 48 kHz fixture mixes six equal-amplitude sine waves. The test compares the final second of offline audio before and after applying an 80 Hz low cut, 60 Hz hum removal and a 6 dB boost at 5.5 kHz, including a project Pack round trip.
+
+| Frequency | Measured change in Chromium |
+| --- | ---: |
+| 30 Hz | −17.1 dB |
+| 60 Hz | −76.7 dB |
+| 120 Hz | −87.7 dB |
+| 180 Hz | −103.5 dB |
+| 1 kHz | +0.2 dB |
+| 5.5 kHz | +6.0 dB |
+
+These measurements apply to steady synthetic tones at the filter frequencies. Noise reduction on real recordings varies. The test also checks 50 Hz notch placement, legacy five-band mapping, invalid settings, source comparison and dialog overflow.
+
+Chromium with a simulated microphone checks permission retry, live level updates, countdown cancellation, microphone release, take playback, retaking and clip placement at 0.65 seconds. Physical Android and Windows microphone quality, latency and device permissions remain unverified.

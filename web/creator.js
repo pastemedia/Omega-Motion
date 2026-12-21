@@ -77,7 +77,7 @@ function actions() {
       soundStudio,
       "Audio",
       "music",
-      "equalizer eq filters dialogue",
+      "equalizer eq filters dialogue restoration hum rumble high pass notch",
     ],
     [
       "Batch colour match",
@@ -757,58 +757,6 @@ function soundAsset(name) {
     );
   }
   return new File([buf], name + ".wav", { type: "audio/wav" });
-}
-async function voiceOver() {
-  const at = t;
-  let mic;
-  try {
-    pause();
-    mic = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true },
-    });
-    const r = new MediaRecorder(mic),
-      chunks = [];
-    modal(
-      "Voice-over",
-      "<p>Recording from " +
-        fmt(at) +
-        '. Use headphones to avoid feedback.</p><button class="primary wide" id="stopMic">Finish recording</button>',
-    );
-    r.ondataavailable = (e) => chunks.push(e.data);
-    const done = new Promise((ok) => (r.onstop = ok));
-    r.start();
-    if (project.clips.length && at < end() - 0.1) play();
-    const m = $("#modal");
-    await new Promise((ok) => {
-      $("#stopMic").onclick = () => {
-        m.close("save");
-      };
-      m.onclose = () => {
-        m.onclose = null;
-        ok();
-      };
-      m.returnValue = "";
-    });
-    pause();
-    r.stop();
-    await done;
-    if (m.returnValue !== "save") return;
-    const type = r.mimeType.split(";")[0],
-      file = new File(
-        chunks,
-        "Narration." + (type.includes("mp4") ? "m4a" : "webm"),
-        { type },
-      );
-    const id = uid(),
-      asset = await loadAsset(file, id);
-    await request(store("media", true).put(file, id));
-    project.assets.push(id);
-    add({ ...baseClip("audio", at, 3, asset.len), asset: id });
-  } catch (e) {
-    toast(e.message);
-  } finally {
-    mic?.getTracks().forEach((track) => track.stop());
-  }
 }
 const nodeTypes = {
   brightness: [0, 250, 100, "%"],

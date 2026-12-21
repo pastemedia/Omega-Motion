@@ -119,14 +119,14 @@ function media(c) {
   low.frequency.value = 180;
   high.type = "highshelf";
   high.frequency.value = 5000;
-  const eq = connectEQ(ac, high, c);
+  const eq = c.soundShape ? connectEQ(ac, high, c) : [];
   const source = ac.createMediaElementSource(el);
   source.connect(low).connect(high);
-  eq.at(-1).connect(pan).connect(gain).connect(mix);
+  (eq.at(-1) || high).connect(pan).connect(gain).connect(mix);
   el.onseeked = el.onloadeddata = () => {
     if (!playing && !rendering) (activeCompositePreview || draw)();
   };
-  const player = { source, eq, el, gain, pan, low, high };
+  const player = { source, shape: c.soundShape, eq, el, gain, pan, low, high };
   players.set(c.id, player);
   return player;
 }
@@ -256,9 +256,10 @@ function draw(preparedPlan, preparedLayers, preview) {
         el.preservesPitch = !c.rates;
         el.playbackRate = clamp(clipRate(c, local), 0.25, 3);
         if (p.shape !== c.soundShape) {
-          p.eq.forEach(
-            (filter, i) => (filter.gain.value = c.soundShape?.bands[i] || 0),
-          );
+          p.high.disconnect();
+          for (const node of p.eq) node.disconnect();
+          p.eq = c.soundShape ? connectEQ(ac, p.high, c) : [];
+          (p.eq.at(-1) || p.high).connect(p.pan);
           p.shape = c.soundShape;
         }
         p.gain.gain.value =
