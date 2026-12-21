@@ -222,6 +222,12 @@ const shortcutDefaults = {
   ArrowLeft: "Previous frame",
   ArrowRight: "Next frame",
   Backslash: "Fit timeline",
+  "Shift+KeyM": "Marker list",
+  "Shift+KeyT": "Frame trim",
+  "Shift+KeyA": "Audio transitions",
+  "Shift+KeyP": "Motion packs",
+  "Shift+KeyB": "Bézier mask",
+  "Shift+KeyE": "Export",
 };
 let bindings = {};
 try {
@@ -229,16 +235,17 @@ try {
   if (saved && typeof saved === "object") bindings = saved;
 } catch {}
 function mappedKey(e) {
-  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return e.code;
+  if (e.ctrlKey || e.metaKey || e.altKey) return e.code;
+  const combo = (e.shiftKey ? "Shift+" : "") + e.code;
   return (
-    Object.keys(shortcutDefaults).find((k) => (bindings[k] || k) === e.code) ||
-    (shortcutDefaults[e.code] ? "" : e.code)
+    Object.keys(shortcutDefaults).find((k) => (bindings[k] || k) === combo) ||
+    (shortcutDefaults[combo] ? "" : combo)
   );
 }
 function shortcutMenu() {
   modal(
     "Keyboard shortcuts",
-    '<p>Select an action and press a letter or number. Escape cancels assignment.</p><div id="bindings"></div><p id="keyStatus" role="status"></p><button id="resetKeys">Restore defaults</button>',
+    '<p>Select an action and press a letter or number, optionally with Shift. Escape cancels assignment.</p><div id="bindings"></div><p id="keyStatus" role="status"></p><button id="resetKeys">Restore defaults</button>',
   );
   keyboardPresets();
   function list() {
@@ -248,38 +255,36 @@ function shortcutMenu() {
         button = document.createElement("button");
       row.textContent = label;
       button.id = "bind" + code;
-      button.textContent = (bindings[code] || code).replace(/^(Key|Digit)/, "");
+      button.textContent = shortcutLabel(code);
       row.append(button);
       $("#bindings").append(row);
       button.onclick = () => {
         button.textContent = "Press key";
         button.onblur = () => {
           button.onkeydown = null;
-          button.textContent = (bindings[code] || code).replace(
-            /^(Key|Digit)/,
-            "",
-          );
+          button.textContent = shortcutLabel(code);
         };
         button.onkeydown = (e) => {
           e.preventDefault();
           e.stopPropagation();
           if (e.code === "Escape") return list();
+          if (e.key === "Shift") return;
+          const combo = (e.shiftKey ? "Shift+" : "") + e.code;
           if (
             e.ctrlKey ||
             e.altKey ||
             e.metaKey ||
-            e.shiftKey ||
             !/^(Key[A-Z]|Digit[0-9])$/.test(e.code)
           )
             return ($("#keyStatus").textContent =
               "Use a single letter or digit");
           const used = Object.keys(shortcutDefaults).find(
-            (k) => k !== code && (bindings[k] || k) === e.code,
+            (k) => k !== code && (bindings[k] || k) === combo,
           );
           if (used)
             return ($("#keyStatus").textContent =
               "Already used by " + shortcutDefaults[used]);
-          bindings[code] = e.code;
+          bindings[code] = combo;
           localStorage.motionKeys = JSON.stringify(bindings);
           $("#keyStatus").textContent = "Saved on this device";
           list();

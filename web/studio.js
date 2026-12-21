@@ -258,10 +258,24 @@ async function unpack(file) {
     )
       throw Error("Invalid speed ramp");
     if (
+      c.audioFade !== undefined &&
+      (!c.audioFade ||
+        ![c.audioFade.in, c.audioFade.out].every(
+          (d) => Number.isFinite(d) && d >= 0,
+        ) ||
+        ![c.audioFade.curveIn, c.audioFade.curveOut].every((s) =>
+          fadeShapes.includes(s),
+        ))
+    )
+      throw Error("Invalid audio fade");
+    if (
       c.polygon &&
       (!Array.isArray(c.polygon) ||
         !c.polygon.every(
-          (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite),
+          (p) =>
+            Array.isArray(p) &&
+            [2, 6].includes(p.length) &&
+            p.every(Number.isFinite),
         ))
     )
       throw Error("Invalid mask");

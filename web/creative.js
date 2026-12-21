@@ -104,12 +104,15 @@ function polygonAt(c, local) {
   if (!list?.length) return c.polygon;
   const i = list.findIndex((k) => k.time >= time);
   if (i < 0) return list.at(-1).points;
-  if (!i) return list[0].points;
+  if (!i || list[i].time === time) return list[i].points;
   const a = list[i - 1],
     b = list[i],
     f = (time - a.time) / (b.time - a.time);
   return a.points.map((point, j) =>
-    point.map((v, d) => v + (b.points[j][d] - v) * f),
+    Array.from(
+      { length: Math.max(point.length, b.points[j].length) },
+      (_, d) => (point[d] ?? 0) * (1 - f) + (b.points[j][d] ?? 0) * f,
+    ),
   );
 }
 function validMaskKeys(c) {
@@ -128,7 +131,9 @@ function validMaskKeys(c) {
           k.points.length === c.polygon?.length &&
           k.points.every(
             (p) =>
-              Array.isArray(p) && p.length === 2 && p.every(Number.isFinite),
+              Array.isArray(p) &&
+              [2, 6].includes(p.length) &&
+              p.every(Number.isFinite),
           ),
       ))
   );
@@ -138,7 +143,7 @@ function maskEditor(c = current()) {
   pause();
   modal(
     "Animated polygon",
-    '<section id="maskDesk"><canvas id="maskPad"></canvas><label>Time<input id="maskClock" type="range" min="0" step=".001"><output></output></label><p>Tap to draw. Save the first shape, then scrub, drag its vertices and save another. Apply includes the current shape.</p><div class="row"><button id="undoPoint">Undo point</button><button id="redrawMask">Start over</button><button id="storeShape">Save shape</button></div><div id="maskStops"></div><button class="primary wide" id="finishMask">Apply</button></section>',
+    '<section id="maskDesk"><canvas id="maskPad"></canvas><label>Time<input id="maskClock" type="range" min="0" step=".001"><output></output></label><p>Tap to draw. Select a point and drag its gold handles to bend the edge. Save a shape before scrubbing to animate.</p><div class="row"><button id="curvePoint">Curve point</button><button id="mirrorPoint" aria-pressed="true">Linked handles</button><button id="undoPoint">Undo point</button><button id="redrawMask">Start over</button><button id="storeShape">Save shape</button></div><div id="maskStops"></div><button class="primary wide" id="finishMask">Apply</button></section>',
   );
   const pad = $("#maskPad"),
     g = pad.getContext("2d"),
@@ -148,7 +153,9 @@ function maskEditor(c = current()) {
   pad.height = canvas.height;
   slider.max = Math.max(0, c.len - 0.001);
   slider.value = clamp(t - c.at, 0, +slider.max);
-  let points = [],
+  let vertex = 0,
+    linked = true,
+    points = [],
     dirty = false;
   draft.maskKeys ??= [];
   const clock = () => maskClock(c, +slider.value);
@@ -166,19 +173,59 @@ function maskEditor(c = current()) {
       q = (invert ? mat.inverse() : mat).transformPoint({ x: p[0], y: p[1] });
     return [q.x, q.y];
   }
+  $("#mirrorPoint").onclick = () => {
+    linked = !linked;
+    $("#mirrorPoint").setAttribute("aria-pressed", String(linked));
+    $("#mirrorPoint").textContent = linked ? "Linked handles" : "Free handles";
+  };
+  $("#curvePoint").onclick = () => {
+    const p = points[vertex],
+      a = points[(vertex + points.length - 1) % points.length],
+      b = points[(vertex + 1) % points.length];
+    if (p.length === 6) p.length = 2;
+    else {
+      const x = (b[0] - a[0]) / 6,
+        y = (b[1] - a[1]) / 6;
+      p.push(-x, -y, x, y);
+    }
+    dirty = true;
+    repaint();
+  };
   function repaint() {
+    vertex = clamp(vertex, 0, Math.max(0, points.length - 1));
+    const active = points[vertex];
+    $("#curvePoint").disabled = points.length < 3;
+    $("#curvePoint").textContent =
+      active?.length === 6 ? "Make corner" : "Curve point";
+    $("#mirrorPoint").disabled = active?.length !== 6;
     g.drawImage(canvas, 0, 0);
     g.strokeStyle = "#48d9ff";
     g.lineWidth = 3;
-    g.beginPath();
-    for (const p of points) {
+    const screen = (p) => {
       const [x, y] = transform(p);
-      g.lineTo(x * pad.width, y * pad.height);
-      g.fillStyle = "white";
-      g.fillRect(x * pad.width - 6, y * pad.height - 6, 12, 12);
-    }
-    g.closePath();
+      return [x * pad.width, y * pad.height];
+    };
+    traceMask(g, points, screen);
     g.stroke();
+    const r = (5 * pad.width) / Math.max(1, pad.getBoundingClientRect().width);
+    if (active?.length === 6) {
+      g.strokeStyle = g.fillStyle = "#ffca5a";
+      for (const i of [2, 4]) {
+        const h = screen(maskControl(active, i));
+        g.beginPath();
+        g.moveTo(...screen(active));
+        g.lineTo(...h);
+        g.stroke();
+        g.beginPath();
+        g.arc(...h, r, 0, 2 * Math.PI);
+        g.fill();
+      }
+    }
+    for (const p of points) {
+      const [x, y] = screen(p);
+      g.fillStyle = p === active ? "#48d9ff" : "white";
+      g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
     $("#finishMask").disabled = $("#storeShape").disabled = points.length < 3;
     $("#undoPoint").disabled = !!draft.maskKeys.length || !points.length;
     slider.nextElementSibling.textContent = fmt(+slider.value);
@@ -249,18 +296,44 @@ function maskEditor(c = current()) {
         (ev.clientY - rect.top) / rect.height,
       ];
     const q = pos(e);
-    let index = points.findIndex((p) => {
+    const distance = (p) => {
       const [x, y] = transform(p);
-      return Math.hypot((x - q[0]) * rect.width, (y - q[1]) * rect.height) < 16;
+      return Math.hypot((x - q[0]) * rect.width, (y - q[1]) * rect.height);
+    };
+    let index = -1,
+      handle = 0,
+      nearest = 16;
+    points.forEach((p, i) => {
+      const d = distance(p);
+      if (d < nearest) {
+        index = i;
+        nearest = d;
+      }
     });
+    if (points[vertex]?.length === 6) {
+      for (const i of [2, 4]) {
+        const d = distance(maskControl(points[vertex], i));
+        if (d < nearest) {
+          index = vertex;
+          handle = i;
+          nearest = d;
+        }
+      }
+    }
     if (index < 0) {
       if (draft.maskKeys.length) return;
       index = points.push(transform(q, true)) - 1;
       dirty = true;
     }
+    vertex = index;
     pad.setPointerCapture(e.pointerId);
     pad.onpointermove = (ev) => {
-      points[index] = transform(pos(ev), true);
+      const p = points[index],
+        [x, y] = transform(pos(ev), true);
+      if (handle) {
+        p.splice(handle, 2, x - p[0], y - p[1]);
+        if (linked) p.splice(6 - handle, 2, p[0] - x, p[1] - y);
+      } else p.splice(0, 2, x, y);
       dirty = true;
       repaint();
     };

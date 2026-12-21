@@ -940,7 +940,7 @@ document.onkeydown = (e) => {
     return;
   if (rendering || !project) return;
   const code = mappedKey(e);
-  if (bindDeskKeys(e, code)) return;
+  if (studioShortcut(e, code) || bindDeskKeys(e, code)) return;
   if ((e.ctrlKey || e.metaKey) && e.code === "KeyK") {
     e.preventDefault();
     actions();
@@ -949,8 +949,7 @@ document.onkeydown = (e) => {
   if (!e.altKey && !e.ctrlKey && !e.metaKey) {
     if (code === "KeyM") {
       e.preventDefault();
-      if (e.shiftKey) markerList();
-      else markerEditor();
+      markerEditor();
       return;
     }
     if (e.key === "[" || e.key === "]") {

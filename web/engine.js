@@ -249,6 +249,7 @@ function draw(preparedPlan) {
           held || c.freeze
             ? 0
             : (noiseGain(c, target) *
+                audioEnvelope(c, local) *
                 fade *
                 c.volume *
                 trackGain(c.track) *
@@ -318,9 +319,7 @@ function draw(preparedPlan) {
         g.clip();
       }
       if (c.mask === "Polygon" && c.polygon) {
-        g.beginPath();
-        for (const [x, y] of polygonAt(c, local)) g.lineTo(x * w, y * h);
-        g.closePath();
+        traceMask(g, polygonAt(c, local), ([x, y]) => [x * w, y * h]);
         g.clip();
       }
       if (c.mask === "Circle") {

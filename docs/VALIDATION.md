@@ -202,3 +202,11 @@ Linux Chromium tests do not measure perceived speech quality or sustained native
 Run tests/run.sh. tests/studio45.cjs checks smart filters and proxy updates, saved collections, speed integration, project exchange, lighting falloff and export preset dimensions. A two-second input with a variable ramp, optical flow and lighting produced the expected 70 frames in a 270p, 24 fps MP4. The test checks the group centre with two synthetic detection boxes and runs the group detector on the sample portrait when available.
 
 The suite uses Linux Chromium with desktop and phone viewport sizes. Real group footage, sustained 4K encoding and native device behavior still need Windows and Android testing.
+
+## 4.6 preview
+
+- Linux Chromium drew and dragged linked tangents, interpolated a curve to a corner and reopened the mask from Pack. Shift assignment rejected a duplicate and launched the remapped tool.
+- A two-second video and an audio copy overlapped by 500 ms. Equal-power gains squared summed to one at midpoint. The offline stereo mix contained signal during the overlap. Undo, redo, Pack, duration rejection and a 390-pixel viewport passed.
+- Both bundled guidance models completed a one-second still portrait video. A simulated detection sequence exercised weak-match recovery and rejection of a large jump. This does not measure tracking accuracy on moving subjects.
+- Scrolling through 500 clips and returning to the start kept fewer than 50 filmstrips attached at each sampled position. This measures DOM elements, not process memory or playback speed.
+- Device installation, hardware playback and touch accuracy on physical Windows and Android devices remain unverified.

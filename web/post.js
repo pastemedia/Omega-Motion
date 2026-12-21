@@ -587,10 +587,9 @@ const stripObserver = new IntersectionObserver(
     for (const entry of entries) {
       const node = entry.target,
         clip = deferredStrips.get(node);
-      if (!entry.isIntersecting || !node.isConnected || !clip) continue;
-      stripObserver.unobserve(node);
-      deferredStrips.delete(node);
-      paintStrip(clip, node);
+      if (!node.isConnected || !clip) continue;
+      if (!entry.isIntersecting) node.querySelector(".frames")?.remove();
+      else if (!node.querySelector(".frames")) paintStrip(clip, node);
     }
   },
   { root: $("#scroll"), rootMargin: "300px 600px" },

@@ -14,8 +14,9 @@ function trackGain(track, stem = false) {
 function mixing() {
   modal(
     "Track mixer",
-    '<p>Track levels apply to playback and both export modes. Save individual stereo WAV stems with the current mix processing.</p><div id="buses"></div>',
+    '<p>Track levels apply to playback and both export modes. Save individual stereo WAV stems with the current mix processing.</p><button id="crossfade" class="wide">Audio transitions</button><div id="buses"></div>',
   );
+  $("#crossfade").onclick = crossfadeStudio;
   mixerControls();
   mixScenes();
   project.tracks.forEach((name, i) => {

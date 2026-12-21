@@ -69,7 +69,8 @@ async function offlineSound(duration, solo, raw = false) {
         10000,
       fade = Math.min(c.fade, c.len / 2);
     scheduleRates(src.playbackRate, c, start);
-    if (fade > 0) {
+    if (c.audioFade) scheduleAudioFade(level.gain, c, v);
+    else if (fade > 0) {
       level.gain.setValueAtTime(0, start);
       level.gain.linearRampToValueAtTime((v * fade) / c.fade, start + fade);
       level.gain.setValueAtTime((v * fade) / c.fade, stop - fade);

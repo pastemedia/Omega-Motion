@@ -135,7 +135,7 @@ function trackSubject(mode = "Title") {
     <div class="row"><output id="trackClock"></output><strong id="trackQuality"></strong></div></div>
     <div><p id="trackTip" aria-live="polite">Loading video…</p>
     <div class="row"><button id="reverseTrack">Track back</button><button id="runTrack" class="primary grow">Track forward</button><button id="resetTrack">Reset</button></div>
-    <label>Search range<select id="searchRange"><option value="16">Standard</option><option value="32">Fast motion</option><option value="8">Fine detail</option></select></label>
+    <label>Guidance<select id="trackGuide"><option>Feature only</option><option>Face</option><option>Person</option></select></label><label>Search range<select id="searchRange"><option value="16">Standard</option><option value="32">Fast motion</option><option value="8">Fine detail</option></select></label>
     <label>Follow with<select id="trackMode"><option>Title</option><option>Spotlight</option><option>Colour mask</option><option>Stabilize</option><option>Path only</option></select></label>
     <input id="trackText" aria-label="Tracked title" value="Tracked title" maxlength="200">
     <div id="stabilizer"><label>Method<select id="steadyMode"><option>Smooth motion</option><option>Lock point</option></select></label></div><p id="trackInfo"></p>
@@ -187,6 +187,7 @@ function trackSubject(mode = "Title") {
     range.disabled = busy || !points.length;
     $("#trackPrev").disabled = busy || !index;
     $("#trackNext").disabled = busy || index >= points.length - 1;
+    $("#trackGuide").disabled = busy;
     $("#resetTrack").disabled = busy;
     $("#reverseTrack").disabled = busy || !index || !points[index];
     run.disabled = !running && (busy || !points.length || index === steps);
@@ -237,7 +238,7 @@ function trackSubject(mode = "Title") {
     quality.textContent = p
       ? p.manual
         ? "Manual key"
-        : p.score + "% confidence"
+        : (p.guided ? "Guided · " : "") + p.score + "% confidence"
       : "";
     quality.style.color = p && !p.manual && p.score < 40 ? "#f49437" : "";
     if (p) {
@@ -334,6 +335,25 @@ function trackSubject(mode = "Title") {
     running = true;
     work(async () => {
       tip.textContent = "Tracking motion…";
+      let guide,
+        corrections = 0;
+      const target = $("#trackGuide").value;
+      if (target !== "Feature only") {
+        tip.textContent =
+          "Looking for the " + target.toLowerCase() + " on this device…";
+        try {
+          guide = await subjectGuide(v, target, points[index]);
+        } catch {
+          guide = null;
+        }
+        if (!active() || !running) return;
+        if (!guide) {
+          tip.textContent =
+            "Guidance unavailable at this key. Try another frame or use Feature only.";
+          return;
+        }
+        tip.textContent = target + " guidance active";
+      }
       if (direction === 1) points.length = index + 1;
       while ((direction === 1 ? index < steps : index > 0) && running) {
         const next = await frame(index + direction);
@@ -357,11 +377,16 @@ function trackSubject(mode = "Title") {
           );
           if (wide.score > point.score) point = wide;
         }
+        if (guide) {
+          const revised = guide(point);
+          if (revised !== point) corrections++;
+          point = revised;
+        }
         pixels = next;
         index += direction;
         points[index] = { ...point, time: stamp(index) };
         paint();
-        if (point.score < 40) {
+        if (point.score < 40 && !point.guided) {
           tip.textContent =
             "Low confidence. Tap the correct feature here, then continue.";
           return;
@@ -369,7 +394,8 @@ function trackSubject(mode = "Title") {
       }
       tip.textContent =
         index === (direction === 1 ? steps : 0)
-          ? "Path ready. Review the keys or apply the result."
+          ? "Path ready. Review the keys or apply the result." +
+            (guide ? " Guided corrections · " + corrections : "")
           : "Paused. Adjust the feature or continue.";
     });
   }

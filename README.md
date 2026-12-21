@@ -1,11 +1,21 @@
-# Omega Motion 4.5.0-preview.1 • developer preview
+# Omega Motion 4.6.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.5.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.6.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Workspace44.png)
+
+## 4.6 • Bézier masks and audio transitions
+
+- **Animated polygon** now draws curved edges. Select a point, choose Curve point and drag a gold handle. Switch from Linked handles to Free handles for asymmetric bends. Save a shape before scrubbing to the next key. Straight masks from earlier projects still work.
+- **Motion tracker → Guidance** adds on-device Face and Person modes. Tap a feature before tracking. The tracker keeps its offset from the detected face or the centre of the person mask. Review amber samples for drift, especially with multiple people or occlusion. Feature only remains the default for general objects.
+- **Sound → Mixer → Audio transitions** adds independent fades and crossfades with equal power, linear and smooth curves. Check the proposed start time before applying. Crossfade moves an unlinked audio clip into the overlap. Video timing stays fixed. Clear source fades removes that clip’s audio envelope. Undo reverses the entire edit.
+- **Keyboard shortcuts** accepts Shift with a letter or digit. Defaults include Shift+B for masks, Shift+A for audio transitions, Shift+T for frame trim, Shift+P for motion packs, Shift+M for markers and Shift+E for export.
+- **Long timelines** release distant thumbnail and waveform elements as you scroll and rebuild them on return. This limits the number of strips kept on screen for projects with 80 or more clips.
+
+[Bézier mask editor](docs/Mask46.png) · [Audio transition editor](docs/Audio46.png)
 
 ## 4.5 • Smart collections and speed ramps
 

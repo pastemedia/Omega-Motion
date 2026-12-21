@@ -35,6 +35,7 @@ node tests/studio42.cjs
 node tests/studio43.cjs
 node tests/studio44.cjs
 node tests/studio45.cjs
+node tests/studio46.cjs
 node tests/benchmark.cjs
 ffprobe -v error -show_entries stream=codec_name,duration,width,height /tmp/export.mp4
 test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 /tmp/export.mp4)" = 60
