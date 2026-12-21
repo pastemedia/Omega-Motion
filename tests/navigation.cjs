@@ -13,11 +13,11 @@ const { chromium } = require("playwright"),
     await p.goto(process.env.EDITOR_URL);
     await p.click(".welcome button");
     await p.keyboard.press("Control+k");
-    assert.equal(await p.locator("#actions button").count(), 54);
+    assert.equal(await p.locator("#actions button").count(), 56);
     await p.screenshot({ path: "dist/Tools.png" });
     await p.fill("#toolSearch", "subtitles");
     await p.selectOption("#toolGroup", "Text");
-    assert.equal(await p.locator("#actions button").count(), 3);
+    assert.equal(await p.locator("#actions button").count(), 4);
     await p.fill("#toolSearch", "none-here");
     assert.equal(await p.locator("#actions button").count(), 0);
     await p.click("#close");

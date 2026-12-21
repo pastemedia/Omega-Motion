@@ -156,6 +156,9 @@ async function unpack(file) {
       (!Number.isFinite(c.flowFPS) || c.flowFPS < 1 || c.flowFPS > 240)
     )
       throw Error("Invalid interpolation rate");
+    if (c.soundShape !== undefined && !validSoundShape(c.soundShape))
+      throw Error("Invalid equaliser settings");
+    if (!validLanguages(c)) throw Error("Invalid subtitle languages");
     if (c.chroma && !validKey(c.chroma)) throw Error("Invalid chroma key");
     if (c.graphic === "Motion" && !validPack(c))
       throw Error("Invalid motion graphic");
@@ -253,6 +256,7 @@ async function unpack(file) {
       throw Error("Invalid keys");
     if (["video", "audio", "image"].includes(c.kind) && !ids.has(c.asset))
       throw Error("Missing source");
+    c.keyframes.sort((a, b) => a.time - b.time);
     c.asset = ids.get(c.asset);
     c.id = uid();
   }

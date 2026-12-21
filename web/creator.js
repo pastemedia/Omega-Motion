@@ -3,6 +3,20 @@ function actions() {
   pause();
   const buttons = [
     [
+      "Subtitle languages",
+      languageStudio,
+      "Text",
+      "captions",
+      "subtitles multilingual translations",
+    ],
+    [
+      "Equaliser and noise gate",
+      soundStudio,
+      "Audio",
+      "music",
+      "equalizer eq filters dialogue",
+    ],
+    [
       "Batch colour match",
       batchMatch,
       "Design",
@@ -109,7 +123,13 @@ function actions() {
       "sparkles",
       "track title mask spotlight follow subject",
     ],
-    ["Smart reframe", reframe, "Design", "sparkles", "vertical portrait crop"],
+    [
+      "Smart reframe",
+      reframe,
+      "Design",
+      "sparkles",
+      "AI face person vertical portrait crop",
+    ],
     ["Patch object", removeRegion, "Design", "sparkles", ""],
     ["AI upscale", setUpscale, "Design", "sparkles", ""],
     [

@@ -121,3 +121,11 @@ The test packs and reopens a half-speed 12 fps clip with a moving red square aga
 The Linux Chromium test in `tests/rhythm.cjs` generates eight audio pulses, aligns footage to alternate pulses with a 50 ms offset and keeps a manually excluded gap. A separate speech run using the optional local test WAV protected 15 recognised words. The test checks both stabilisation transforms with synthetic positions, selective batch grading, a saved export profile after reload, and application of Film burn. The transition suite renders all 20 styles in three aspect ratios.
 
 The touch test dispatches touch events in a 390 × 844 Chromium viewport and checks frame rounding and pinch zoom. Physical Android responsiveness, stabilisation quality on handheld footage and speech accuracy across languages still require device and footage testing.
+
+## 3.5 preview
+
+The Linux Chromium test in `tests/post.cjs` switches shortcut presets, exports Arabic cues to SRT, reopens the pack and restores the original word timing. It compares the offline mixer against a baseline at 1 kHz. A 6 dB boost measured within 0.1 dB of the target, and the gate reduced the quiet section to zero at the sampled 16-bit peak.
+
+The tracker runs backwards on the moving target from `tests/tracking.cjs`. The test checks that face detection reports no face on this target, then uses the tracked path for a 9:16 crop. Face and person modes each located a subject on the optional local Matplotlib portrait sample. This does not measure accuracy across different footage.
+
+With 500 scene clips at 80 pixels per second, the initial 1360 × 820 test viewport painted 24 thumbnail strips. Scrolling to the end loaded the last strip. Device frame rates remain unmeasured.

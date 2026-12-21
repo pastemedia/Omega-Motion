@@ -175,6 +175,7 @@ function shortcutMenu() {
     "Keyboard shortcuts",
     '<p>Select an action and press a letter or number. Escape cancels assignment.</p><div id="bindings"></div><p id="keyStatus" role="status"></p><button id="resetKeys">Restore defaults</button>',
   );
+  keyboardPresets();
   function list() {
     $("#bindings").replaceChildren();
     for (const [code, label] of Object.entries(shortcutDefaults)) {

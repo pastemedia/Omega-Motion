@@ -40,7 +40,7 @@ function followMask(c, local) {
 }
 // Compare a textured RGB patch to a local search region. Penalize nearly
 // identical alternatives outside the winning neighbourhood.
-function patchMatch(a, b, w, h, p) {
+function patchMatch(a, b, w, h, p, radius = 16) {
   const x = clamp(Math.round((p.x * w) / 100), 8, w - 9),
     y = clamp(Math.round((p.y * h) / 100), 8, h - 9);
   const offsets = [];
@@ -54,8 +54,16 @@ function patchMatch(a, b, w, h, p) {
       }
     }
   const candidates = [];
-  for (let dy = Math.max(-16, 8 - y); dy <= Math.min(16, h - 9 - y); dy++)
-    for (let dx = Math.max(-16, 8 - x); dx <= Math.min(16, w - 9 - x); dx++) {
+  for (
+    let dy = Math.max(-radius, 8 - y);
+    dy <= Math.min(radius, h - 9 - y);
+    dy++
+  )
+    for (
+      let dx = Math.max(-radius, 8 - x);
+      dx <= Math.min(radius, w - 9 - x);
+      dx++
+    ) {
       let error = 0;
       const d = 4 * (dy * w + dx);
       for (const k of offsets) error += Math.abs(a[k] - b[k + d]);
@@ -126,7 +134,8 @@ function trackSubject(mode = "Title") {
     <div class="row"><button id="trackPrev" aria-label="Previous sample">‹</button><input type="range" class="grow" min="0" max="0" value="0" id="trackTime" aria-label="Tracking sample"><button id="trackNext" aria-label="Next sample">›</button></div>
     <div class="row"><output id="trackClock"></output><strong id="trackQuality"></strong></div></div>
     <div><p id="trackTip" aria-live="polite">Loading video…</p>
-    <div class="row"><button id="runTrack" class="primary grow">Track forward</button><button id="resetTrack">Reset</button></div>
+    <div class="row"><button id="reverseTrack">Track back</button><button id="runTrack" class="primary grow">Track forward</button><button id="resetTrack">Reset</button></div>
+    <label>Search range<select id="searchRange"><option value="16">Standard</option><option value="32">Fast motion</option><option value="8">Fine detail</option></select></label>
     <label>Follow with<select id="trackMode"><option>Title</option><option>Spotlight</option><option>Colour mask</option><option>Stabilize</option><option>Path only</option></select></label>
     <input id="trackText" aria-label="Tracked title" value="Tracked title" maxlength="200">
     <div id="stabilizer"><label>Method<select id="steadyMode"><option>Smooth motion</option><option>Lock point</option></select></label></div><p id="trackInfo"></p>
@@ -179,6 +188,7 @@ function trackSubject(mode = "Title") {
     $("#trackPrev").disabled = busy || !index;
     $("#trackNext").disabled = busy || index >= points.length - 1;
     $("#resetTrack").disabled = busy;
+    $("#reverseTrack").disabled = busy || !index || !points[index];
     run.disabled = !running && (busy || !points.length || index === steps);
     run.textContent = running ? "Stop" : "Track forward";
     apply.disabled = busy || points.length !== steps + 1;
@@ -288,7 +298,7 @@ function trackSubject(mode = "Title") {
       score: 100,
     };
     tip.textContent =
-      "Key set. Track forward replaces later keys. Apply once the entire path is ready.";
+      "Key set. Tracking replaces keys in the chosen direction. Apply once the entire path is ready.";
     paint();
   };
   function review(i) {
@@ -312,23 +322,44 @@ function trackSubject(mode = "Title") {
       paint();
       tip.textContent = "Tap a distinct edge or detail on the subject.";
     });
-  run.onclick = () => {
+  $("#reverseTrack").onclick = () => track(-1);
+  run.onclick = () => track(1);
+  function track(direction) {
     if (running) {
       running = false;
+      $("#reverseTrack").disabled = busy || !index || !points[index];
       run.disabled = true;
       return;
     }
     running = true;
     work(async () => {
       tip.textContent = "Tracking motion…";
-      points.length = index + 1;
-      while (index < steps && running) {
-        const next = await frame(index + 1);
+      if (direction === 1) points.length = index + 1;
+      while ((direction === 1 ? index < steps : index > 0) && running) {
+        const next = await frame(index + direction);
         if (!running) break;
-        const point = patchMatch(pixels.data, next.data, w, h, points[index]);
+        let point = patchMatch(
+          pixels.data,
+          next.data,
+          w,
+          h,
+          points[index],
+          +$("#searchRange").value,
+        );
+        if (point.score < 40 && +$("#searchRange").value === 16) {
+          const wide = patchMatch(
+            pixels.data,
+            next.data,
+            w,
+            h,
+            points[index],
+            32,
+          );
+          if (wide.score > point.score) point = wide;
+        }
         pixels = next;
-        index++;
-        points.push({ ...point, time: stamp(index) });
+        index += direction;
+        points[index] = { ...point, time: stamp(index) };
         paint();
         if (point.score < 40) {
           tip.textContent =
@@ -337,11 +368,11 @@ function trackSubject(mode = "Title") {
         }
       }
       tip.textContent =
-        index === steps
+        index === (direction === 1 ? steps : 0)
           ? "Path ready. Review the keys or apply the result."
           : "Paused. Adjust the feature or continue.";
     });
-  };
+  }
   apply.onclick = () => {
     if (busy || points.length !== steps + 1) return;
     const choice = kind.value;

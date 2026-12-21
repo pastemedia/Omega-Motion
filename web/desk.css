@@ -918,3 +918,52 @@ body #inspector {
     min-height: 36px;
   }
 }
+#cropView {
+  display: block;
+  position: static;
+  width: auto;
+  max-width: 100%;
+  max-height: 32vh;
+  margin: 0 auto;
+  border-radius: 12px;
+}
+#cropView:not([width]) {
+  display: none;
+}
+#framing {
+  width: 100%;
+  margin: 10px 0;
+}
+#cueRows {
+  max-height: 48vh;
+  overflow: auto;
+}
+#cueRows textarea {
+  box-sizing: border-box;
+  width: 100%;
+  resize: vertical;
+  color: inherit;
+  background: var(--desk-raised);
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--desk-hair);
+  font: inherit;
+}
+#cueRows p {
+  overflow-wrap: anywhere;
+}
+#language,
+#languageTag {
+  min-width: 0;
+  max-width: 42%;
+}
+#tracker #reverseTrack {
+  white-space: normal;
+}
+#eqBands label,
+#noiseParams label {
+  font-variant-numeric: tabular-nums;
+}
+#shortcutPreset {
+  margin-bottom: 12px;
+}

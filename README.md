@@ -1,11 +1,29 @@
-# Omega Motion 3.4.0-preview.1 • developer preview
+# Omega Motion 3.5.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.4.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.5.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
+
+## 3.5 • Framing, subtitles and sound
+
+- **Smart reframe** can follow faces, people or an existing motion path. Pick a ratio, analyse the shot and adjust smoothing before applying. This changes the project ratio and replaces the selected clip's transform keys.
+- **Motion tracker** adds reverse tracking and three search ranges. Standard mode retries uncertain matches with a wider search.
+- **Speed studio** adds Double pulse, Action replay, Whip exit, Quick entrance and Elastic. All twelve presets remain editable.
+- **Subtitle languages** keeps translations on shared cue timings. Enter translations manually, switch the displayed language and export that version as SRT.
+- **Equaliser and noise gate** adds five frequency bands, three tonal presets, a flat setting and adjustable gate threshold and reduction. Settings apply to the selected clip in playback and export.
+- **Workspace → Keyboard shortcuts** adds Left-hand cuts and Review and logging presets, with a way to restore previous bindings.
+- Long timelines load thumbnail strips near the visible area. Keyframe lookup uses binary search and timeline redraws group clips by track in one pass.
+
+[Smart reframe](docs/AutoFrame.png) · [Subtitle languages](docs/Languages.png) · [Equaliser and noise gate](docs/Equaliser.png)
+
+Open **Tools** and search for a feature by name. Face mode starts with the largest detected face and prefers nearby detections afterwards. Person mode follows the centre of the person mask. Video analysis samples up to 180 positions. Review the entire shot for missed detections, especially in groups. To make corrections, open a saved path in **Motion tracker**, select a sample and tap a more precise location. Tracking replaces points in the chosen direction. Choose **Path only**, then **Smart reframe → Tracked path** to reframe from those points.
+
+For multilingual projects, import SRT or add captions, open **Subtitle languages** and enter a language code such as **hi**, **mni** or **ar**. Fill each cue before applying. Return to **Original** to recover the source text and its word timing. Text direction follows the script and glyph support depends on installed fonts. Use **Pack** to transfer all variants. SRT contains only the active language.
+
+The gate analyses source audio in 20 ms windows. Set reduction to zero to bypass it. In **Review and logging**, J and L step through frames, K toggles looping, and U and P jump between cuts. In **Left-hand cuts**, A and S step through frames, D splits, and Q and E set review marks.
 
 ## 3.4 • Rhythm and finishing
 

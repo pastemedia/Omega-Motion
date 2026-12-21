@@ -194,3 +194,13 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **Batch colour match** previews multiple shots against one reference. Choose targets and strength, then apply the new Colour studio grades in one undoable edit.
 - **Export → My export profiles** saves a named combination of resolution, ratio, frame rate, bitrate and format on this device.
 - On touchscreens, swipe across the viewer and move down while dragging for fine frame stepping. Pinch on the timeline to zoom around your fingers.
+
+## 3.5 • Framing, subtitles and sound
+
+- **Smart reframe** can follow faces, people or an existing motion path. Pick a ratio, analyse the shot and adjust smoothing before applying. This changes the project ratio and replaces the selected clip's transform keys.
+- **Motion tracker** adds reverse tracking and three search ranges. Standard mode retries uncertain matches with a wider search.
+- **Speed studio** adds Double pulse, Action replay, Whip exit, Quick entrance and Elastic. All twelve presets remain editable.
+- **Subtitle languages** keeps translations on shared cue timings. Enter translations manually, switch the displayed language and export that version as SRT.
+- **Equaliser and noise gate** adds five frequency bands, three tonal presets, a flat setting and adjustable gate threshold and reduction. Settings apply to the selected clip in playback and export.
+- **Workspace → Keyboard shortcuts** adds Left-hand cuts and Review and logging presets, with a way to restore previous bindings.
+- Long timelines load thumbnail strips near the visible area. Keyframe lookup uses binary search and timeline redraws group clips by track in one pass.

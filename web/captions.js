@@ -111,12 +111,14 @@ function paintCaption(g, c, w, h, local) {
       else g.rect(...box);
       g.fill();
     }
+    const rtl = isRTL(c.text);
+    if (rtl) x = row.width / 2;
     for (const word of row.words) {
       if (s.animation === "Reveal" && word.index > index) break;
       const hot =
         word.index === index && !["Still", "Rise"].includes(s.animation);
       g.save();
-      g.translate(x + word.width / 2, y);
+      g.translate(x + ((rtl ? -1 : 1) * word.width) / 2, y);
       if (hot && s.animation === "Pop") {
         const scale =
           1 + 0.16 * Math.sin(Math.PI * clamp(elapsed / 0.24, 0, 1));
@@ -130,7 +132,7 @@ function paintCaption(g, c, w, h, local) {
       g.fillStyle = hot ? s.accent : c.color;
       g.fillText(word.text, 0, 0, word.width);
       g.restore();
-      x += word.width + space;
+      x += (rtl ? -1 : 1) * (word.width + space);
     }
   });
   g.restore();

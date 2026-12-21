@@ -85,8 +85,15 @@ function baseClip(kind, at, track, len = 4) {
 function motion(c, local) {
   const keys = c.keyframes;
   if (!keys.length) return c;
-  const a = keys.filter((k) => k.time <= local).at(-1) || keys[0],
-    b = keys.find((k) => k.time > local) || a;
+  let lo = 0,
+    hi = keys.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (keys[mid].time <= local) lo = mid + 1;
+    else hi = mid;
+  }
+  const a = keys[Math.max(0, lo - 1)],
+    b = keys[lo] || a;
   let f = a === b ? 0 : clamp((local - a.time) / (b.time - a.time), 0, 1);
   if (c.smooth) f = bezier(c, f);
   const m = { ...c };
@@ -111,29 +118,29 @@ function media(c) {
   low.frequency.value = 180;
   high.type = "highshelf";
   high.frequency.value = 5000;
-  ac.createMediaElementSource(el)
-    .connect(low)
-    .connect(high)
-    .connect(pan)
-    .connect(gain)
-    .connect(mix);
+  const eq = connectEQ(ac, high, c);
+  ac.createMediaElementSource(el).connect(low).connect(high);
+  eq.at(-1).connect(pan).connect(gain).connect(mix);
   el.onseeked = el.onloadeddata = () => {
     if (!playing && !rendering) draw();
   };
-  const player = { el, gain, pan, low, high };
+  const player = { eq, el, gain, pan, low, high };
   players.set(c.id, player);
   return player;
 }
 function disposePlayers() {
+  if (!players.size) return;
+  const sources = new Map(
+    project.clips
+      .filter((c) => players.has(c.id))
+      .map((c) => [
+        c.id,
+        (!rendering && c.kind === "video" && assets.get(c.asset)?.proxy) ||
+          assets.get(c.asset)?.url,
+      ]),
+  );
   for (const [id, p] of players)
-    if (
-      !project.clips.some(
-        (c) =>
-          c.id === id &&
-          ((!rendering && c.kind === "video" && assets.get(c.asset)?.proxy) ||
-            assets.get(c.asset)?.url) === p.el.src,
-      )
-    ) {
+    if (sources.get(id) !== p.el.src) {
       p.el.pause();
       p.el.removeAttribute("src");
       p.el.load();
@@ -228,10 +235,20 @@ function draw() {
           el.currentTime = target;
         el.preservesPitch = !c.rates;
         el.playbackRate = clamp(clipRate(c, local), 0.25, 3);
+        if (p.shape !== c.soundShape) {
+          p.eq.forEach(
+            (filter, i) => (filter.gain.value = c.soundShape?.bands[i] || 0),
+          );
+          p.shape = c.soundShape;
+        }
         p.gain.gain.value =
           held || c.freeze
             ? 0
-            : (fade * c.volume * trackGain(c.track) * duckGain(c.track, t)) /
+            : (noiseGain(c, target) *
+                fade *
+                c.volume *
+                trackGain(c.track) *
+                duckGain(c.track, t)) /
               100;
         p.pan.pan.value = stereoPosition(c);
         p.low.gain.value = c.bass;
@@ -243,6 +260,7 @@ function draw() {
       const targetLayer = routed ? layer("T" + c.track) : ctx;
       g = pair ? cutLayer(c === pair.a ? 0 : 1, w, h) : targetLayer;
       g.save();
+      if (c.language) g.direction = isRTL(c.text) ? "rtl" : "ltr";
       const enter =
           c.join && plan.has(c) ? 1 : clamp(local / (c.intro || 0.55), 0, 1),
         ease = (1 - enter) ** 3;

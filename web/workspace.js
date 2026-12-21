@@ -207,11 +207,13 @@ function analyzeAsset(a) {
           }
         } catch {}
       }
-      if (assets.get(a.id) === a)
+      if (assets.get(a.id) === a) {
+        const clips = new Map(project.clips.map((c) => [c.id, c]));
         for (const el of all(".clip[data-source]")) {
-          const c = project.clips.find((c) => c.id === el.dataset.source);
+          const c = clips.get(el.dataset.source);
           if (c?.asset === a.id) paintStrip(c, el);
         }
+      }
     })
     .catch(console.warn);
 }

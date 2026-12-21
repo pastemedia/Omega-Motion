@@ -701,6 +701,11 @@ function lanes() {
   drawMarkers();
   $(".ruler").insertAdjacentHTML("beforeend", '<i id="loopStrip" hidden></i>');
   reviewDisplay();
+  stripObserver.disconnect();
+  const byTrack = project.tracks.map(() => []);
+  for (const clip of project.clips)
+    if ((clip.sequence || null) === insideSequence)
+      byTrack[clip.track]?.push(clip);
   sequenceBlocks(box);
   project.tracks.forEach((name, i) => {
     const row = document.createElement("div");
@@ -719,9 +724,7 @@ function lanes() {
           : [...project.mute, i];
       });
 
-    for (const c of project.clips.filter(
-      (c) => c.track === i && (c.sequence || null) === insideSequence,
-    )) {
+    for (const c of byTrack[i]) {
       const b = document.createElement("button");
       b.className =
         "clip " +
@@ -731,7 +734,7 @@ function lanes() {
       b.style.left = 85 + zoom * c.at + "px";
       b.style.width = Math.max(8, c.len * zoom) + "px";
       b.innerHTML = '<span class="caption">' + escapeHTML(label(c)) + "</span>";
-      paintStrip(c, b);
+      queueStrip(c, b);
       b.title = label(c);
       b.dataset.clip = c.id;
       if (c.group) {

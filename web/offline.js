@@ -68,9 +68,9 @@ async function offlineSound(duration, solo) {
       level.gain.setValueAtTime((v * fade) / c.fade, stop - fade);
       level.gain.linearRampToValueAtTime(0, stop);
     } else level.gain.value = v;
-    src
-      .connect(low)
-      .connect(high)
+    src.connect(low).connect(high);
+    const tail = c.soundShape ? connectEQ(audio, high, c).at(-1) : high;
+    offlineGate(audio, c, tail)
       .connect(pan)
       .connect(level)
       .connect(scheduleDucking(audio, bus, c));
