@@ -1,11 +1,21 @@
-# Omega Motion 5.0.0-preview.1 • developer preview
+# Omega Motion 5.1.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v5.0.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v5.1.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Workspace44.png)
+
+## 5.1 • Layer compositing and chroma cleanup
+
+- Select a visual clip and open **Layer effects** to preview the composite, compare it with the original and apply changes in one undo step. Choose from 17 blend modes including Soft Light, Color Dodge and Luminosity.
+- Feather, expand, shrink or invert circle, letterbox and polygon masks. Add a coloured shadow with adjustable strength, blur and position. Distances scale from a 540-pixel short edge.
+- Use **Adjustment layer** to limit a grade to a masked area, then blend it with the picture below. Disable the layer graph before using adjustments.
+- In **Layer compositor**, use the second input’s transparency or brightness to reveal the first. Alpha and luma mattes support inversion and partial strength. Luma processing reads pixels on the CPU and can slow high-resolution playback.
+- In **Chroma key**, sample a single pixel or average a 3 × 3 or 7 × 7 area. Switch to Matte to clip blacks and whites and smooth edges before checking the cutout. Keying requires WebGL 2.
+
+[Layer effects](docs/Layers51.png) · [Phone layout](docs/LayersPhone51.png) · [Layer graph](docs/Compositor51.png) · [Chroma key](docs/Key51.png)
 
 ## 5.0 • Rendering and performance controls
 

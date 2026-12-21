@@ -37,18 +37,29 @@ function setupGPU() {
  uniform float key;
  uniform vec3 screenRGB;
  uniform vec3 matte;
+ uniform vec3 cleanup;
  uniform bool showMask;
  uniform vec3 lift;
  uniform vec3 gamma;
  uniform vec3 gain;
  out vec4 color;
+ float screenAlpha(vec3 rgb){
+ vec3 delta=rgb-screenRGB;
+ float dist=length(delta-vec3(dot(delta,vec3(.2126,.7152,.0722))));
+ return smoothstep(matte.x,matte.x+matte.y,dist);
+ }
  void main(){
  vec4 pixel=texture(image,uv);
  vec3 p=pixel.rgb;
  if(matte.y>0.){
- vec3 delta=p-screenRGB;
- float dist=length(delta-vec3(dot(delta,vec3(.2126,.7152,.0722))));
- float alpha=smoothstep(matte.x,matte.x+matte.y,dist);
+ float alpha=screenAlpha(p);
+ if(cleanup.z>0.){
+ vec2 d=1./vec2(textureSize(image,0));
+ float around=screenAlpha(texture(image,uv+vec2(d.x,0.)).rgb)+screenAlpha(texture(image,uv-vec2(d.x,0.)).rgb)
+ +screenAlpha(texture(image,uv+vec2(0.,d.y)).rgb)+screenAlpha(texture(image,uv-vec2(0.,d.y)).rgb);
+ alpha=mix(alpha,around*.25,cleanup.z*.7);
+ }
+ alpha=clamp((alpha-cleanup.x)/(1.-cleanup.x-cleanup.y),0.,1.);
  if(showMask){color=vec4(vec3(alpha),1.);return;}
  vec3 chroma=screenRGB-vec3(dot(screenRGB,vec3(.2126,.7152,.0722)));
  float spill=max(0.,dot(p-vec3(dot(p,vec3(.2126,.7152,.0722))),chroma)/max(.001,dot(chroma,chroma)));
@@ -121,6 +132,7 @@ function setupGPU() {
       k?.softness || 0,
       k?.spill || 0,
     );
+    gl.uniform3f(loc("cleanup"), k?.black ?? 0, k?.white ?? 0, k?.smooth ?? 0);
     gl.uniform1i(loc("showMask"), k?.mask ? 1 : 0);
     if (k) gl.uniform3fv(loc("screenRGB"), k.rgb);
     for (const key of ["lift", "gamma", "gain"])

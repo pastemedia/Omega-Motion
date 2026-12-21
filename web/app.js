@@ -507,7 +507,7 @@ function inspector() {
           "Letterbox",
           ...(c.polygon ? ["Polygon"] : []),
         ]) +
-        opts("blend", ["source-over", "screen", "multiply", "overlay"]) +
+        opts("blend", layerBlends) +
         '<div class="row"><button id="key">' +
         icon("diamond") +
         ' Keyframe</button><button id="clearKeys">Clear</button></div><small>' +
@@ -541,6 +541,14 @@ function inspector() {
         : "") +
       "</details>";
   s.innerHTML += html;
+  if (c.kind !== "audio") {
+    const b = document.createElement("button");
+    b.id = "layerStudio";
+    b.className = "wide";
+    b.textContent = c.adjustment ? "Adjustment layer" : "Layer effects";
+    b.onclick = () => layerStudio(c);
+    s.querySelector("h2").after(b);
+  }
   if (["video", "audio"].includes(c.kind)) {
     const b = document.createElement("button");
     b.className = "wide";

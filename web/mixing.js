@@ -172,9 +172,9 @@ function adjustment() {
   selected = c.id;
   refresh();
 }
-function applyGrade(g, c, w, h) {
+function applyGrade(g, c, w, h, source) {
   g.save();
-  g.globalAlpha = clamp(c.opacity / 100, 0, 1);
+  g.globalAlpha = source ? 1 : clamp(c.opacity / 100, 0, 1);
   g.filter =
     "brightness(" +
     c.brightness +
@@ -188,7 +188,7 @@ function applyGrade(g, c, w, h) {
     (c.blur * h) / 540 +
     "px) " +
     nodeFilter(c, h);
-  g.drawImage(colourPass(g.canvas, c, w, h), 0, 0);
+  g.drawImage(colourPass(source || g.canvas, c, w, h), 0, 0);
   g.restore();
 }
 async function insertRender(job) {

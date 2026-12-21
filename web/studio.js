@@ -171,6 +171,13 @@ async function unpack(file) {
       if (clipIds.has(c.anchor.id)) c.anchor.id = clipIds.get(c.anchor.id);
       else delete c.anchor;
     }
+    if (
+      c.finish !== undefined &&
+      (!validFinish(c.finish) ||
+        !layerBlends.includes(c.blend) ||
+        c.kind === "audio")
+    )
+      throw Error("Invalid layer effects");
     if (!validMaskKeys(c)) throw Error("Invalid animated mask");
     if (
       !["scene", "text", "video", "audio", "image"].includes(c.kind) ||

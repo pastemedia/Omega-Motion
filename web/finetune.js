@@ -5,6 +5,11 @@ function validKey(k) {
     k.rgb.length === 3 &&
     k.softness > 0 &&
     !k.mask &&
+    [k.black, k.white].every(
+      (n) => n === undefined || (Number.isFinite(n) && n >= 0 && n <= 0.49),
+    ) &&
+    (k.smooth === undefined ||
+      (Number.isFinite(k.smooth) && k.smooth >= 0 && k.smooth <= 1)) &&
     [...k.rgb, k.threshold, k.softness, k.spill].every(
       (n) => Number.isFinite(n) && n >= 0 && n <= 1,
     )
@@ -28,7 +33,7 @@ function keyStudio() {
   );
   modal(
     "Chroma key",
-    '<p>Tap the source to sample the background. White areas in the matte stay visible.</p><div id="keyPair"><canvas id="keySource"></canvas><canvas id="keyResult"></canvas></div><label>Screen colour<input type="color" id="screenColor"></label><label>Preview<select id="keyMode"><option>Cutout</option><option>Matte</option></select></label><div id="keySliders"></div><button class="wide primary" id="applyKey">Apply key</button><button class="wide" id="clearKey">Remove key</button>',
+    '<p>Tap the source to sample the background. White areas in the matte stay visible.</p><div id="keyPair"><canvas id="keySource"></canvas><canvas id="keyResult"></canvas></div><label>Sample area<select id="keyArea"><option value="1">1 pixel</option><option value="3">3 × 3</option><option value="7">7 × 7</option></select></label><label>Screen colour<input type="color" id="screenColor"></label><label>Preview<select id="keyMode"><option>Cutout</option><option>Matte</option></select></label><div id="keySliders"></div><button class="wide primary" id="applyKey">Apply key</button><button class="wide" id="clearKey">Remove key</button>',
   );
   const raw = $("#keySource"),
     out = $("#keyResult"),
@@ -65,17 +70,29 @@ function keyStudio() {
   }
   raw.onclick = (e) => {
     const box = raw.getBoundingClientRect();
-    key.rgb = Array.from(
-      g
-        .getImageData(
-          Math.floor(((e.clientX - box.left) * raw.width) / box.width),
-          Math.floor(((e.clientY - box.top) * raw.height) / box.height),
-          1,
-          1,
-        )
-        .data.slice(0, 3),
-      (x) => x / 255,
+    const radius = +$("#keyArea").value >> 1;
+    const x = clamp(
+      Math.floor(((e.clientX - box.left) * raw.width) / box.width),
+      0,
+      raw.width - 1,
     );
+    const y = clamp(
+      Math.floor(((e.clientY - box.top) * raw.height) / box.height),
+      0,
+      raw.height - 1,
+    );
+    const left = Math.max(0, x - radius),
+      top = Math.max(0, y - radius);
+    const data = g.getImageData(
+      left,
+      top,
+      Math.min(x + radius + 1, raw.width) - left,
+      Math.min(y + radius + 1, raw.height) - top,
+    ).data;
+    const sum = [0, 0, 0];
+    for (let i = 0; i < data.length; i += 4)
+      for (let j = 0; j < 3; j++) sum[j] += data[i + j];
+    key.rgb = sum.map((v) => v / ((255 * data.length) / 4));
     update();
   };
   picker.oninput = () => {
@@ -90,12 +107,17 @@ function keyStudio() {
     ["threshold", "Tolerance"],
     ["softness", "Edge softness"],
     ["spill", "Spill removal"],
+    ["black", "Clip black"],
+    ["white", "Clip white"],
+    ["smooth", "Smooth edges"],
   ]) {
     const row = document.createElement("label");
     row.innerHTML = label + '<input type="range" max="100"><output></output>';
     const input = row.querySelector("input");
     input.min = field === "softness" ? 1 : 0;
-    input.value = Math.round(key[field] * 100);
+    input.setAttribute("aria-label", label);
+    if (field === "black" || field === "white") input.max = 49;
+    input.value = Math.round((key[field] ?? 0) * 100);
     input.oninput = () => {
       key[field] = input.value / 100;
       input.nextElementSibling.textContent = input.value + "%";

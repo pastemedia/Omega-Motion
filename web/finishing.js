@@ -157,14 +157,32 @@ async function syncCameras() {
   });
   toast("Aligned cameras using their soundtracks");
 }
-const blends = [
+const layerBlends = [
   "source-over",
   "screen",
   "multiply",
   "overlay",
   "difference",
   "lighter",
+  "darken",
+  "lighten",
+  "color-dodge",
+  "color-burn",
+  "hard-light",
+  "soft-light",
+  "exclusion",
+  "hue",
+  "saturation",
+  "color",
+  "luminosity",
+];
+const blends = [
+  ...layerBlends,
   "destination-in",
+  "Alpha matte",
+  "Alpha inverted",
+  "Luma matte",
+  "Luma inverted",
 ];
 const surfaces = new Map();
 function layer(id) {
@@ -183,9 +201,13 @@ function outputGraph(graph) {
   for (const [i, n] of graph.entries()) {
     const surface = layer("N" + i);
     surface.drawImage(layer(n.a).canvas, 0, 0);
-    surface.globalCompositeOperation = n.mode;
-    surface.globalAlpha = n.opacity;
-    surface.drawImage(layer(n.b).canvas, 0, 0);
+    if (/^(Alpha|Luma) /.test(n.mode))
+      luminanceMatte(surface, layer(n.b).canvas, n.mode, n.opacity);
+    else {
+      surface.globalCompositeOperation = n.mode;
+      surface.globalAlpha = n.opacity;
+      surface.drawImage(layer(n.b).canvas, 0, 0);
+    }
     surface.globalAlpha = 1;
     surface.globalCompositeOperation = "source-over";
   }
@@ -216,8 +238,10 @@ function nodeStudio() {
   const graph = structuredClone(project.graph || []);
   modal(
     "Layer compositor",
-    '<p>Connect two tracks or earlier nodes. The last node is the picture output. Audio tracks are mixed independently.</p><div id="graph"></div><div class="row"><button id="more">Add blend</button><button id="less">Remove last</button><button class="primary" id="connect">Apply</button></div>',
+    '<p>Connect two tracks or earlier nodes. The last node is the picture output. Audio tracks are mixed independently.</p><canvas class="compositeView" id="graphView" aria-label="Graph preview"></canvas><p>Matte modes use the second input to reveal the first.</p><div id="graph"></div><div class="row"><button id="more">Add blend</button><button id="less">Remove last</button><button class="primary" id="connect">Apply</button></div>',
   );
+  restoreComposite();
+  const preview = () => compositePreview($("#graphView"), { graph });
   const display = () => {
     const host = $("#graph");
     host.replaceChildren();
@@ -238,16 +262,25 @@ function nodeStudio() {
         ))
           select.add(new Option(label, v));
         select.value = n[k];
-        select.onchange = () => (n[k] = select.value);
+        select.setAttribute("aria-label", "Node " + i + " " + k);
+        select.onchange = () => {
+          n[k] = select.value;
+          preview();
+        };
         row.append(select);
       }
       const opacity = document.createElement("input");
       opacity.type = "range";
       opacity.value = n.opacity * 100;
-      opacity.oninput = () => (n.opacity = opacity.value / 100);
+      opacity.setAttribute("aria-label", "Node " + i + " opacity");
+      opacity.oninput = () => {
+        n.opacity = opacity.value / 100;
+        preview();
+      };
       row.append(opacity);
       host.append(row);
     });
+    preview();
   };
   $("#more").onclick = () => {
     if (graph.length >= 10) return;

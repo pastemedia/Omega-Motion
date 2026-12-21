@@ -124,7 +124,7 @@ function media(c) {
   source.connect(low).connect(high);
   eq.at(-1).connect(pan).connect(gain).connect(mix);
   el.onseeked = el.onloadeddata = () => {
-    if (!playing && !rendering) draw();
+    if (!playing && !rendering) (activeCompositePreview || draw)();
   };
   const player = { source, eq, el, gain, pan, low, high };
   players.set(c.id, player);
@@ -194,13 +194,14 @@ function scene(g, w, h, k, time) {
     g.fillRect(x, y, 1.6, 1.6);
   }
 }
-function draw(preparedPlan, preparedLayers) {
+function draw(preparedPlan, preparedLayers, preview) {
   if (!project) return;
   const w = canvas.width,
     h = canvas.height;
   let g = ctx;
   syncMaster();
-  const routed = project.graph?.length;
+  const routing = preview?.graph ?? project.graph,
+    routed = routing?.length;
   if (!routed) surfaces.clear();
   else
     for (const pad of surfaces.values())
@@ -218,7 +219,8 @@ function draw(preparedPlan, preparedLayers) {
   for (const layerClip of layers) {
     const pair = plan.get(layerClip);
     if (pair && pair.b === layerClip) continue;
-    for (const c of pair ? [pair.a, pair.b] : [layerClip]) {
+    for (const original of pair ? [pair.a, pair.b] : [layerClip]) {
+      const c = preview?.clip?.id === original.id ? preview.clip : original;
       const held = t < c.at || t >= c.at + c.len;
       if (
         (preparedLayers && rendering && !playing && c.kind === "audio") ||
@@ -228,7 +230,11 @@ function draw(preparedPlan, preparedLayers) {
         continue;
       const local = held ? cutLocal(c, t) : t - c.at;
       if (c.adjustment) {
-        if (!routed) applyGrade(g, c, w, h);
+        if (!routed) {
+          if (c.finish || c.mask !== "None" || c.blend !== "source-over")
+            finishAdjustment(g, c, w, h, local);
+          else applyGrade(g, c, w, h);
+        }
         continue;
       }
       const m = motion(c, local),
@@ -290,11 +296,16 @@ function draw(preparedPlan, preparedLayers) {
       }
       if (c.kind === "audio" || c.angleHidden) continue;
       const targetLayer = routed ? layer("T" + c.track) : ctx;
-      g = pair ? cutLayer(c === pair.a ? 0 : 1, w, h) : targetLayer;
+      const output = pair
+        ? cutLayer(original === pair.a ? 0 : 1, w, h)
+        : targetLayer;
+      g = c.finish ? compositePad(0, w, h) : output;
       g.save();
       if (c.language) g.direction = isRTL(c.text) ? "rtl" : "ltr";
       const enter =
-          c.join && plan.has(c) ? 1 : clamp(local / (c.intro || 0.55), 0, 1),
+          c.join && plan.has(original)
+            ? 1
+            : clamp(local / (c.intro || 0.55), 0, 1),
         ease = (1 - enter) ** 3;
       g.translate(
         w * (0.5 + m.x / 100 - (c.transition === "Slide" ? ease : 0)),
@@ -307,12 +318,14 @@ function draw(preparedPlan, preparedLayers) {
       const scale =
         (m.scale / 100) * (c.transition === "Zoom" ? 1 + 0.45 * ease : 1);
       g.scale(scale, scale);
-      g.globalCompositeOperation = c.blend;
-      g.globalAlpha = clamp(
+      const transform = c.finish ? g.getTransform() : null;
+      g.globalCompositeOperation = c.finish ? "source-over" : c.blend;
+      const opacity = clamp(
         (m.opacity / 100) * fade * (c.transition === "Fade" ? enter : 1),
         0,
         1,
       );
+      g.globalAlpha = c.finish ? 1 : opacity;
       if (
         c.brightness !== 100 ||
         c.contrast !== 100 ||
@@ -340,20 +353,7 @@ function draw(preparedPlan, preparedLayers) {
         else g.arc(0, 0, (Math.hypot(w, h) * enter) / 2, 0, 7);
         g.clip();
       }
-      if (c.mask === "Letterbox") {
-        g.beginPath();
-        g.rect(-w / 2, -h * 0.37, w, h * 0.74);
-        g.clip();
-      }
-      if (c.mask === "Polygon" && c.polygon) {
-        traceMask(g, polygonAt(c, local), ([x, y]) => [x * w, y * h]);
-        g.clip();
-      }
-      if (c.mask === "Circle") {
-        g.beginPath();
-        g.arc(0, 0, Math.min(w, h) / 2, 0, 7);
-        g.clip();
-      }
+      if (!c.finish && maskShape(g, c, w, h, local)) g.clip();
       if (c.kind === "scene") {
         g.translate(-w / 2, -h / 2);
         if (c.motionStyle) {
@@ -469,11 +469,13 @@ function draw(preparedPlan, preparedLayers) {
         }
       }
       g.restore();
-      if (pair && c === pair.b) drawCut(targetLayer, pair, w, h);
+      if (c.finish)
+        compositeLayer(output, g, c, w, h, local, transform, opacity);
+      if (pair && original === pair.b) drawCut(targetLayer, pair, w, h);
       g = targetLayer;
     }
   }
-  if (routed) outputGraph(project.graph);
+  if (routed) outputGraph(routing);
   // Real-time recording explicitly preloads its sources. Preview and
   // frame-by-frame export can release idle decoders between cuts.
   if (!rendering || (preparedLayers && !playing)) {

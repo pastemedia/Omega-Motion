@@ -1871,3 +1871,80 @@ body #inspector {
   width: 18px;
   height: 18px;
 }
+#modal:has(#layerLab) {
+  width: min(960px, 96vw);
+}
+#layerLab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(315px, 1fr);
+  gap: 20px;
+}
+#layerLab > div {
+  min-width: 0;
+}
+#layerLab select {
+  max-width: 60%;
+}
+#layerLab input {
+  min-width: 0;
+}
+#layerLab input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+#layerLab label:has(output) {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 35px;
+  gap: 6px;
+}
+#layerLab input[type="range"] {
+  width: 100%;
+}
+#layerLab output {
+  text-align: right;
+}
+#layerEdges[hidden] {
+  display: none;
+}
+#modal .compositeView {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 38dvh;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #090a0d;
+  margin: 8px auto 14px;
+}
+#modal:has(#graphView) {
+  width: min(740px, 96vw);
+}
+#graph .row {
+  display: grid;
+  grid-template-columns: 26px repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+#graph select,
+#graph input {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 780px) {
+  #layerLab {
+    grid-template-columns: 100%;
+    gap: 6px;
+  }
+  #modal .compositeView {
+    max-height: 24dvh;
+  }
+  #graph .row {
+    grid-template-columns: 24px repeat(2, minmax(0, 1fr));
+  }
+  #graph select:last-of-type {
+    grid-column: 2;
+  }
+  #keySliders input {
+    min-width: 0;
+  }
+}

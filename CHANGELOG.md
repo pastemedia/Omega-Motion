@@ -331,3 +331,11 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **WebGL export** opts into shader grading on compatible devices. Small rounding differences are possible. Reference CPU keeps wheel and curve processing on the original path.
 - **MP4 encoding** offers Hardware first, Device default and Software first. Test encoder runs three local sample frames. Frame-by-frame 4K export tests a frame before rendering and tries the next candidate on failure. The browser controls actual hardware use.
 - **Compact memory** keeps up to two players when possible and limits the encoder queue to one frame. Active sources stay loaded. Automatic mode adjusts queue depth to output size. Release idle players frees unused decoders without closing the project.
+
+## 5.1 • Layer compositing and chroma cleanup
+
+- Select a visual clip and open **Layer effects** to preview the composite, compare it with the original and apply changes in one undo step. Choose from 17 blend modes including Soft Light, Color Dodge and Luminosity.
+- Feather, expand, shrink or invert circle, letterbox and polygon masks. Add a coloured shadow with adjustable strength, blur and position. Distances scale from a 540-pixel short edge.
+- Use **Adjustment layer** to limit a grade to a masked area, then blend it with the picture below. Disable the layer graph before using adjustments.
+- In **Layer compositor**, use the second input’s transparency or brightness to reveal the first. Alpha and luma mattes support inversion and partial strength. Luma processing reads pixels on the CPU and can slow high-resolution playback.
+- In **Chroma key**, sample a single pixel or average a 3 × 3 or 7 × 7 area. Switch to Matte to clip blacks and whites and smooth edges before checking the cutout. Keying requires WebGL 2.

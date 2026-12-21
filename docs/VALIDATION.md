@@ -254,3 +254,9 @@ Linux Chromium with synthetic media. C++17 native assertions and the Zig 0.13 We
 Run `tests/render50.cjs` with EDITOR_URL pointing to the served web directory. Each run rendered the same six-frame 3840 × 2160 scene at 24 fps with exposure, warmth and midtone adjustments. Timing runs from entry into offline export through MP4 creation, including encoder startup, excluding the download. The order was reference, balanced, balanced, reference. FFprobe verified H.264 dimensions and frame counts. The last output from each mode decoded to identical video frames.
 
 These two runs per mode compare processing paths within 5.0. They do not establish a typical speedup for longer edits or a comparison with an earlier release. The format suite also passed short 4K exports at 30 and 60 fps. Sustained performance, physical GPU usage and Windows and Android device validation remain open.
+
+## 5.1 preview
+
+The Chromium workflow in `tests/studio51.cjs` checks original and draft previews, cancellation, undo and redo, phone dialog widths at 390 pixels, project Pack round trips and invalid settings. It samples mask boundaries and compares alpha, luma, inverted and partial-strength mattes against known pixels. It applies a masked adjustment, verifies a one-second MP4 contains 24 frames with FFprobe, then samples video and saves chroma cleanup settings.
+
+These are Linux browser checks. Native Windows and Android testing, including sustained playback on mobile GPUs, remains outstanding.

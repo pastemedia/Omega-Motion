@@ -56,6 +56,8 @@ function queueLimit(w, h) {
     : clamp(Math.floor((64 * 1024 * 1024) / (4 * w * h)), 1, 5);
 }
 function releaseRenderPads() {
+  compositePads.length = 0;
+  surfaces.clear();
   effectPads.length = 0;
   cutPads.length = 0;
   colourPad.width = colourPad.height = 1;
