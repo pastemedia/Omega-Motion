@@ -117,7 +117,7 @@ const { chromium } = require("playwright"),
               throw Error("No animation " + name + " " + kind);
             images.add(mid);
           }
-        if (images.size !== 16) throw Error("Duplicate designs");
+        if (images.size !== 24) throw Error("Duplicate designs");
       }
       project.ratio = "9:16";
       project.clips = [
@@ -159,7 +159,7 @@ const { chromium } = require("playwright"),
     assert(start[0] > 120 && mid[0] < 30 && mid[2] > 30 && mid[2] < 75);
     assert.deepEqual(errors, []);
     console.log(
-      "16 motion designs, three ratios, editing, starter project, portable file and portrait MP4 passed",
+      "24 motion designs, three ratios, editing, starter project, portable file and portrait MP4 passed",
     );
   } finally {
     await b.close();

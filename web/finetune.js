@@ -123,7 +123,7 @@ function keyStudio() {
 function scopeStudio() {
   modal(
     "Colour scopes",
-    '<section id="scopeDesk"><div class="row"><button id="scopePlay">Play</button><input id="scopeSeek" class="grow" type="range" min="0" step=".001"><output></output></div><div id="charts"></div><p id="scopeStats"></p><small>Display RGB · Rec. 709 luma coefficients · Full range, sampled after effects</small></section>',
+    '<section id="scopeDesk"><div class="row"><button id="scopePlay">Play</button><input id="scopeSeek" class="grow" type="range" min="0" step=".001"><output></output></div><div class="row"><label><input id="vectorTargets" type="checkbox" checked>75% targets and skin tone line</label><label>Highlight warning<select id="warnLevel"><option>100</option><option>95</option><option>90</option><option>80</option></select>%</label></div><div id="charts"></div><p id="scopeStats"></p><small>Display RGB · Rec. 709 luma coefficients · Full range, sampled after effects</small></section>',
   );
   const desk = $("#scopeDesk"),
     seekBar = $("#scopeSeek");
@@ -145,6 +145,7 @@ function scopeStudio() {
     $("#charts").append(panel);
     return chart.getContext("2d");
   });
+  $("#warnLevel").onchange = $("#vectorTargets").onchange = paint;
   seekBar.max = end();
   seekBar.oninput = () => {
     pause();
@@ -187,6 +188,9 @@ function scopeStudio() {
     const bins = colors.map(() => new Uint32Array(256));
     let low = 0,
       high = 0;
+    const limit = +$("#warnLevel").value;
+    let warning = 0,
+      clipped = 0;
     wave.fillStyle = "#b4ffdf38";
     vector.fillStyle = "#d1f2ff47";
     for (let i = 0; i < data.length; i += 4) {
@@ -195,6 +199,8 @@ function scopeStudio() {
         b = data[i + 2],
         y = 0.2126 * r + 0.7152 * g + 0.0722 * b,
         x = (i / 4) % 256;
+      if (y >= limit * 2.55) warning++;
+      if (Math.max(r, g, b) === 255) clipped++;
       if (y <= 1) low++;
       if (y >= 254) high++;
       wave.fillRect(x * 1.4, 205 - (y * 200) / 255, 1.4, 1.4);
@@ -216,11 +222,22 @@ function scopeStudio() {
         hist.fillRect(x * 1.4, 205, 1.4, -200 * Math.sqrt(v / peak)),
       );
     }
+    if ($("#vectorTargets").checked) vectorGuides(vector);
+    wave.fillStyle = "#ffba72";
+    wave.fillRect(0, 205 - limit * 2, 360, 1);
+    wave.font = "12px Arial";
+    wave.fillText(limit + "%", 5, Math.max(17, 201 - limit * 2));
     $("#scopeStats").textContent =
       "Near black " +
       ((low * 400) / data.length).toFixed(1) +
       "% · Near white " +
       ((high * 400) / data.length).toFixed(1) +
+      "% · Luma ≥ " +
+      limit +
+      "%  " +
+      ((warning * 400) / data.length).toFixed(1) +
+      "% · RGB peak 255  " +
+      ((clipped * 400) / data.length).toFixed(1) +
       "%";
   }
   function loop(now) {

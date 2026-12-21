@@ -1,29 +1,43 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-function nearestEdge(value, clip, length = 0, bypass = false) {
-  const line = $("#snapLine");
-  line.hidden = true;
-  if (!snap || bypass) return value;
-  let distance = 7 / zoom,
-    result = value;
-  const targets = [0, t, ...(project.markers || []).map((m) => m.time)];
+function snapTargets(clip, length) {
+  const points = [0, t, ...(project.markers || []).map((m) => m.time)];
   for (const other of project.clips) {
     if (
       other === clip ||
       (length && !project.magnetic && clip.group && other.group === clip.group)
     )
       continue;
-    targets.push(other.at, other.at + other.len);
+    points.push(other.at, other.at + other.len);
   }
-  for (const target of targets)
-    for (const candidate of [target, target - length]) {
-      const delta = Math.abs(value - candidate);
+  return points.sort((a, b) => a - b);
+}
+function nearestEdge(value, clip, length = 0, bypass = false, targets) {
+  const line = $("#snapLine");
+  line.hidden = true;
+  if (!snap || bypass) return value;
+  targets ??= snapTargets(clip, length);
+  let distance = 7 / zoom,
+    result = value;
+  for (const offset of length ? [0, length] : [0]) {
+    let lo = 0,
+      hi = targets.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (targets[mid] < value + offset) lo = mid + 1;
+      else hi = mid;
+    }
+    for (const index of [lo - 1, lo]) {
+      const point = targets[index],
+        candidate = point - offset,
+        delta = Math.abs(value - candidate);
       if (candidate >= 0 && delta < distance) {
         distance = delta;
         result = candidate;
         line.hidden = false;
-        line.style.left = 85 + target * zoom + "px";
+        line.style.left = 85 + point * zoom + "px";
       }
     }
+  }
   return result;
 }
 function trimHandles(el, c) {
@@ -40,6 +54,7 @@ function trimHandles(el, c) {
       handle.setPointerCapture(e.pointerId);
       const start = c.at,
         finish = c.at + c.len;
+      const targets = snapTargets(c, 0);
       let edge = left ? start : finish;
       const hint = document.createElement("output");
       hint.className = "trimHint";
@@ -51,6 +66,7 @@ function trimHandles(el, c) {
           c,
           0,
           ev.altKey,
+          targets,
         );
         const min = Math.min(c.len, 0.05);
         edge = left

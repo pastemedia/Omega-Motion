@@ -781,6 +781,11 @@ function lanes() {
         pause();
         const start = e.clientX,
           at = c.at;
+        const nodes =
+          c.group && !project.magnetic
+            ? new Map(all(".clip").map((el) => [el.dataset.clip, el]))
+            : null;
+        let targets;
         const group =
           c.group && !project.magnetic
             ? project.clips
@@ -788,7 +793,7 @@ function lanes() {
                 .map((x) => ({
                   clip: x,
                   at: x.at,
-                  element: all(".clip").find((el) => el.dataset.clip === x.id),
+                  element: nodes.get(x.id),
                 }))
             : [];
         let moved = false;
@@ -802,10 +807,11 @@ function lanes() {
             return;
           if (!moved) {
             checkpoint();
+            targets = snapTargets(c, c.len);
             moved = true;
           }
           c.at = Math.max(0, at + (ev.clientX - start) / zoom);
-          c.at = nearestEdge(c.at, c, c.len, ev.altKey);
+          c.at = nearestEdge(c.at, c, c.len, ev.altKey, targets);
           if (group.length) {
             const delta = Math.max(
               c.at - at,

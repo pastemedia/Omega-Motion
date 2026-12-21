@@ -46,6 +46,8 @@ const packLengths = {
   "Lower third": 4,
   Chapter: 2.5,
   Transition: 0.8,
+  "Data ring": 4,
+  "Quote card": 5,
 };
 function packClip(pack, kind, at, track = 2) {
   const d = designPacks[pack];
@@ -57,13 +59,16 @@ function packClip(pack, kind, at, track = 2) {
     pack,
     layout: kind,
     accent: d.accent,
-    text: lower
-      ? "Alex Rivera"
-      : chapter
-        ? d.chapter
-        : kind === "Transition"
-          ? pack + " wipe"
-          : d.title,
+    text:
+      kind === "Data ring"
+        ? "72%"
+        : lower
+          ? "Alex Rivera"
+          : chapter
+            ? d.chapter
+            : kind === "Transition"
+              ? pack + " wipe"
+              : d.title,
     byline: lower ? d.role : chapter ? "CHAPTER    /    02" : d.sub,
   };
 }
@@ -115,7 +120,64 @@ function paintPack(g, c, w, h, local) {
   }
   g.save();
   g.translate(-w / 2, -h / 2);
-  if (c.layout === "Transition") {
+  if (c.layout === "Data ring") {
+    const percent = /^\s*(\d+(?:\.\d+)?)\s*%\s*$/.exec(c.text);
+    const fill =
+      (percent ? clamp(+percent[1] / 100, 0, 1) : 1) *
+      (1 - (1 - clamp(z * 2, 0, 1)) ** 3);
+    const x = w * 0.5,
+      y = h * 0.43,
+      r = u * 0.246;
+    box(0, 0, w, h, d.ink);
+    g.globalAlpha *= leave;
+    circle(x, y, r * 1.15, a + "15");
+    g.lineWidth = u * 0.022;
+    g.lineCap = "round";
+    for (const [amount, color] of [
+      [1, "#ffffff20"],
+      [fill, a],
+    ]) {
+      g.beginPath();
+      g.arc(x, y, r, -Math.PI / 2, 2 * Math.PI * amount - Math.PI / 2);
+      g.strokeStyle = color;
+      g.stroke();
+    }
+    const angle = fill * Math.PI * 2 - Math.PI / 2;
+    circle(
+      x + r * Math.cos(angle),
+      y + r * Math.sin(angle),
+      u * 0.018,
+      c.color,
+    );
+    line(c.text, x, y, u * 0.085 * enter, c.color, r * 1.65);
+    line(c.byline, x, y + u * 0.355, u * 0.038, a, w * 0.84, "center", true);
+  } else if (c.layout === "Quote card") {
+    box(0, 0, w, h, d.ink);
+    g.globalAlpha *= leave;
+    circle(w * 0.93, h * 0.14, u * (0.31 + 0.12 * z), a + "22");
+    const left = w * 0.11;
+    box(left, h * 0.24, u * 0.008, h * 0.52 * enter, a);
+    line("“", left + u * 0.04, h * 0.34, u * 0.16, a, u * 0.19, "left");
+    line(
+      c.text,
+      left + u * (0.05 + 0.09 * (1 - enter)),
+      h * 0.5,
+      u * 0.075,
+      c.color,
+      w * 0.73,
+      "left",
+    );
+    line(
+      c.byline,
+      left + u * 0.05,
+      h * 0.66,
+      u * 0.034,
+      a,
+      w * 0.72,
+      "left",
+      true,
+    );
+  } else if (c.layout === "Transition") {
     const open = clamp(Math.min(z, 1 - z) / 0.44, 0, 1);
     const p = open * open * (3 - 2 * open);
     if (c.pack === "Signal") {
@@ -540,7 +602,8 @@ function motionPacks(original = null) {
   };
   $("#packStarter").onclick = async () => {
     const p = packProject(draft.pack);
-    const item = p.clips.find((c) => c.layout === draft.layout);
+    const item = p.clips.find((c) => c.layout === draft.layout) || p.clips[0];
+    item.layout = draft.layout;
     item.graphicMotion = draft.graphicMotion;
     item.typeScale = draft.typeScale;
     item.text = draft.text;

@@ -385,7 +385,8 @@ function draw(preparedPlan) {
             raw.width && enhanced.has(c.id) ? raw.width : sw,
             raw.height && enhanced.has(c.id) ? raw.height : sh,
           );
-          const source = c.cutout && segmenter ? portrait(graded) : graded;
+          const source =
+            c.cutout && segmenter ? portrait(graded, c.matte) : graded;
           const ratio = Math.min(
             enhanced.has(c.id) ? raw.width / sw : 1,
             f * Math.max(1, scale),

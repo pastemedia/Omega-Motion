@@ -294,7 +294,13 @@ async function portraitModel() {
     loadingModel = null;
   }
 }
-function portrait(el) {
+function portrait(el, matte, maskOnly = false) {
+  const width = (matte?.softness ?? 45) / 100,
+    threshold = clamp(
+      0.505 - (matte?.edge ?? 0) / 100 - width / 2,
+      0,
+      1 - width,
+    );
   const temp = document.createElement("canvas");
   temp.width = 256;
   temp.height = 256;
@@ -304,13 +310,25 @@ function portrait(el) {
     const score = result.confidenceMasks[0].getAsFloat32Array();
     const pixels = g.createImageData(256, 256);
     for (let i = 0; i < score.length; i++)
-      pixels.data[4 * i + 3] = 255 * clamp((score[i] - 0.28) / 0.45, 0, 1);
+      pixels.data[4 * i + 3] =
+        255 * clamp((score[i] - threshold) / width, 0, 1);
     g.putImageData(pixels, 0, 0);
   });
   const out = document.createElement("canvas");
   out.width = el.videoWidth || el.naturalWidth || el.width;
   out.height = el.videoHeight || el.naturalHeight || el.height;
   const dest = out.getContext("2d");
+  if (maskOnly) {
+    dest.fillStyle = "black";
+    dest.fillRect(0, 0, out.width, out.height);
+    dest.globalCompositeOperation = "source-over";
+    const m = temp.getContext("2d");
+    m.globalCompositeOperation = "source-in";
+    m.fillStyle = "white";
+    m.fillRect(0, 0, 256, 256);
+    dest.drawImage(temp, 0, 0, out.width, out.height);
+    return out;
+  }
   dest.drawImage(el, 0, 0);
   dest.globalCompositeOperation = "destination-in";
   dest.drawImage(temp, 0, 0, out.width, out.height);

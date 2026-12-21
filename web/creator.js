@@ -3,6 +3,20 @@ function actions() {
   pause();
   const buttons = [
     [
+      "Audio spectrum",
+      spectrumStudio,
+      "Audio",
+      "music",
+      "frequency FFT spectrogram analyser",
+    ],
+    [
+      "Storage and recovery",
+      storageStudio,
+      "Project",
+      "folders",
+      "restore cache backups",
+    ],
+    [
       "Subtitle languages",
       languageStudio,
       "Text",
@@ -145,7 +159,13 @@ function actions() {
       "sparkles",
       "blur pixelate mosaic face plate background redact mask tracking",
     ],
-    ["Portrait cutout", cutout, "Design", "sparkles", "remove background"],
+    [
+      "Portrait cutout",
+      portraitStudio,
+      "Design",
+      "sparkles",
+      "remove background",
+    ],
     ["Stabilize", () => trackSubject("Stabilize"), "Design", "sparkles", ""],
     ["Podcast mix", podcastMix, "Audio", "music", ""],
     ["Track mixer", mixing, "Audio", "music", "volume stems wav"],

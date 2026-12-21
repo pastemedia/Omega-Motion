@@ -204,6 +204,7 @@ async function unpack(file) {
         typeof c.text !== "string")
     )
       throw Error("Invalid animated title");
+    if (!validMatte(c.matte)) throw Error("Invalid cutout settings");
     if (!validCaption(c)) throw Error("Invalid subtitle style or timing");
     if (c.kind === "scene" && ![0, 1, 2].includes(c.scene))
       throw Error("Invalid background");

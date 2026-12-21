@@ -1,11 +1,23 @@
-# Omega Motion 3.7.0-preview.1 • developer preview
+# Omega Motion 3.8.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.7.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.8.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
+
+## 3.8 • Portrait edges, graphics and monitoring
+
+- **Portrait cutout** previews the source frame with a transparent background or a black-and-white mask. Adjust edge expansion and softness, then apply or remove the effect. Check fine edges and movement before sharing. The model runs locally.
+- **Motion packs** adds Data ring and Quote card in all four design families, bringing the total to 24 layouts. Use a headline such as 72% to set the ring fill. Edit the text, colours, timing and type scale or save a preset.
+- **Caption studio** adds Bounce, Marker and Cascade. Marker underlines the active word. Bounce follows word timing and Cascade staggers word entrances. Export video to keep the animation. SRT carries plain text and timing.
+- **Colour scopes** adds 75% vectorscope targets, a skin tone reference line and a selectable luma warning level. The waveform and statistics sample the displayed frame after effects. RGB peak counts pixels where any channel reaches 255.
+- **Audio spectrum** shows the master mix on a logarithmic frequency scale with a scrolling spectrogram. Play or scrub to a passage, then play to inspect its strongest frequency. The displayed level is an FFT bin estimate.
+- **Timeline** indexes snap points at the start of a drag or trim and looks up nearby edges by binary search. Linked clips share a single lookup of visible timeline elements.
+- **Storage and recovery** shows the browser storage estimate, project media and proxy sizes, and missing file counts for recovery copies. Restore into a new project or clear project proxies after confirmation. Recovery copies share local originals. Use Pack for independent backups.
+
+[Data ring](docs/DataRing.png) · [Subtitle animation](docs/Captions.png) · [Colour scopes](docs/Scopes.png) · [Audio spectrum](docs/Spectrum.png) · [Recovery](docs/Storage.png)
 
 ## 3.7 • Scene review, motion and loudness
 

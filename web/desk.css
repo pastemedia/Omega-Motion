@@ -1051,3 +1051,61 @@ body #inspector {
     margin: 8px 0;
   }
 }
+#modal:has(#matteView),
+#modal:has(#spectrum),
+#modal:has(#storageDesk) {
+  width: min(740px, 96vw);
+}
+#matteView,
+#spectrum canvas {
+  position: static;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+}
+#matteView {
+  background: repeating-conic-gradient(#31353c 0 25%, #212429 0 50%) 0 0/24px
+    24px;
+}
+#spectrum canvas {
+  background: #0b1221;
+  margin-bottom: 12px;
+}
+#spectrum input {
+  min-width: 0;
+}
+#spectrum p,
+#scopeStats {
+  font-variant-numeric: tabular-nums;
+}
+#scopeDesk .row,
+#storageDesk .row {
+  flex-wrap: wrap;
+}
+#storageDesk progress {
+  width: 100%;
+}
+#recoveryList {
+  margin-top: 12px;
+  max-height: 42vh;
+  overflow: auto;
+}
+#recoveryList .row {
+  padding: 10px 0;
+  border-top: 1px solid #8885;
+}
+#recoveryList span {
+  min-width: 130px;
+  flex-basis: 60%;
+  overflow-wrap: anywhere;
+}
+#captionPanel #styleShelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(75px, 1fr));
+}
+#captionPanel #styleShelf button {
+  min-width: 0;
+  padding: 8px 4px;
+}

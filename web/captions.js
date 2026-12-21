@@ -14,6 +14,19 @@ const captionPresets = {
     face: "Serif",
   },
   Reveal: { animation: "Reveal", accent: "#8cdcff", plate: true, face: "Mono" },
+  Bounce: { animation: "Bounce", accent: "#ffb785", plate: true, face: "Sans" },
+  Marker: {
+    animation: "Underline",
+    accent: "#68efd2",
+    plate: true,
+    face: "Sans",
+  },
+  Cascade: {
+    animation: "Cascade",
+    accent: "#d6baff",
+    plate: false,
+    face: "Serif",
+  },
   Classic: { animation: "Still", accent: "#ffffff", plate: true, face: "Sans" },
 };
 const captionFaces = {
@@ -36,7 +49,16 @@ function validCaption(c) {
     s !== undefined &&
     (!s ||
       !Object.hasOwn(captionFaces, s.face) ||
-      !["Karaoke", "Pop", "Rise", "Reveal", "Still"].includes(s.animation) ||
+      ![
+        "Karaoke",
+        "Pop",
+        "Rise",
+        "Reveal",
+        "Still",
+        "Bounce",
+        "Underline",
+        "Cascade",
+      ].includes(s.animation) ||
       typeof s.plate !== "boolean" ||
       !/^#[0-9a-f]{6}$/i.test(s.accent))
   )
@@ -119,6 +141,29 @@ function paintCaption(g, c, w, h, local) {
         word.index === index && !["Still", "Rise"].includes(s.animation);
       g.save();
       g.translate(x + ((rtl ? -1 : 1) * word.width) / 2, y);
+      const progress = clamp(elapsed / 0.22, 0, 1);
+      if (hot && s.animation === "Bounce")
+        g.translate(0, -px * 0.25 * Math.sin(Math.PI * progress));
+      if (hot && s.animation === "Underline") {
+        g.fillStyle = s.accent;
+        const span = word.width * (0.15 + 0.85 * progress);
+        g.fillRect(
+          rtl ? word.width / 2 - span : -word.width / 2,
+          px * 0.44,
+          span,
+          0.065 * px,
+        );
+      }
+      if (s.animation === "Cascade") {
+        const f = clamp(
+          (local - word.index * Math.min(0.065, (c.len * 0.55) / count)) /
+            Math.min(0.24, c.len * 0.4),
+          0,
+          1,
+        );
+        g.globalAlpha *= f;
+        g.translate(0, px * 0.4 * (1 - f) ** 2);
+      }
       if (hot && s.animation === "Pop") {
         const scale =
           1 + 0.16 * Math.sin(Math.PI * clamp(elapsed / 0.24, 0, 1));
@@ -161,7 +206,7 @@ function captionStudio(createNew = false) {
  <canvas id="captionSample" width="800" height="238" aria-label="Caption animation preview"></canvas>
  <div class="row"><button id="motionToggle" aria-label="Play or pause preview"></button><input type="range" class="grow" id="previewTime" min="0" max="1000" aria-label="Preview time"></div>
  <div id="styleShelf"></div>
- <label>Animation<select id="animationMode"><option>Karaoke</option><option>Pop</option><option>Reveal</option><option>Rise</option><option>Still</option></select></label>
+ <label>Animation<select id="animationMode"><option>Karaoke</option><option>Pop</option><option>Reveal</option><option>Rise</option><option>Still</option><option>Bounce</option><option>Underline</option><option>Cascade</option></select></label>
  <label>Typeface<select id="captionFace"><option>Sans</option><option>Serif</option><option>Mono</option></select></label>
  <label>Size<input id="captionSize" type="range" min="2" max="12" step=".2"><output id="sizeValue"></output></label>
  <div class="row"><label>Text<input type="color" id="normalInk"></label><label>Accent<input type="color" id="activeInk"></label><label><input type="checkbox" id="backPlate">Box</label></div>

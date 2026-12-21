@@ -150,3 +150,11 @@ Run `bash tests/run.sh` in the Linux test environment. The new `tests/finish37.c
 The stereo mix measured −22.3 LUFS before normalisation. FFmpeg's ebur128 filter independently measured −16.006 LUFS on the normalised PCM for a −16 LUFS target. This test does not measure intersample peaks or AAC loudness.
 
 The test reloads a cached proxy, checks the original URL in render mode, verifies interval easing against a linear neighbour, and round-trips transition motion, interval controls and output trim through a portable pack. At 390 × 844 the transition preview was visible and controls cleared the Apply bar. This is Chromium viewport coverage. Physical Android and Windows checks remain pending.
+
+## 3.8 preview
+
+Run `bash tests/run.sh` in the Linux test environment. The motion pack test draws all 24 layouts at three aspect ratios. The new `tests/studio38.cjs` toggles vectorscope guides, changes the warning level, reopens a packed Data ring and Marker caption, checks the master spectrum against a 440 Hz signal and verifies cutout settings. The spectrum's strongest bin was 441 Hz in Chromium. An optional local portrait fixture covered more pixels at +20 edge expansion than at −20. This measures control behaviour, not segmentation quality across scenes.
+
+The recovery test creates a snapshot with a deliberately missing source, checks the warning, clears disposable proxies and restores a separate project with the original video. The snapping test queries 4,999 positions in a synthetic 5,000-clip timeline. This exercises the search logic without measuring interactive frame rates. The phone viewport test checks caption button widths and portrait settings at 390 × 844. Physical Windows and Android tests remain pending.
+
+The 1080p draw and readback benchmark reported 12.2 ms median and 110.8 ms at the 29th of 30 sorted samples while additional tests ran concurrently. An isolated rerun reported 10.9 ms and 11.8 ms respectively. These figures describe this Linux host only.

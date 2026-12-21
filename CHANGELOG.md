@@ -223,3 +223,13 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **Loudness normalisation** measures the stereo mix with K weighting and gated integration. Choose −14, −16 or −23 LUFS, check the estimated result and apply a fixed output trim. Boost is capped at 24 dB and estimated sample peaks at −1 dBFS. This does not guarantee encoded true peaks. Measure again after edits.
 - **Media manager** caches previews and source preferences on this device across project reopenings. Cached previews are disposable and excluded from portable packs. Clear one or all project proxies to reclaim space. Export uses the originals.
 - **Offline export** builds the transition index once per job, shares the frame plan between source seeking and drawing, and responds to encoder queue events. Performance depends on media, hardware and effects.
+
+## 3.8 • Portrait edges, graphics and monitoring
+
+- **Portrait cutout** previews the source frame with a transparent background or a black-and-white mask. Adjust edge expansion and softness, then apply or remove the effect. Check fine edges and movement before sharing. The model runs locally.
+- **Motion packs** adds Data ring and Quote card in all four design families, bringing the total to 24 layouts. Use a headline such as 72% to set the ring fill. Edit the text, colours, timing and type scale or save a preset.
+- **Caption studio** adds Bounce, Marker and Cascade. Marker underlines the active word. Bounce follows word timing and Cascade staggers word entrances. Export video to keep the animation. SRT carries plain text and timing.
+- **Colour scopes** adds 75% vectorscope targets, a skin tone reference line and a selectable luma warning level. The waveform and statistics sample the displayed frame after effects. RGB peak counts pixels where any channel reaches 255.
+- **Audio spectrum** shows the master mix on a logarithmic frequency scale with a scrolling spectrogram. Play or scrub to a passage, then play to inspect its strongest frequency. The displayed level is an FFT bin estimate.
+- **Timeline** indexes snap points at the start of a drag or trim and looks up nearby edges by binary search. Linked clips share a single lookup of visible timeline elements.
+- **Storage and recovery** shows the browser storage estimate, project media and proxy sizes, and missing file counts for recovery copies. Restore into a new project or clear project proxies after confirmation. Recovery copies share local originals. Use Pack for independent backups.
