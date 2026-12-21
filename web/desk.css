@@ -1948,3 +1948,54 @@ body #inspector {
     min-width: 0;
   }
 }
+#toolbarSettings {
+  margin-block: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--desk-raised);
+}
+#toolbarSettings summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.toolPresets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.toolPresets button {
+  background: var(--desk-surface);
+}
+.toolPresets button[aria-pressed="true"],
+#viewer .controls button.shuttling {
+  background: #3264dc;
+  color: white;
+}
+#toolSlots select {
+  min-width: 0;
+  max-width: 65%;
+}
+#scroll.panning,
+#scroll.panning * {
+  cursor: grabbing;
+}
+#prev,
+#next {
+  touch-action: none;
+  user-select: none;
+}
+#tools button.pinnedTool {
+  background: var(--desk-raised);
+  margin-left: 0;
+}
+#tools button.pinnedTool.active {
+  background: #357bef2e;
+}
+@media (pointer: coarse) and (min-height: 540px) {
+  #tools button.pinnedTool,
+  #viewer .controls :is(#prev, #next) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

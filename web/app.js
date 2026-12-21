@@ -682,6 +682,7 @@ function timeline() {
     return b;
   }
   sequenceTools(btn);
+  const firstTool = tools.children.length;
   btn("undo-2", "Undo", () => historyStep(undo, redo)).disabled = !undo.length;
   btn("redo-2", "Redo", () => historyStep(redo, undo)).disabled = !redo.length;
   btn("wand-sparkles", "Creator tools", actions, "Tools");
@@ -716,6 +717,7 @@ function timeline() {
       edit(() => project.tracks.push("Layer " + (project.tracks.length + 1))),
     "Track",
   );
+  arrangeTools(tools, firstTool);
   tools.insertAdjacentHTML(
     "beforeend",
     '<div class="grow"></div><small>' +

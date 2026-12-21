@@ -1,11 +1,20 @@
-# Omega Motion 5.1.0-preview.1 • developer preview
+# Omega Motion 5.2.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v5.1.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v5.2.0-preview.1) · [Phone layout](docs/Touch52.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Workspace44.png)
+
+## 5.2 • Touch editing and timeline shortcuts
+
+- Open **Workspace → Timeline shortcuts** to put up to four tools first. Choose Touch, Assembly or Review, or pick individual actions. Selecting a tool already in another slot swaps them. Scroll for the remaining tools.
+- **Auto** puts Undo, Split, Trim left and Trim right first at widths up to 780 pixels. **Standard** keeps the original order at any width. Your choice stays on the device and is included when you save a named workspace.
+- Tap a frame arrow to step once or hold it to keep stepping one frame at a time. The selected review frame rate sets the frame duration. Release to stop. On taller touch screens the frame arrows and pinned tools have larger targets.
+- **Shift + Left/Right** or Shift-click a frame arrow to move ten frames. **Ctrl + mouse wheel** over the timeline zooms around the pointer. Drag with the middle mouse button to pan across time and tracks.
+
+[Timeline shortcuts](docs/Shortcuts52.png) · [Touch layout](docs/Touch52.png)
 
 ## 5.1 • Layer compositing and chroma cleanup
 

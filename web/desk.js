@@ -206,6 +206,8 @@ function bindDeskKeys(e, code) {
     KeyF: focusView.onclick,
     ArrowUp: firstCut.onclick,
     ArrowDown: nextCut.onclick,
+    "Shift+ArrowLeft": () => stepReview(-10),
+    "Shift+ArrowRight": () => stepReview(10),
     Home: () => moveReview(0),
     End: () => moveReview(end()),
     Backslash: fitTimeline,
@@ -330,6 +332,7 @@ function deskLayouts() {
   <div id="deskList"></div>`;
   $("#remember").before(box);
   dockPreferences();
+  toolbarSettings(box);
   const keys = document.createElement("button");
   keys.id = "shortcutMenu";
   keys.className = "wide";
@@ -365,6 +368,7 @@ function deskLayouts() {
       load.textContent = d.name;
       load.onclick = () => {
         Object.assign(deskPrefs, d.prefs);
+        setToolbar(d.toolbar);
         applyDeskPrefs();
         localStorage.previewHeight = d.quality;
         if (d.dock) {
@@ -411,6 +415,7 @@ function deskLayouts() {
         groups: localStorage.dockGroups || "null",
       },
       prefs: { ...deskPrefs },
+      toolbar: toolbarOrder,
       quality: $("#quality").value,
       dims: ["left", "right", "height"].map((k) => localStorage[k] || null),
     });

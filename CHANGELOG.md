@@ -339,3 +339,10 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - Use **Adjustment layer** to limit a grade to a masked area, then blend it with the picture below. Disable the layer graph before using adjustments.
 - In **Layer compositor**, use the second input’s transparency or brightness to reveal the first. Alpha and luma mattes support inversion and partial strength. Luma processing reads pixels on the CPU and can slow high-resolution playback.
 - In **Chroma key**, sample a single pixel or average a 3 × 3 or 7 × 7 area. Switch to Matte to clip blacks and whites and smooth edges before checking the cutout. Keying requires WebGL 2.
+
+## 5.2 • Touch editing and timeline shortcuts
+
+- Open **Workspace → Timeline shortcuts** to put up to four tools first. Choose Touch, Assembly or Review, or pick individual actions. Selecting a tool already in another slot swaps them. Scroll for the remaining tools.
+- **Auto** puts Undo, Split, Trim left and Trim right first at widths up to 780 pixels. **Standard** keeps the original order at any width. Your choice stays on the device and is included when you save a named workspace.
+- Tap a frame arrow to step once or hold it to keep stepping one frame at a time. The selected review frame rate sets the frame duration. Release to stop. On taller touch screens the frame arrows and pinned tools have larger targets.
+- **Shift + Left/Right** or Shift-click a frame arrow to move ten frames. **Ctrl + mouse wheel** over the timeline zooms around the pointer. Drag with the middle mouse button to pan across time and tracks.

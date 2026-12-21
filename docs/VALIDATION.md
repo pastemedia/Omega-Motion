@@ -260,3 +260,9 @@ These two runs per mode compare processing paths within 5.0. They do not establi
 The Chromium workflow in `tests/studio51.cjs` checks original and draft previews, cancellation, undo and redo, phone dialog widths at 390 pixels, project Pack round trips and invalid settings. It samples mask boundaries and compares alpha, luma, inverted and partial-strength mattes against known pixels. It applies a masked adjustment, verifies a one-second MP4 contains 24 frames with FFprobe, then samples video and saves chroma cleanup settings.
 
 These are Linux browser checks. Native Windows and Android testing, including sustained playback on mobile GPUs, remains outstanding.
+
+## 5.2 preview
+
+Run `tests/studio52.cjs` with EDITOR_URL set to the served web directory. The 1360 × 820 workflow changes the order of shortcuts, recalls a saved workspace, reloads preferences, moves ten frames in both directions and checks zoom anchoring within 10 ms. A middle-button drag pans 90 pixels without changing clip data or playhead time.
+
+At 390 × 844, Chromium touch emulation checks the automatic tool order, Split and Undo, a single frame tap, the Next frame target size, repeat on hold and stopping after release or cancellation. These checks run in Linux. Native Windows mouse drivers and physical Android touch behavior still require device testing.
