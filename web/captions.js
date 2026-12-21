@@ -27,6 +27,10 @@ const captionPresets = {
     plate: false,
     face: "Serif",
   },
+  Neon: { animation: "Glow", accent: "#3af4ff", plate: true, face: "Sans" },
+  Stamp: { animation: "Stamp", accent: "#ffab76", plate: false, face: "Serif" },
+  Signal: { animation: "Sweep", accent: "#b5ff64", plate: true, face: "Mono" },
+  Drift: { animation: "Drift", accent: "#ffb5de", plate: false, face: "Sans" },
   Classic: { animation: "Still", accent: "#ffffff", plate: true, face: "Sans" },
 };
 const captionFaces = {
@@ -58,6 +62,10 @@ function validCaption(c) {
         "Bounce",
         "Underline",
         "Cascade",
+        "Glow",
+        "Stamp",
+        "Sweep",
+        "Drift",
       ].includes(s.animation) ||
       typeof s.plate !== "boolean" ||
       !/^#[0-9a-f]{6}$/i.test(s.accent))
@@ -142,6 +150,33 @@ function paintCaption(g, c, w, h, local) {
       g.save();
       g.translate(x + ((rtl ? -1 : 1) * word.width) / 2, y);
       const progress = clamp(elapsed / 0.22, 0, 1);
+      if (hot && s.animation === "Glow") {
+        g.shadowColor = s.accent;
+        g.shadowBlur = px * (0.18 + 0.32 * Math.sin(progress * Math.PI));
+      }
+      if (hot && s.animation === "Stamp") {
+        g.rotate(-0.12 * (1 - progress));
+        g.scale(1 + 0.14 * (1 - progress), 1.4 - 0.4 * progress);
+      }
+      if (hot && s.animation === "Sweep") {
+        g.fillStyle = s.accent;
+        g.fillRect(
+          rtl ? word.width / 2 - progress * word.width : -word.width / 2,
+          -px * 0.54,
+          progress * word.width,
+          px * 1.08,
+        );
+      }
+      if (s.animation === "Drift") {
+        const f = clamp(
+          (local - word.index * Math.min(0.09, (c.len * 0.55) / count)) /
+            Math.min(0.3, c.len * 0.4),
+          0,
+          1,
+        );
+        g.translate((rtl ? 1 : -1) * px * (1 - f) ** 2, 0);
+        g.globalAlpha *= f;
+      }
       if (hot && s.animation === "Bounce")
         g.translate(0, -px * 0.25 * Math.sin(Math.PI * progress));
       if (hot && s.animation === "Underline") {
@@ -174,8 +209,28 @@ function paintCaption(g, c, w, h, local) {
         g.strokeStyle = "#080914";
         g.strokeText(word.text, 0, 0, word.width);
       }
-      g.fillStyle = hot ? s.accent : c.color;
+      const sweep = hot && s.animation === "Sweep";
+      g.fillStyle = hot && !sweep ? s.accent : c.color;
       g.fillText(word.text, 0, 0, word.width);
+      if (sweep) {
+        g.beginPath();
+        g.rect(
+          rtl ? word.width / 2 - progress * word.width : -word.width / 2,
+          -px * 0.54,
+          progress * word.width,
+          px * 1.08,
+        );
+        g.clip();
+        const rgb = parseInt(s.accent.slice(1), 16);
+        g.fillStyle =
+          (rgb >> 16) * 0.299 +
+            ((rgb >> 8) & 255) * 0.587 +
+            (rgb & 255) * 0.114 >
+          145
+            ? "#10151c"
+            : "white";
+        g.fillText(word.text, 0, 0, word.width);
+      }
       g.restore();
       x += (rtl ? -1 : 1) * (word.width + space);
     }
@@ -206,7 +261,7 @@ function captionStudio(createNew = false) {
  <canvas id="captionSample" width="800" height="238" aria-label="Caption animation preview"></canvas>
  <div class="row"><button id="motionToggle" aria-label="Play or pause preview"></button><input type="range" class="grow" id="previewTime" min="0" max="1000" aria-label="Preview time"></div>
  <div id="styleShelf"></div>
- <label>Animation<select id="animationMode"><option>Karaoke</option><option>Pop</option><option>Reveal</option><option>Rise</option><option>Still</option><option>Bounce</option><option>Underline</option><option>Cascade</option></select></label>
+ <label>Animation<select id="animationMode"><option>Karaoke</option><option>Pop</option><option>Reveal</option><option>Rise</option><option>Still</option><option>Bounce</option><option>Underline</option><option>Cascade</option><option>Glow</option><option>Stamp</option><option>Sweep</option><option>Drift</option></select></label>
  <label>Typeface<select id="captionFace"><option>Sans</option><option>Serif</option><option>Mono</option></select></label>
  <label>Size<input id="captionSize" type="range" min="2" max="12" step=".2"><output id="sizeValue"></output></label>
  <div class="row"><label>Text<input type="color" id="normalInk"></label><label>Accent<input type="color" id="activeInk"></label><label><input type="checkbox" id="backPlate">Box</label></div>

@@ -184,3 +184,9 @@ Linux Chromium emulation does not establish native Windows or Android performanc
 Run tests/run.sh. tests/studio42.cjs checks dragging and numeric motion edits, dB conversion, A/B recall, transition and mixer project exchange, named workspace reload, isolated mask noise removal, inverted portrait coverage and saved mask settings. It checks the graph, workspace, mixer and mask dialogs for horizontal overflow at 360 × 760. tests/transitions.cjs checks 24 distinct previews and exercises each style in landscape, portrait and square formats.
 
 These tests use Linux Chromium. Check real touch input, graphics performance, audio output and installation on Windows and Android before production use.
+
+## 4.3 preview
+
+Run tests/run.sh. tests/studio43.cjs generates a two-scene video and checks selection, separate project creation, source offsets and preservation of the original edit. It also verifies track timing and undo, project exchange, four distinct caption renders and horizontal fit of the highlights and track dialogs at 360 × 760.
+
+The 128 × 64 colour test compares WebGL 2 playback and CPU pixel output with wheel, curve and vibrance changes. The largest channel difference was 1 on a 0–255 scale in Linux Chromium. A simulated graphics failure exercised the CPU fallback. This checks output and does not measure graphics performance or verify hardware use on Windows or Android.

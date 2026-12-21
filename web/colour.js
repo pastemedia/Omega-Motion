@@ -58,6 +58,8 @@ function validColour(s) {
     );
   return !!(
     controls(s, colourControls) &&
+    (s.pivot === undefined || range(s.pivot, 10, 90)) &&
+    (s.isolation === undefined || range(s.isolation, 0, 100)) &&
     (s.mixer === undefined ||
       (Array.isArray(s.mixer) &&
         s.mixer.length === 6 &&
@@ -108,15 +110,21 @@ function colourTables(s) {
     -s.tint * 0.33,
     -s.warmth * 0.42 + s.tint * 0.12,
   ];
+  const pivot = (s.pivot ?? 50) / 100,
+    power = 1 + (s.isolation ?? 0) / 50;
   const tones = white.map((base, j) =>
     Float32Array.from({ length: 256 }, (_, i) => {
-      const t = i / 255,
+      const l = i / 255,
+        t =
+          l < pivot
+            ? (0.5 * l) / pivot
+            : 0.5 + (0.5 * (l - pivot)) / (1 - pivot),
         u = 1 - t;
       return (
         base +
-        shift[0][j] * u * u +
-        shift[1][j] * 4 * t * u +
-        shift[2][j] * t * t
+        shift[0][j] * (u * u) ** power +
+        shift[1][j] * (4 * t * u) ** power +
+        shift[2][j] * (t * t) ** power
       );
     }),
   );
@@ -240,6 +248,18 @@ function colourPass(source, c, w, h, local = 0) {
   g.clearRect(0, 0, w, h);
   if (source) g.drawImage(source, 0, 0, w, h);
   else scene(g, w, h, c.scene, local);
+  if (
+    playing &&
+    !rendering &&
+    !batchFrame &&
+    !c.subject?.follow &&
+    c.colour !== mattePreview &&
+    !c.colour.mixer &&
+    c.colour.mask.shape === "Off"
+  ) {
+    const result = acceleratedGrade(colourPad, c.colour);
+    if (result) return result;
+  }
   g.putImageData(
     colourPixels(
       g.getImageData(0, 0, w, h),
@@ -443,6 +463,24 @@ function colourStudio(initialTab = "Wheels") {
       section.append(reset);
       row.append(section);
     });
+    slider(
+      fields,
+      "Midtone pivot",
+      10,
+      90,
+      1,
+      draft.pivot ?? 50,
+      (v) => (draft.pivot = v),
+    );
+    slider(
+      fields,
+      "Tone isolation",
+      0,
+      100,
+      1,
+      draft.isolation ?? 0,
+      (v) => (draft.isolation = v),
+    );
     rangeGroup(colourControls, draft);
   }
   function showCurves() {

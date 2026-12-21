@@ -269,3 +269,11 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **Sound → Mixer** accepts track gain in decibels from −80 (silence) to +6.02. Store A and Store B capture master level, track levels, pan, mute and solo in the project. Recall either mix to compare. Effects remain shared.
 - **Transitions → Optics** adds Light sweep, Lens pulse, Prism split and Clock wipe. The library now contains 24 transitions.
 - **Workspace** lets you choose visible tool groups, the active group and whether shortcuts sit above or below the preview. Save these preferences with a named workspace on this device.
+
+## 4.3 • Scene highlights and colour playback
+
+- **Tools → Find scenes → Automatic highlights** ranks moments within the selected scene boundaries using offline face detection, movement and detail. If face detection is unavailable, ranking uses visual changes and detail. Set a shot count and duration, review the thumbnails and uncheck unwanted shots. Create highlights makes a separate project from the selected video, in source order. The existing audio-based Highlight reel is still available.
+- **Colour → Grade → Wheels** adds Midtone pivot to shift the brightness where midtone corrections peak. Increase Tone isolation to narrow the influence of each wheel. Older grades retain their original settings.
+- **Titles → Captions** adds Neon, Stamp, Signal and Drift presets. The first three follow word timing. Drift brings words into place in sequence.
+- **Timeline → Tracks** renames tracks and moves the selected tracks by a signed frame count within the open sequence. Negative shifts cannot cross the start. Disable magnetic editing to move the main footage track. Undo restores the complete change.
+- **Playback** uses WebGL 2 when available for unmasked wheel and curve grades without hue mixing. Deliver → Device check reports support. Masked grades, hue mixing and exports keep the CPU colour path. Actual hardware acceleration depends on the graphics driver.

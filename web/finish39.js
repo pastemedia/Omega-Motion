@@ -214,6 +214,12 @@ async function hardwareReport() {
     '<p>Capabilities reported by this device. Hardware preferred tests an encoder request with that preference. Default tests the standard path. Neither confirms actual GPU use.</p><section id="gpuRows"></section>',
   );
   const list = $("#gpuRows");
+  if (previewGrade === undefined)
+    try {
+      previewGrade = setupPreviewGrade();
+    } catch {
+      previewGrade = null;
+    }
   function row(name, value) {
     const el = document.createElement("div");
     el.className = "row";
@@ -226,6 +232,7 @@ async function hardwareReport() {
   const pad = document.createElement("canvas"),
     gl = pad.getContext("webgl2");
   row("WebGL 2", gl ? "Available" : "Unavailable");
+  row("Wheel playback", previewGrade ? "WebGL 2 ready" : "CPU fallback");
   if (gl) {
     row("Renderer", gl.getParameter(gl.RENDERER));
     row("Texture limit", gl.getParameter(gl.MAX_TEXTURE_SIZE) + " px");

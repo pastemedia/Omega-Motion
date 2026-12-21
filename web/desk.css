@@ -1520,3 +1520,56 @@ body #inspector {
     flex-basis: 100%;
   }
 }
+#trackNames label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#trackNames input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+#trackNames input:not([type="checkbox"]) {
+  min-width: 0;
+  flex: 1;
+}
+#highlightPanel {
+  margin-top: 12px;
+  padding: 12px;
+  background: #8293ad18;
+  border-radius: 12px;
+}
+#highlightPanel summary {
+  cursor: pointer;
+  color: var(--desk-accent);
+}
+#reelInfo {
+  font-variant-numeric: tabular-nums;
+}
+#reelChoices canvas {
+  position: static;
+  display: block;
+  width: 64px;
+  height: 36px;
+  flex: none;
+}
+#reelChoices label {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+}
+#reelChoices input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+#reelChoices {
+  max-height: 190px;
+  overflow: auto;
+}
+#modal:has(#trackNames) .row {
+  flex-wrap: wrap;
+}

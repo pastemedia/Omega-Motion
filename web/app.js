@@ -677,6 +677,7 @@ function timeline() {
   btn("wand-sparkles", "Creator tools", actions, "Tools");
   btn("cutIcon", "Transitions", () => transitionLibrary(), "Transitions");
   btn("fitAll", "Fit timeline", fitTimeline, "Fit");
+  btn("layers", "Edit multiple tracks", trackEditor, "Tracks");
   btn("", "Timeline markers", markerList, "Markers");
   btn("scissors", "Split", () => split(), "Split");
   btn("", "Trim left", () => split("in"), "In");

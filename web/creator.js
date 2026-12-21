@@ -138,7 +138,7 @@ function actions() {
     ],
     ["Link at playhead / unlink", groupAtHead, "Edit", "scissors", ""],
     ["Make montage", montage, "Edit", "scissors", ""],
-    ["Find scenes", scenes, "Edit", "scissors", ""],
+    ["Find scenes", scenes, "Edit", "scissors", "automatic highlights reel"],
     ["Reverse video", () => processClip("reverse"), "Edit", "scissors", ""],
     ["Sync cameras", syncCameras, "Edit", "scissors", ""],
     ["Switch camera", multicam, "Edit", "camera", "multicam angles"],
@@ -519,7 +519,8 @@ async function scenes() {
   small.width = 48;
   small.height = 27;
   const g = small.getContext("2d", { willReadFrequently: true });
-  const samples = [];
+  const samples = [],
+    points = [];
   let ai = true;
   try {
     try {
@@ -572,12 +573,24 @@ async function scenes() {
         } catch {
           ai = false;
         }
+      let detail = 0;
+      for (let j = 4; j < image.length; j += 4)
+        detail += Math.abs(image[j + 1] - image[j - 3]);
+      const point = {
+        time,
+        pixels: image,
+        face: !!face,
+        detail: Math.min(20, detail / (48 * 27)),
+        motion: 0,
+      };
+      points.push(point);
       if (previous) {
         let sum = 0;
         for (let k = 0; k < image.length; k += 4)
           for (let ch = 0; ch < 3; ch++)
             sum += Math.abs(image[k + ch] - previous[k + ch]);
         const change = sum / (48 * 27 * 3);
+        point.motion = change;
         const subject =
           ai &&
           (!!face !== !!lastFace ||
@@ -596,6 +609,7 @@ async function scenes() {
       lastFace = face;
     }
     progress.value = 1;
+    const highlights = highlightControls(c, points, open);
     const slider = rhythmSlider(
       $("#scanSettings"),
       "sceneSensitivity",
@@ -643,6 +657,7 @@ async function scenes() {
           (marks.length === 1 ? " cut selected · " : " cuts selected · ") +
           step.toFixed(2) +
           " s sampling";
+        highlights(marks);
         apply.disabled = !marks.length;
         apply.onclick = () => {
           if (open() && marks.length) {
@@ -680,6 +695,15 @@ function splitScenesAt(c, marks) {
     return part;
   });
   edit(() => {
+    for (const layer of project.clips)
+      if (layer.anchor?.id === c.id) {
+        let i = marks.length - 1;
+        while (i > 0 && marks[i] > layer.anchor.offset) i--;
+        layer.anchor = {
+          id: clips[i].id,
+          offset: layer.anchor.offset - marks[i],
+        };
+      }
     project.clips.splice(project.clips.indexOf(c), 1, ...clips);
     selected = clips[0].id;
   });

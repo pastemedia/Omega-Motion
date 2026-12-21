@@ -1,11 +1,21 @@
-# Omega Motion 4.2.0-preview.1 • developer preview
+# Omega Motion 4.3.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.2.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.3.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Workspace40.png)
+
+## 4.3 • Scene highlights and colour playback
+
+- **Tools → Find scenes → Automatic highlights** ranks moments within the selected scene boundaries using offline face detection, movement and detail. If face detection is unavailable, ranking uses visual changes and detail. Set a shot count and duration, review the thumbnails and uncheck unwanted shots. Create highlights makes a separate project from the selected video, in source order. The existing audio-based Highlight reel is still available.
+- **Colour → Grade → Wheels** adds Midtone pivot to shift the brightness where midtone corrections peak. Increase Tone isolation to narrow the influence of each wheel. Older grades retain their original settings.
+- **Titles → Captions** adds Neon, Stamp, Signal and Drift presets. The first three follow word timing. Drift brings words into place in sequence.
+- **Timeline → Tracks** renames tracks and moves the selected tracks by a signed frame count within the open sequence. Negative shifts cannot cross the start. Disable magnetic editing to move the main footage track. Undo restores the complete change.
+- **Playback** uses WebGL 2 when available for unmasked wheel and curve grades without hue mixing. Deliver → Device check reports support. Masked grades, hue mixing and exports keep the CPU colour path. Actual hardware acceleration depends on the graphics driver.
+
+[Scene review](docs/Highlights43.png) · [Phone](docs/HighlightsPhone43.png) · [Wheels](docs/Grade43.png) · [Caption presets](docs/Kinetic43.png) · [Tracks](docs/Tracks43.png)
 
 ## 4.2 • Motion graphs, portrait masks and mix comparisons
 
