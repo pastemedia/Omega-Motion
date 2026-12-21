@@ -150,7 +150,23 @@ async function unpack(file) {
   )
     throw Error("Invalid dynamics");
   if (!validSequences(p)) throw Error("Invalid sequence hierarchy");
+  const clipIds = new Map();
   for (const c of p.clips) {
+    if (!c?.id) continue;
+    if (clipIds.has(c.id)) throw Error("Duplicate clip identifier");
+    clipIds.set(c.id, uid());
+  }
+  for (const c of p.clips) {
+    if (c.anchor !== undefined) {
+      if (
+        !c.anchor ||
+        !Number.isFinite(c.anchor.offset) ||
+        typeof c.anchor.id !== "string"
+      )
+        throw Error("Invalid footage connection");
+      if (clipIds.has(c.anchor.id)) c.anchor.id = clipIds.get(c.anchor.id);
+      else delete c.anchor;
+    }
     if (!validMaskKeys(c)) throw Error("Invalid animated mask");
     if (
       !["scene", "text", "video", "audio", "image"].includes(c.kind) ||
@@ -208,6 +224,11 @@ async function unpack(file) {
       c.titleDesign &&
       (!Number.isFinite(c.titleDesign.duration) ||
         c.titleDesign.duration <= 0 ||
+        (c.titleDesign.detail !== undefined &&
+          (typeof c.titleDesign.detail !== "string" ||
+            c.titleDesign.detail.length > 120)) ||
+        (c.titleDesign.align !== undefined &&
+          !["Left", "Centre", "Right"].includes(c.titleDesign.align)) ||
         typeof c.text !== "string")
     )
       throw Error("Invalid animated title");
@@ -274,7 +295,7 @@ async function unpack(file) {
       throw Error("Missing source");
     c.keyframes.sort((a, b) => a.time - b.time);
     c.asset = ids.get(c.asset);
-    c.id = uid();
+    c.id = (c.id && clipIds.get(c.id)) || uid();
   }
   for (const m of p.media)
     await request(

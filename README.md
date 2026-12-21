@@ -1,11 +1,23 @@
-# Omega Motion 3.9.0-preview.1 • developer preview
+# Omega Motion 4.0.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.9.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.0.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
-![Omega Motion multitrack workspace](docs/Studio.png)
+![Omega Motion multitrack workspace](docs/Workspace40.png)
+
+## 4.0 • Connected edits and speech assembly
+
+- **Workspace** groups common actions under Edit, Titles, Colour, Sound and Deliver. Tap the active group again to hide its shortcuts.
+- **Edit → Connections** attaches titles, overlays and sound to a shot on the main footage track. Moving the shot in magnetic mode keeps their relative timing. Deleting it leaves those layers in place.
+- **Edit → Auto edit** transcribes a selected audio or video clip on device. Adjust the pause threshold and retained edges, then select passages. Create a separate project with optional timed captions. Check recognition and cut points before publishing.
+- **Titles → Design title** adds a supporting line, alignment, a background plate and Reveal and Slide animations.
+- **Colour → Film looks** previews six grades on the current frame. Adjust strength before applying.
+- **Offline export** checks encoder support before mixing sound. It tries hardware-preferred H.264, default H.264 and VP8 in order, and flags incomplete frame counts before packaging.
+- **Recovery** keeps the previous saved edit alongside rotating snapshots. If the latest project fails structural checks at startup, the newest usable copy opens with a new ID. Back up media and projects with Pack before upgrading.
+
+[Speech edit](docs/Speech40.png) · [Title designer](docs/Title40.png) · [Film looks](docs/Film40.png)
 
 ## 3.9 • Smart cuts, animation and mix controls
 

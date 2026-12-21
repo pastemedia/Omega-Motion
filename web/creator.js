@@ -3,6 +3,27 @@ function actions() {
   pause();
   const buttons = [
     [
+      "Auto edit",
+      autoEdit,
+      "Edit",
+      "sparkles",
+      "AI speech transcript rough cut",
+    ],
+    [
+      "Magnetic connections",
+      connections,
+      "Edit",
+      "magnetic",
+      "attach follow link",
+    ],
+    [
+      "Film looks",
+      () => colourStudio("Looks"),
+      "Design",
+      "layers",
+      "cinematic colour grade",
+    ],
+    [
       "Smart cuts",
       smartCuts,
       "Edit",

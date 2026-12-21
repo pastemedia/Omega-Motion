@@ -24,9 +24,9 @@ theme(localStorage.theme || "dark");
 $("#theme").onclick = () =>
   theme(root.dataset.theme === "light" ? "dark" : "light");
 function compactFootage(preferred) {
-  if (!project.magnetic) return;
+  if (!project.magnetic || insideSequence) return;
   const clips = project.clips
-    .filter((c) => c.track === 0 && c !== preferred)
+    .filter((c) => c.track === 0 && !c.sequence && c !== preferred)
     .sort((a, b) => a.at - b.at);
   if (preferred?.track === 0) {
     const index = clips.findIndex((c) => preferred.at < c.at + c.len / 2);
@@ -37,6 +37,7 @@ function compactFootage(preferred) {
     c.at = at;
     at += c.len;
   }
+  alignConnections(preferred);
 }
 function workspace() {
   for (const key of ["left", "right", "height"])

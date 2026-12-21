@@ -33,7 +33,7 @@ function save() {
     project.snapshot = now;
   }
   project.modified = now;
-  const req = store("projects", true).put(project, project.id);
+  const req = saveProjectVersion(project);
   const savedId = project.id;
   req.transaction.oncomplete = () => {
     $("#saved").textContent = "Saved locally";
@@ -45,6 +45,7 @@ function save() {
 function checkpoint() {
   pause();
   undo.push(structuredClone(project));
+  project.revision = uid();
   if (undo.length > 70) undo.shift();
   redo = [];
 }
@@ -626,6 +627,11 @@ function split(mode) {
       right.beats = c.beats.filter((b) => b >= d).map((b) => b - d);
       c.beats = c.beats.filter((b) => b < d);
     }
+    if (right.anchor) right.anchor.offset += d;
+    if (!mode && c.track === 0)
+      for (const layer of project.clips)
+        if (layer.anchor?.id === c.id && layer.anchor.offset >= d)
+          layer.anchor = { id: right.id, offset: layer.anchor.offset - d };
     right.keyframes.forEach((k) => (k.time -= d));
     shorten(c, d);
     if (mode === "in") Object.assign(c, right, { id: c.id });
@@ -761,6 +767,10 @@ function lanes() {
       b.innerHTML = '<span class="caption">' + escapeHTML(label(c)) + "</span>";
       queueStrip(c, b);
       b.title = label(c);
+      if (c.anchor && project.magnetic) {
+        b.classList.add("attached");
+        b.title += " · Connected to footage";
+      }
       b.dataset.clip = c.id;
       if (c.group) {
         b.title += " · Linked";

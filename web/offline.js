@@ -145,34 +145,18 @@ async function offlineExport(height, fps, bitrate, report) {
     if (!core) throw Error("Timeline engine unavailable");
     const count = Math.ceil(end() * fps - 1e-6),
       duration = count / fps;
-    const audio = await offlineSound(duration);
     const { width, height: h } = canvas;
-    let config = {
-      codec: "avc1.420034",
-      width,
-      height: h,
-      framerate: fps,
-      bitrate,
-      hardwareAcceleration: "prefer-hardware",
-      avc: { format: "annexb" },
-      latencyMode: "realtime",
-    };
-    const direct = (await VideoEncoder.isConfigSupported(config)).supported;
-    if (!direct)
-      config = {
-        codec: "vp8",
-        width,
-        height: h,
-        framerate: fps,
-        bitrate,
-        latencyMode: "realtime",
-      };
-    if (!(await VideoEncoder.isConfigSupported(config)).supported)
-      throw Error("Choose a lower resolution or real-time export");
+    const config = await exportCodec(width, h, fps, bitrate);
+    const direct = config.codec !== "vp8";
+    if (!dialog.open) return;
+    const audio = await offlineSound(duration);
+    if (!dialog.open) return;
+    let written = 0;
     const parts = direct ? [] : [ivfHeader(width, h, fps, count)];
     encoder = new VideoEncoder({
       error: (e) => (failed = e),
       output(chunk) {
+        written++;
         if (!direct) {
           const header = new DataView(new ArrayBuffer(12));
           header.setUint32(0, chunk.byteLength, true);
@@ -244,6 +228,10 @@ async function offlineExport(height, fps, bitrate, report) {
       }
     }
     await encoder.flush();
+    if (written !== count)
+      throw Error(
+        "Encoder dropped frames. Retry at lower resolution or frame rate.",
+      );
     if (failed) throw failed;
     $("#renderStatus").textContent = "Encoding MP4…";
     const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());

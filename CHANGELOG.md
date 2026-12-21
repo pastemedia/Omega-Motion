@@ -243,3 +243,13 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **Compound clip** supports up to eight levels. Open a compound and use Nest to group its direct layers. Parent returns one level, the path returns to the main timeline and Unpack moves members up a level. The nested layers share timeline time and audio tracks.
 - **Graphics and export** checks WebGL 2, WebGPU API presence and H.264 and VP8 encoder configurations at 30 fps. Hardware preferred indicates support for the preference request. Default indicates support with no preference. Actual GPU use and sustained performance depend on the device.
 - **Creator tools** adds a Recent filter for the last eight tools, category colours, a wider desktop grid and larger phone controls. Press Down from search to move into results, use Up or Down to navigate, and press Enter to open a tool.
+
+## 4.0 • Connected edits and speech assembly
+
+- **Workspace** groups common actions under Edit, Titles, Colour, Sound and Deliver. Tap the active group again to hide its shortcuts.
+- **Edit → Connections** attaches titles, overlays and sound to a shot on the main footage track. Moving the shot in magnetic mode keeps their relative timing. Deleting it leaves those layers in place.
+- **Edit → Auto edit** transcribes a selected audio or video clip on device. Adjust the pause threshold and retained edges, then select passages. Create a separate project with optional timed captions. Check recognition and cut points before publishing.
+- **Titles → Design title** adds a supporting line, alignment, a background plate and Reveal and Slide animations.
+- **Colour → Film looks** previews six grades on the current frame. Adjust strength before applying.
+- **Offline export** checks encoder support before mixing sound. It tries hardware-preferred H.264, default H.264 and VP8 in order, and flags incomplete frame counts before packaging.
+- **Recovery** keeps the previous saved edit alongside rotating snapshots. If the latest project fails structural checks at startup, the newest usable copy opens with a new ID. Back up media and projects with Pack before upgrading.

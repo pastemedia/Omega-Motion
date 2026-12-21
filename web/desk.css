@@ -1255,3 +1255,151 @@ body #inspector {
   min-width: 130px;
   flex-basis: 55%;
 }
+#workDock {
+  padding: 0 0 7px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+#workModes,
+#workActions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+#workModes {
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--desk-raised);
+}
+#workModes button,
+#workActions button {
+  background: transparent;
+  min-width: 0;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  border: none;
+  font-size: 12px;
+  padding: 6px 3px;
+  border-radius: 9px;
+  display: flex;
+  gap: 5px;
+  white-space: nowrap;
+}
+#workModes button svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+#workModes button[aria-pressed="true"] {
+  background: var(--desk-surface);
+  box-shadow: 0 1px 5px #0003;
+  color: var(--desk-accent);
+}
+#workActions {
+  padding-top: 4px;
+}
+#workActions button {
+  color: var(--desk-accent);
+  min-height: 27px;
+}
+#workActions button:hover,
+#workModes button:hover {
+  background: #8999ae29;
+}
+#workDock.folded #workActions,
+.focusView #workDock,
+#viewer:fullscreen #workDock {
+  display: none;
+}
+@container (max-width:500px) {
+  #workModes button span {
+    display: none;
+  }
+  #workModes button {
+    min-height: 32px;
+  }
+  #workActions button {
+    font-size: 11px;
+    min-height: 31px;
+  }
+}
+@container (max-width:335px) {
+  #workActions {
+    overflow: auto;
+  }
+  #workActions button {
+    min-width: 85px;
+  }
+}
+@media (max-height: 600px) {
+  #workDock {
+    display: none;
+  }
+}
+#linkedLayers,
+#speechShots {
+  max-height: 36dvh;
+  overflow: auto;
+  margin: 12px 0;
+}
+#linkedLayers label,
+#speechShots label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: start;
+  padding: 10px 5px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  border-top: 1px solid #8883;
+  line-height: 1.5;
+}
+#linkedLayers input,
+#speechShots input,
+#autoSubs,
+#titlePlate {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+#parentShot {
+  max-width: 70%;
+}
+#speechSettings input {
+  min-width: 0;
+}
+.clip.attached {
+  box-shadow: inset 0 3px #59ecc5;
+}
+#filmLooks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+#filmLooks button {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  padding: 6px;
+  min-width: 0;
+}
+#filmLooks canvas {
+  position: static;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  max-height: 12dvh;
+  object-fit: cover;
+  box-shadow: none;
+}
+#filmLooks button.active {
+  outline: 2px solid var(--desk-accent);
+}
+#titleDetail {
+  margin-top: 7px;
+}
+#modal:has(#titlePreview) {
+  width: min(96vw, 625px);
+}

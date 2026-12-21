@@ -258,7 +258,7 @@ function canGrade(c) {
   );
 }
 let copiedColour, mattePreview;
-function colourStudio() {
+function colourStudio(initialTab = "Wheels") {
   const c = current();
   if (!canGrade(c))
     return toast("Select a video, image, background or adjustment layer.");
@@ -269,7 +269,7 @@ function colourStudio() {
   pause();
   if (t < c.at || t >= c.at + c.len) seek(c.at + c.len * 0.5);
   let draft = structuredClone(c.colour || neutralColour()),
-    tab = "Wheels",
+    tab = initialTab === "Looks" ? "Looks" : "Wheels",
     channel = 0;
   modal(
     "Colour studio",
@@ -644,7 +644,25 @@ function colourStudio() {
       b.classList.toggle("active", tab === b.textContent);
       b.setAttribute("aria-pressed", tab === b.textContent);
     }
-    if (tab === "Wheels") showWheels();
+    if (tab === "Looks") {
+      const strength = rhythmSlider(
+        fields,
+        "filmMix",
+        "Strength",
+        0,
+        100,
+        1,
+        draft.mix,
+        () => {
+          draft.mix = +strength.value;
+          update();
+        },
+      );
+      renderLooks(fields, (grade) => {
+        draft = { ...grade, mask: draft.mask, mix: +strength.value };
+        update();
+      });
+    } else if (tab === "Wheels") showWheels();
     else if (tab === "Curves") showCurves();
     else if (tab === "Mixer") {
       const select = document.createElement("select");
@@ -678,7 +696,7 @@ function colourStudio() {
     else showMask();
     update();
   }
-  for (const name of ["Wheels", "Curves", "Mask", "Match", "Mixer"]) {
+  for (const name of ["Wheels", "Curves", "Mask", "Match", "Mixer", "Looks"]) {
     const b = document.createElement("button");
     b.className = "grow";
     b.textContent = name;

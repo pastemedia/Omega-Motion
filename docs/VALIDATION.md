@@ -166,3 +166,9 @@ Run `bash tests/run.sh` in the Linux test environment. The new `tests/finish39.c
 In Chromium the 440 Hz fixture peaked at 3,022 counts in 16-bit PCM without processing and 362 with the test compressor settings. Boosting the input to the limiter gave a sample peak of 8,230 counts at a −12 dBFS ceiling. This measures samples before final encoding and does not establish true peak compliance. The phone control layout was tested at 390 × 844.
 
 Synthetic word timings exercise filler and repeat suggestions. The optional local speech fixture produced five unchecked suggestions. Selecting one and applying it shortened the clip. Review suggestions manually since repetitions may be intentional. This Linux host reported the default encoder path. Physical Windows and Android validation, including hardware acceleration, remains pending.
+
+## 4.0 preview
+
+Run tests/run.sh with the existing Chromium and FFmpeg setup. tests/studio40.cjs checks the workspace, Deliver dialog, six looks and mix setting, title insertion, footage reordering and connection IDs after Pack, simulated encoder preferences and recovery from invalid clip data. With the Vosk English sample at /tmp/test.wav, the phone viewport also exercises local transcription, caption assembly, a shorter timeline and preservation of the source project. This run included the sample.
+
+These are Linux Chromium tests at desktop and phone viewport sizes. Windows installation, Android WebView behavior, GPU acceleration on target hardware and sustained long exports still need device testing.

@@ -322,19 +322,15 @@ async function historyStudio() {
 }
 async function recoverLast(id) {
   const saved = await request(store("projects").get(id));
-  if (
-    saved &&
-    Array.isArray(saved.clips) &&
-    Array.isArray(saved.tracks) &&
-    Array.isArray(saved.assets)
-  )
-    return saved;
+  if (restorable(saved)) return saved;
   const copies = await request(
     store("projects").getAll(
       IDBKeyRange.bound("backup-" + id + "-", "backup-" + id + "-\uffff"),
     ),
   );
-  const latest = copies.sort((a, b) => b.modified - a.modified)[0];
+  const latest = copies
+    .filter(restorable)
+    .sort((a, b) => b.modified - a.modified)[0];
   if (latest) toast("Recovered the most recent version as a new project");
   return latest;
 }

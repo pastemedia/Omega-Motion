@@ -379,7 +379,29 @@ function paintTitle(g, c, w, h, local) {
   g.textBaseline = "middle";
   g.fillStyle = c.color;
   const width = Math.min(w * 0.88, g.measureText(c.text).width);
+  const anchor = style.align === "Left" ? -1 : style.align === "Right" ? 1 : 0;
+  g.translate(anchor * (w * 0.44 - width / 2), style.detail ? -size * 0.33 : 0);
+  if (style.motion === "Slide") g.translate(-w * 0.22 * ease, 0);
+  if (style.motion === "Reveal") {
+    g.beginPath();
+    g.rect(-width / 2, -size, width * (1 - ease), size * 3);
+    g.clip();
+  }
+  if (style.plate) {
+    g.fillStyle = "#080e1fde";
+    g.fillRect(
+      -width / 2 - size * 0.3,
+      -size * 0.69,
+      width + size * 0.6,
+      size * (style.detail ? 2.35 : 1.55),
+    );
+    g.fillStyle = c.color;
+  }
   g.fillText(c.text, 0, 0, w * 0.88);
+  if (style.detail) {
+    g.font = "600 " + size * 0.38 + "px Arial";
+    g.fillText(style.detail, 0, size * 1.2, width);
+  }
   g.fillStyle = style.accent;
   g.fillRect(
     -width / 2,
@@ -407,16 +429,23 @@ function titleDesigner() {
       };
   modal(
     "Title designer",
-    '<canvas id="titlePreview" width="640" height="360"></canvas><input id="headline" class="wide" maxlength="160" aria-label="Headline"><label>Animation<select id="animation"><option>Rise</option><option>Pop</option><option>Fade</option></select></label><label>Typeface<select id="typeface"><option>Sans</option><option>Serif</option><option>Mono</option></select></label><label>Text<input id="ink" type="color"></label><label>Underline<input id="accent" type="color"></label><label>Size<input id="titleSize" type="range" min="3" max="30"></label><label>Entrance / exit (s)<input id="timing" type="range" min=".1" max="2" step=".1"></label><button id="makeTitle" class="wide primary"></button>',
+    '<canvas id="titlePreview" width="640" height="360"></canvas><input id="headline" class="wide" maxlength="160" aria-label="Headline"><input class="wide" id="titleDetail" maxlength="120" placeholder="Supporting line" aria-label="Supporting line"><label>Alignment<select id="titleAlign"><option>Centre</option><option>Left</option><option>Right</option></select></label><label><input type="checkbox" id="titlePlate">Background plate</label><label>Animation<select id="animation"><option>Slide</option><option>Reveal</option><option>Rise</option><option>Pop</option><option>Fade</option></select></label><label>Typeface<select id="typeface"><option>Sans</option><option>Serif</option><option>Mono</option></select></label><label>Text<input id="ink" type="color"></label><label>Underline<input id="accent" type="color"></label><label>Size<input id="titleSize" type="range" min="3" max="30"></label><label>Entrance / exit (s)<input id="timing" type="range" min=".1" max="2" step=".1"></label><button id="makeTitle" class="wide primary"></button>',
   );
   const preview = $("#titlePreview"),
     g = preview.getContext("2d");
   const [w, h] = outputDimensions(360);
   preview.width = w;
   preview.height = h;
+  const plate = $("#titlePlate");
+  plate.checked = !!draft.titleDesign.plate;
+  plate.onchange = () => (draft.titleDesign.plate = plate.checked);
+  draft.titleDesign.align ??= "Centre";
+  draft.titleDesign.detail ??= "";
   let tick = performance.now();
   for (const [id, obj, key] of [
     ["headline", draft, "text"],
+    ["titleDetail", draft.titleDesign, "detail"],
+    ["titleAlign", draft.titleDesign, "align"],
     ["animation", draft.titleDesign, "motion"],
     ["typeface", draft.titleDesign, "face"],
     ["ink", draft, "color"],
