@@ -11,6 +11,8 @@ function setPreview(a, blob, height, redraw = true) {
     ? { url: URL.createObjectURL(blob), height, bytes: blob.size }
     : null;
   a.proxy = a.preview?.url;
+  if (binRule === "With proxy" || binRule === "Needs proxy")
+    $("#filterMedia")?.oninput?.();
   if (!redraw) return;
   disposePlayers();
   draw();

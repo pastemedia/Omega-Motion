@@ -1,12 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-function cropKeys(samples, aspect, target, radius, opacity) {
+function cropKeys(
+  samples,
+  aspect,
+  target,
+  radius,
+  opacity,
+  anchorX = 50,
+  anchorY = 50,
+) {
   const dx = Math.max(1, aspect / target),
     dy = Math.max(1, target / aspect);
   return samples.map((point, i) => {
     const nearby = samples.slice(Math.max(0, i - radius), i + radius + 1);
     const axis = (key, scale) =>
       clamp(
-        (50 - nearby.reduce((n, p) => n + p[key], 0) / nearby.length) * scale,
+        (50 - nearby.reduce((n, p) => n + p[key], 0) / nearby.length) * scale +
+          (key === "x" ? anchorX : anchorY) -
+          50,
         -50 * (scale - 1),
         50 * (scale - 1),
       );
@@ -52,7 +62,7 @@ function reframe() {
   pause();
   modal(
     "Smart reframe",
-    '<canvas id="cropView"></canvas><label>Project ratio<select id="cropRatio"></select></label><label>Subject<select id="cropMode"><option>Face</option><option>Person</option></select></label><div id="cropTuning"></div><p id="cropInfo">Applying changes the project ratio and replaces this clip’s transform keys. Review other layers afterwards.</p><progress id="framing" max="1" value="0"></progress><button id="analyseCrop" class="wide">Analyse clip</button><button id="applyCrop" class="wide primary" disabled>Apply framing</button>',
+    '<canvas id="cropView"></canvas><label>Project ratio<select id="cropRatio"></select></label><label>Subject<select id="cropMode"><option>Face</option><option>Person</option><option>Group</option></select></label><div id="cropTuning"></div><p id="cropInfo">Applying changes the project ratio and replaces this clip’s transform keys. Review other layers afterwards.</p><progress id="framing" max="1" value="0"></progress><button id="analyseCrop" class="wide">Analyse clip</button><button id="applyCrop" class="wide primary" disabled>Apply framing</button>',
   );
   const view = $("#cropView"),
     ratio = $("#cropRatio"),
@@ -74,6 +84,26 @@ function reframe() {
     2,
     preview,
   );
+  const anchorX = rhythmSlider(
+    $("#cropTuning"),
+    "anchorX",
+    "Subject X (%)",
+    15,
+    85,
+    1,
+    50,
+    preview,
+  );
+  const anchorY = rhythmSlider(
+    $("#cropTuning"),
+    "anchorY",
+    "Subject Y (%)",
+    15,
+    85,
+    1,
+    50,
+    preview,
+  );
   const asset = assets.get(c.asset),
     video = c.kind === "video",
     source = video ? document.createElement("video") : asset.el;
@@ -92,7 +122,15 @@ function reframe() {
     if (!aspect) return;
     const [a, b] = ratio.value.split(":").map(Number),
       target = a / b;
-    keys = cropKeys(points, aspect, target, +radius.value, c.opacity);
+    keys = cropKeys(
+      points,
+      aspect,
+      target,
+      +radius.value,
+      c.opacity,
+      +anchorX.value,
+      +anchorY.value,
+    );
     const last = keys.at(-1);
     view.width = Math.round(420 * Math.min(1, target));
     view.height = Math.round(420 * Math.min(1, 1 / target));
@@ -121,7 +159,8 @@ function reframe() {
     info.textContent = "Analysing on this device…";
     try {
       if (mode.value === "Person") await portraitModel();
-      if (mode.value === "Face") await preparePrivacy({ faces: true });
+      if (["Face", "Group"].includes(mode.value))
+        await preparePrivacy({ faces: true });
       const count = video
         ? Math.min(180, Math.max(2, Math.ceil(c.len * 3)))
         : 1;
@@ -154,9 +193,9 @@ function reframe() {
           (source.videoWidth || source.naturalWidth) /
           (source.videoHeight || source.naturalHeight);
         pad.width =
-          mode.value === "Face" ? Math.round(480 * Math.min(1, aspect)) : 256;
+          mode.value !== "Person" ? Math.round(480 * Math.min(1, aspect)) : 256;
         pad.height =
-          mode.value === "Face"
+          mode.value !== "Person"
             ? Math.round(480 * Math.min(1, 1 / aspect))
             : 256;
         ctx.drawImage(source, 0, 0, pad.width, pad.height);
@@ -165,7 +204,9 @@ function reframe() {
             ? subjectPoint(c.subject.points, sourceTime(c, time))
             : mode.value === "Person"
               ? findPerson(pad)
-              : findFace(pad, points.at(-1));
+              : mode.value === "Group"
+                ? detectGroup(pad)
+                : findFace(pad, points.at(-1));
         if (point) points.push({ ...point, time });
         progress.value = (i + 1) / count;
         preview();

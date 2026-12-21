@@ -279,12 +279,14 @@ function installBin() {
     el.append(info);
     return { a, el };
   });
+  const matchesRule = smartBin(controls, query, kind, renderBin);
   function renderBin() {
     mediaQuery = query.value;
     mediaFilter = kind.value;
     mediaOrder = order.value;
     const filtered = entries.filter(
       ({ a }) =>
+        matchesRule(a) &&
         (mediaFilter === "All" || a.kind === mediaFilter.toLowerCase()) &&
         a.file.name.toLowerCase().includes(mediaQuery.trim().toLowerCase()),
     );
@@ -300,6 +302,8 @@ function installBin() {
       clear.onclick = () => {
         query.value = "";
         kind.value = "All";
+        binRule = mediaRules[0];
+        $("#collection").value = binRule;
         renderBin();
       };
       bin.append(clear);

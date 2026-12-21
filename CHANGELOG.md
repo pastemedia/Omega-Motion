@@ -285,3 +285,11 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **Sound → Cleanup** compares up to eight seconds of original and processed audio. Adjust offline RNNoise strength, filter low rumble and reduce sound between phrases. Applying creates a mono WAV clip and mutes the source clip. Undo reverses the edit. Processing decodes the full source locally, so long recordings need more memory.
 - **Titles → Motion packs → Template editor** adds typeface, letter spacing, uppercase and shadow controls. Save typography with a reusable template or include the styled clip in a portable project.
 - **Workspace → Preview quality → Adaptive** adjusts playback between 540p, 360p and 270p based on frame times. At reduced resolution the player releases idle decoders. Pausing restores 540p. Export resolution stays independent.
+
+## 4.5 • Smart collections and speed ramps
+
+- **Media → Smart collection** filters by timeline usage, orientation or proxy availability. Combine a filter with a filename search and media type. Use the folder button to save the rule in this project. Removing a collection keeps the source files.
+- **Edit → Speed → Ramp builder** sets the edge speed, centre speed, centre position and hold duration. Load the result into the curve editor to adjust individual points. The ramp preserves both source boundaries. For video, enter the original frame rate to use optical flow in offline MP4 export. Preview uses standard playback.
+- **Tools → Smart reframe** adds Group to centre the detected faces together. Subject X and Y offset the framing within the available crop. A narrow crop can still exclude people. Review the preview before replacing transform keys and changing project ratio.
+- **Colour → Lighting** offers Golden hour, Moonlight, Studio key, Neon edge and Vignette. Adjust position, radius, intensity and colour. Lighting respects the grade mask and mix and uses the CPU colour path.
+- **Export** adds Instagram Stories, TikTok action, LinkedIn feed, YouTube 4K, Vertical preview and Square preview. Review the aspect ratio before exporting. Presets are suggested settings and device encoder limits still apply.

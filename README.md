@@ -1,11 +1,21 @@
-# Omega Motion 4.4.0-preview.1 • developer preview
+# Omega Motion 4.5.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.4.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.5.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Workspace44.png)
+
+## 4.5 • Smart collections and speed ramps
+
+- **Media → Smart collection** filters by timeline usage, orientation or proxy availability. Combine a filter with a filename search and media type. Use the folder button to save the rule in this project. Removing a collection keeps the source files.
+- **Edit → Speed → Ramp builder** sets the edge speed, centre speed, centre position and hold duration. Load the result into the curve editor to adjust individual points. The ramp preserves both source boundaries. For video, enter the original frame rate to use optical flow in offline MP4 export. Preview uses standard playback.
+- **Tools → Smart reframe** adds Group to centre the detected faces together. Subject X and Y offset the framing within the available crop. A narrow crop can still exclude people. Review the preview before replacing transform keys and changing project ratio.
+- **Colour → Lighting** offers Golden hour, Moonlight, Studio key, Neon edge and Vignette. Adjust position, radius, intensity and colour. Lighting respects the grade mask and mix and uses the CPU colour path.
+- **Export** adds Instagram Stories, TikTok action, LinkedIn feed, YouTube 4K, Vertical preview and Square preview. Review the aspect ratio before exporting. Presets are suggested settings and device encoder limits still apply.
+
+[Media browser](docs/Bin45.png) · [Speed ramp](docs/Ramp45.png) · [Reframe](docs/Group45.png) · [Lighting](docs/Lighting45.png)
 
 ## 4.4 • Precision editing and voice cleanup
 

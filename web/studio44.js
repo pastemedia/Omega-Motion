@@ -311,6 +311,7 @@ const shortcutIcons = {
   "New cue": "plus",
   "Film looks": "film",
   Grade: "sliders-horizontal",
+  Lighting: "sparkles",
   Scopes: "chart-no-axes-column",
   Dynamics: "audio-lines",
   Spectrum: "chart-no-axes-column",

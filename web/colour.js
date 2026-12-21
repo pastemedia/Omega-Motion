@@ -58,6 +58,7 @@ function validColour(s) {
     );
   return !!(
     controls(s, colourControls) &&
+    (s.light === undefined || validLight(s.light)) &&
     (s.pivot === undefined || range(s.pivot, 10, 90)) &&
     (s.isolation === undefined || range(s.isolation, 0, 100)) &&
     (s.mixer === undefined ||
@@ -161,6 +162,7 @@ function colourPixels(image, s, matte = false) {
     maps: [mr, mg, mb],
     tones: [tr, tg, tb],
   } = colourTables(s);
+  const lightAt = s.light ? lightSampler(s.light, w, h) : null;
   const gain = 2 ** s.exposure,
     strength = s.mix * 0.01,
     vibrance = s.vibrance * 0.01;
@@ -233,6 +235,7 @@ function colourPixels(image, s, matte = false) {
             )
           ] -
             b);
+      if (lightAt) lightAt(data, i, x + 0.5, y + 0.5, mix);
     }
   return image;
 }
@@ -254,6 +257,7 @@ function colourPass(source, c, w, h, local = 0) {
     !batchFrame &&
     !c.subject?.follow &&
     c.colour !== mattePreview &&
+    !c.colour.light &&
     !c.colour.mixer &&
     c.colour.mask.shape === "Off"
   ) {
@@ -289,7 +293,7 @@ function colourStudio(initialTab = "Wheels") {
   pause();
   if (t < c.at || t >= c.at + c.len) seek(c.at + c.len * 0.5);
   let draft = structuredClone(c.colour || neutralColour()),
-    tab = initialTab === "Looks" ? "Looks" : "Wheels",
+    tab = ["Looks", "Lighting"].includes(initialTab) ? initialTab : "Wheels",
     channel = 0;
   modal(
     "Colour studio",
@@ -682,7 +686,8 @@ function colourStudio(initialTab = "Wheels") {
       b.classList.toggle("active", tab === b.textContent);
       b.setAttribute("aria-pressed", tab === b.textContent);
     }
-    if (tab === "Looks") {
+    if (tab === "Lighting") lightingPanel(fields, draft, slider, show, update);
+    else if (tab === "Looks") {
       const strength = rhythmSlider(
         fields,
         "filmMix",
@@ -697,7 +702,12 @@ function colourStudio(initialTab = "Wheels") {
         },
       );
       renderLooks(fields, (grade) => {
-        draft = { ...grade, mask: draft.mask, mix: +strength.value };
+        draft = {
+          ...grade,
+          light: draft.light,
+          mask: draft.mask,
+          mix: +strength.value,
+        };
         update();
       });
     } else if (tab === "Wheels") showWheels();
@@ -734,7 +744,15 @@ function colourStudio(initialTab = "Wheels") {
     else showMask();
     update();
   }
-  for (const name of ["Wheels", "Curves", "Mask", "Match", "Mixer", "Looks"]) {
+  for (const name of [
+    "Wheels",
+    "Curves",
+    "Mask",
+    "Match",
+    "Mixer",
+    "Looks",
+    "Lighting",
+  ]) {
     const b = document.createElement("button");
     b.className = "grow";
     b.textContent = name;

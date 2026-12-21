@@ -138,6 +138,7 @@ async function activate(p) {
   project = p;
   insideSequence = null;
   rememberedDelivery = null;
+  binRule = mediaRules[0];
   mediaQuery = "";
   mediaFilter = "All";
   clearReview();

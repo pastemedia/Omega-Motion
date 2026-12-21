@@ -139,6 +139,12 @@ function deliverySettings() {
     "Instagram portrait": [1080, 30, 8, "4:5"],
     "Square post": [1080, 30, 8, "1:1"],
     "Social HD": [1080, 30, 8],
+    "Instagram Stories": [1080, 30, 8, "9:16"],
+    "TikTok action": [1080, 60, 18, "9:16"],
+    "LinkedIn feed": [1080, 30, 10, "4:5"],
+    "YouTube 4K": [2160, 30, 40, "16:9"],
+    "Vertical preview": [720, 30, 4, "9:16"],
+    "Square preview": [720, 24, 4, "1:1"],
     "Fast motion": [1080, 60, 16],
     "4K quality": [2160, 30, 40],
   };

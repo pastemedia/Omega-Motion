@@ -69,6 +69,7 @@ function shiftFollowing(c, delta) {
   for (const other of project.clips)
     if (
       other !== c &&
+      (other.sequence || null) === (c.sequence || null) &&
       other.track === c.track &&
       other.at >= boundary - 0.00001
     )
@@ -402,6 +403,12 @@ function speedStudio() {
     };
     $("#speedPresets").append(b);
   }
+  rampDesigner(c, (next) => {
+    keys = next;
+    index = 10;
+    scrub.value = keys[index][0] * 1000;
+    update();
+  });
   const coords = (e) => {
     const box = pad.getBoundingClientRect();
     return [
@@ -470,6 +477,12 @@ function speedStudio() {
   scrub.oninput = hold.oninput = preview;
   $("#cancelSpeed").onclick = () => dialog.close();
   apply.onclick = () => {
+    const interpolate = !freeze && video && $("#slowEnabled").checked;
+    const fps = +$("#slowFPS").value;
+    if (interpolate && (c.privacy || c.superResolution))
+      return toast("Remove privacy masks and super resolution first");
+    if (interpolate && !(fps >= 1 && fps <= 240))
+      return toast("Check source frame rate");
     if (!freeze && !(outputLength() > 0 && outputLength() < 86400))
       return toast("Choose a shorter clip");
     edit(() => {
@@ -477,6 +490,8 @@ function speedStudio() {
         freezeAt(c, c.at + c.len * (+scrub.value / 1000), +hold.value);
       else {
         setCurve(c, keys, ripple.classList.contains("active"));
+        if (interpolate) c.flowFPS = fps;
+        else delete c.flowFPS;
         t = c.at + Math.min(c.len - 0.001, c.len * (+scrub.value / 1000));
       }
     });

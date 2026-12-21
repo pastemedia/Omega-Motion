@@ -27,6 +27,7 @@ const workflowGroups = [
     [
       ["Film looks", () => colourStudio("Looks")],
       ["Grade", () => colourStudio()],
+      ["Lighting", () => colourStudio("Lighting")],
       ["Scopes", () => scopeStudio()],
     ],
   ],
