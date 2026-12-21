@@ -16,6 +16,15 @@ function store(name, write = false) {
 }
 function save() {
   if (batchFrame) return;
+  project.sourceInfo = Object.fromEntries(
+    project.assets.map((id) => {
+      const a = assets.get(id);
+      return [
+        id,
+        a ? { name: a.file.name, kind: a.kind } : project.sourceInfo?.[id],
+      ];
+    }),
+  );
   const now = Date.now();
   if (project.modified && now - (project.snapshot || 0) > 30000) {
     project.slot = ((project.slot || 0) + 1) % 10;
@@ -118,7 +127,7 @@ async function activate(p) {
   pause();
   for (const a of assets.values()) {
     URL.revokeObjectURL(a.url);
-    if (a.proxy) URL.revokeObjectURL(a.proxy);
+    if (a.preview) URL.revokeObjectURL(a.preview.url);
   }
   for (const c of p.clips) if (c.privacy) await preparePrivacy(c.privacy);
   if (p.clips.some((c) => c.cutout)) await portraitModel();
@@ -136,10 +145,16 @@ async function activate(p) {
   selected = p.clips.find((c) => !c.sequence)?.id;
   for (const id of p.assets) {
     const file = await request(store("media").get(id));
-    if (file) await loadAsset(file, id);
-    else toast("Missing media");
+    if (file)
+      try {
+        await loadAsset(file, id);
+      } catch {
+        /* Offer relink for unplayable sources. */
+      }
   }
   refresh();
+  if (!batchFrame && missingSources().length)
+    toast("Missing media · Open Media manager");
 }
 function modal(title, html) {
   const m = $("#modal");
@@ -163,7 +178,7 @@ async function projects() {
   );
   dashboard(list);
 }
-async function loadAsset(file, id) {
+async function loadAsset(file, id, register = true) {
   const kind = file.type.split("/")[0];
   if (!["video", "image", "audio"].includes(kind))
     throw Error("Choose a playable video, picture or audio file");
@@ -171,7 +186,10 @@ async function loadAsset(file, id) {
     url = URL.createObjectURL(file);
   await new Promise((res, rej) => {
     el.onloadeddata = el.onload = res;
-    el.onerror = () => rej(Error("Unsupported codec: " + file.name));
+    el.onerror = () => {
+      URL.revokeObjectURL(url);
+      rej(Error("Unsupported codec: " + file.name));
+    };
     el.preload = "auto";
     el.src = url;
   });
@@ -208,6 +226,7 @@ async function loadAsset(file, id) {
     thumb: thumb.toDataURL("image/jpeg", 0.8),
     len: Number.isFinite(el.duration) ? el.duration : 4,
   };
+  if (!register) return a;
   assets.set(id, a);
   analyzeAsset(a);
   return a;
@@ -318,6 +337,16 @@ function library() {
       icon("upload") +
       ' Import media</button><h3>Project media</h3><div class="grid" id="bin"></div><h3>Motion backgrounds</h3><div class="grid" id="scenes"></div>';
     $("#import").onclick = () => $("#files").click();
+    if (project.assets.length) {
+      const b = document.createElement("button");
+      b.className = "wide";
+      b.id = "manageMedia";
+      b.textContent = missingSources().length
+        ? "Relink missing media · " + missingSources().length
+        : "Media manager";
+      b.onclick = mediaManager;
+      $("#import").after(b);
+    }
     installBin();
     names.forEach((n, i) =>
       $("#scenes").append(

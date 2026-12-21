@@ -24,6 +24,11 @@ public class Main extends Activity {
     OutputStream output;
     Uri lastSave;
     static final String ROOT="https://motion.invalid/";
+    @Override public void onTrimMemory(int level){
+        super.onTrimMemory(level);
+        if(view!=null && level>=ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+            view.evaluateJavascript("window.dispatchEvent(new Event('omega-memory-pressure'))",null);
+    }
     public void onCreate(Bundle b){
         super.onCreate(b);
         view=new WebView(this);

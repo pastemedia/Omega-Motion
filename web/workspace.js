@@ -159,7 +159,7 @@ function workspace() {
 workspace();
 let previewQueue = Promise.resolve();
 function analyzeAsset(a) {
-  if (a.kind === "image") return;
+  if (batchFrame || a.kind === "image") return;
   previewQueue = previewQueue
     .then(async () => {
       if (assets.get(a.id) !== a) return;
@@ -174,7 +174,8 @@ function analyzeAsset(a) {
         strip.height = 126;
         a.frames = [];
         try {
-          for (let i = 0; i < 10; i++) {
+          const samples = memorySaver() ? 4 : 10;
+          for (let i = 0; i < samples; i++) {
             if (assets.get(a.id) !== a) break;
             await new Promise((ok, no) => {
               const timeout = setTimeout(no, 2500);
@@ -183,7 +184,7 @@ function analyzeAsset(a) {
                 ok();
               };
               v.onerror = no;
-              v.currentTime = (a.len * (i + 0.5)) / 10;
+              v.currentTime = (a.len * (i + 0.5)) / samples;
             });
             strip.getContext("2d").drawImage(v, 0, 0, 224, 126);
             a.frames.push(strip.toDataURL("image/jpeg", 0.65));
@@ -195,7 +196,10 @@ function analyzeAsset(a) {
         }
       }
       if (assets.get(a.id) !== a) return;
-      if (a.len < 600 && a.file.size < 120e6) {
+      if (
+        a.len < (memorySaver() ? 120 : 600) &&
+        a.file.size < (memorySaver() ? 32e6 : 120e6)
+      ) {
         try {
           const decoded = await ac.decodeAudioData(await a.file.arrayBuffer()),
             pcm = decoded.getChannelData(0);
@@ -234,7 +238,10 @@ function paintStrip(c, b) {
       img.decoding = "async";
       const pos =
         sourceTime(c, (c.len * (i + 0.5)) / count) / (a?.len || c.len);
-      img.src = a?.frames?.[clamp(Math.floor(pos * 10), 0, 9)] || thumb;
+      img.src =
+        a?.frames?.[
+          clamp(Math.floor(pos * a.frames.length), 0, a.frames.length - 1)
+        ] || thumb;
       frames.append(img);
     }
   if (a?.peaks && !c.freeze) {

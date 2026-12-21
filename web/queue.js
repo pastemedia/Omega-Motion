@@ -10,6 +10,16 @@ async function runSnapshot(snapshot, settings, report) {
     throw Error("Missing media");
   return offlineExport(...settings, report);
 }
+function queueBadge() {
+  const b = $("#renderBadge");
+  b.hidden = !jobs.length;
+  b.textContent = activeJob
+    ? activeJob.held
+      ? "Paused"
+      : activeJob.state
+    : jobs.filter((j) => j.output).length + " ready";
+  b.onclick = queuePanel;
+}
 function enqueue(settings) {
   if (!project.clips.length) return toast("Add clips first");
   if (jobs.length >= 5) return toast("Remove a job first");
@@ -22,6 +32,7 @@ function advanceQueue() {
   const job = jobs.find((j) => j.state === "Waiting");
   if (!job) return;
   activeJob = job;
+  job.held = false;
   job.state = "Starting";
   const frame = document.createElement("iframe");
   frame.hidden = true;
@@ -33,8 +44,11 @@ function advanceQueue() {
     if (activeJob !== job || job.attempt !== attempt) return;
     frame.remove();
     job.state = state;
+    job.resume?.();
+    job.resume = null;
     activeJob = null;
     advanceQueue();
+    queueBadge();
     if ($("#jobs")) paintQueue();
   }
   frame.onload = async () => {
@@ -42,10 +56,14 @@ function advanceQueue() {
       const output = await frame.contentWindow.runSnapshot(
         job.snapshot,
         job.settings,
-        (state) => {
+        async (state) => {
           if (activeJob !== job || job.attempt !== attempt) return;
           job.state = state;
-          if ($("#jobs")) paintQueue();
+          queueBadge();
+          if ($("#jobs") && $("#modal").open) paintQueue();
+          if (job.held) await new Promise((resolve) => (job.resume = resolve));
+          else if (playing)
+            await new Promise((resolve) => setTimeout(resolve, 45));
         },
       );
       if (activeJob !== job || job.attempt !== attempt) return;
@@ -62,11 +80,26 @@ function advanceQueue() {
 function queuePanel() {
   modal(
     "Render queue",
-    '<p>Keep the app open. Save finished videos before closing. Jobs use the edit captured when added.</p><button id="holdQueue" class="wide"></button><div id="jobs"></div>',
+    '<p>Keep the app open. Save finished videos before closing. Jobs use the edit captured when added.</p><div class="row"><button id="background">Continue editing</button><button id="holdRender"></button></div><button id="holdQueue" class="wide"></button><div id="jobs"></div>',
   );
   paintQueue();
 }
 function paintQueue() {
+  queueBadge();
+  $("#background").onclick = () => $("#modal").close();
+  const hold = $("#holdRender");
+  hold.hidden = !activeJob;
+  hold.textContent = activeJob?.held
+    ? "Resume render"
+    : "Pause at frame checkpoint";
+  hold.onclick = () => {
+    activeJob.held = !activeJob.held;
+    if (!activeJob.held) {
+      activeJob.resume?.();
+      activeJob.resume = null;
+    }
+    paintQueue();
+  };
   const toggle = $("#holdQueue");
   toggle.textContent = queuePaused
     ? "Resume queue"

@@ -194,16 +194,16 @@ function reframe() {
     });
     $("#modal").close();
   };
-  $("#modal").addEventListener(
-    "close",
-    () => {
-      if (video) {
-        source.removeAttribute("src");
-        source.load();
-      }
-    },
-    { once: true },
-  );
+  // A queued close event may belong to the previous tool sharing this dialog.
+  function dispose() {
+    if (open()) return;
+    $("#modal").removeEventListener("close", dispose);
+    if (video) {
+      source.removeAttribute("src");
+      source.load();
+    }
+  }
+  $("#modal").addEventListener("close", dispose);
 }
 const eqFrequencies = [100, 300, 1000, 3000, 9000];
 function validSoundShape(s) {

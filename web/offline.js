@@ -216,16 +216,12 @@ async function offlineExport(height, fps, bitrate, report) {
       } finally {
         image.close();
       }
-      while (
-        encoder.encodeQueueSize >
-          (localStorage.previewHeight === "270" ? 1 : 5) &&
-        !failed
-      )
+      while (encoder.encodeQueueSize > (memorySaver() ? 1 : 5) && !failed)
         await wait(5);
       if (i % 5 === 0) {
         $("#renderStatus").textContent = "Frame " + (i + 1) + " of " + count;
         $("#count").value = i / count;
-        report?.($("#renderStatus").textContent);
+        if (report) await report($("#renderStatus").textContent);
         await wait(1);
       }
     }

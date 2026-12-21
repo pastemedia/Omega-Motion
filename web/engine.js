@@ -128,6 +128,13 @@ function media(c) {
   players.set(c.id, player);
   return player;
 }
+function releasePlayer(id, p) {
+  p.el.pause();
+  p.el.removeAttribute("src");
+  p.el.load();
+  p.gain.disconnect();
+  players.delete(id);
+}
 function disposePlayers() {
   if (!players.size) return;
   const sources = new Map(
@@ -141,11 +148,7 @@ function disposePlayers() {
   );
   for (const [id, p] of players)
     if (sources.get(id) !== p.el.src) {
-      p.el.pause();
-      p.el.removeAttribute("src");
-      p.el.load();
-      p.gain.disconnect();
-      players.delete(id);
+      releasePlayer(id, p);
     }
 }
 function scene(g, w, h, k, time) {
@@ -426,6 +429,17 @@ function draw() {
     }
   }
   if (routed) outputGraph(project.graph);
+  if (memorySaver() && !rendering && players.size > 4) {
+    const required = new Set(
+      layers.flatMap((c) =>
+        plan.has(c) ? [plan.get(c).a.id, plan.get(c).b.id] : [c.id],
+      ),
+    );
+    for (const [id, p] of players) {
+      if (players.size <= 4) break;
+      if (!required.has(id)) releasePlayer(id, p);
+    }
+  }
   for (const [id, p] of players) if (!live.has(id) || !playing) p.el.pause();
   if (rendering) return;
   scrubber.value = t;

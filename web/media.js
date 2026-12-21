@@ -1,0 +1,197 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+const memorySaver = () =>
+  !!window.NativeSave ||
+  /Android/i.test(navigator.userAgent) ||
+  localStorage.previewHeight === "270";
+const missingSources = () => project.assets.filter((id) => !assets.has(id));
+
+function setPreview(a, blob, height) {
+  if (a.preview) URL.revokeObjectURL(a.preview.url);
+  a.preview = blob
+    ? { url: URL.createObjectURL(blob), height, bytes: blob.size }
+    : null;
+  a.proxy = a.preview?.url;
+  disposePlayers();
+  draw();
+}
+
+async function relinkSource(id, file) {
+  const owner = project,
+    refs = owner.clips.filter((c) => c.asset === id);
+  const info = owner.sourceInfo?.[id];
+  const kind = info?.kind || refs.find((c) => c.kind !== "audio")?.kind;
+  if (kind && !file.type.startsWith(kind + "/"))
+    throw Error("Choose a " + kind + " file");
+  if (!kind && refs.length && file.type.startsWith("image/"))
+    throw Error("Choose an audio or video file");
+  const key = uid();
+  const candidate = await loadAsset(file, key, false);
+  try {
+    if (
+      candidate.kind !== "image" &&
+      refs.some((c) => sourceTime(c, c.len) > candidate.len + 0.04)
+    )
+      throw Error("Replacement is shorter than the edits");
+    if (project !== owner || assets.has(id)) throw Error("Project changed");
+    const write = store("media", true).put(file, key);
+    await new Promise((resolve, reject) => {
+      write.transaction.oncomplete = resolve;
+      write.transaction.onabort = () =>
+        reject(Error("Unable to save replacement"));
+    });
+    if (project !== owner || assets.has(id)) throw Error("Project changed");
+  } catch (e) {
+    URL.revokeObjectURL(candidate.url);
+    throw e;
+  }
+  assets.set(key, candidate);
+  owner.assets = owner.assets.map((x) => (x === id ? key : x));
+  for (const c of refs) c.asset = key;
+  for (const state of [...undo, ...redo]) {
+    state.assets = state.assets.map((x) => (x === id ? key : x));
+    for (const c of state.clips) if (c.asset === id) c.asset = key;
+  }
+  analyzeAsset(candidate);
+  refresh();
+}
+
+function mediaManager() {
+  pause();
+  modal(
+    "Media manager",
+    `<p>Preview copies last until you switch projects. Export uses originals. Relink a missing source to update all its cuts in this project.</p>
+  <div class="row"><select aria-label="Proxy height" id="proxyHeight"><option value="240">240p</option><option value="360" selected>360p</option><option value="540">540p</option><option value="720">720p</option></select>
+  <button id="batchProxy" class="primary">Build missing proxies</button><button id="freeProxy">Clear all</button></div>
+  <p id="mediaStatus" role="status"></p><section id="sources"></section>`,
+  );
+  const list = $("#sources"),
+    status = $("#mediaStatus"),
+    height = $("#proxyHeight"),
+    batch = $("#batchProxy"),
+    clear = $("#freeProxy");
+  const live = () => list.isConnected && $("#modal").open;
+  async function run(fn) {
+    const controls = all("#modal :is(select,button,input)").filter(
+      (b) => !b.disabled && b.id !== "close",
+    );
+    controls.forEach((b) => (b.disabled = true));
+    try {
+      await fn();
+      controls.forEach((b) => (b.disabled = false));
+      if (live()) paint();
+    } catch (e) {
+      controls.forEach((b) => (b.disabled = false));
+      status.textContent = e.message;
+    }
+  }
+  function build(items) {
+    run(async () => {
+      for (const [i, a] of items.entries()) {
+        status.textContent =
+          "Building " + (i + 1) + " / " + items.length + " · " + a.file.name;
+        const data = await convertVideo(a.file, [
+          "-vf",
+          "scale=-2:" + height.value,
+          "-crf",
+          "26",
+        ]);
+        if (!live() || assets.get(a.id) !== a) return;
+        setPreview(a, data, +height.value);
+      }
+    });
+  }
+  function paint() {
+    const videos = project.assets
+      .map((id) => assets.get(id))
+      .filter((a) => a?.kind === "video");
+    const todo = videos.filter((a) => !a.preview);
+    batch.disabled = !todo.length;
+    batch.onclick = () => build(todo);
+    clear.disabled = todo.length === videos.length;
+    clear.onclick = () => {
+      for (const a of videos) if (a.preview) setPreview(a, null);
+      paint();
+    };
+    status.textContent =
+      missingSources().length +
+      " missing · " +
+      (videos.length - todo.length) +
+      (videos.length - todo.length === 1 ? " proxy · " : " proxies · ") +
+      (
+        videos.reduce((n, a) => n + (a.preview?.bytes || 0), 0) / 1048576
+      ).toFixed(1) +
+      " MB";
+    list.replaceChildren();
+    for (const id of project.assets) {
+      const a = assets.get(id),
+        row = document.createElement("div"),
+        name = document.createElement("span");
+      row.className = "row";
+      name.className = "grow";
+      name.textContent =
+        a?.file.name ||
+        project.sourceInfo?.[id]?.name ||
+        "Missing source " + id.slice(0, 8);
+      if (a) {
+        const img = new Image();
+        img.src = a.thumb;
+        img.alt = "";
+        row.append(img);
+      }
+      row.append(name);
+      list.append(row);
+      function action(text, fn) {
+        const b = document.createElement("button");
+        b.textContent = text;
+        b.onclick = fn;
+        row.append(b);
+      }
+      if (!a) {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.hidden = true;
+        input.accept = "video/*,audio/*,image/*";
+        input.onchange = () => {
+          const file = input.files[0];
+          input.value = "";
+          if (file) run(() => relinkSource(id, file));
+        };
+        row.append(input);
+        action("Relink", () => input.click());
+      } else if (a.kind === "video") {
+        if (a.preview) {
+          name.textContent += " · " + a.preview.height + "p";
+          action(a.proxy ? "Use original" : "Use proxy", () => {
+            a.proxy = a.proxy ? null : a.preview.url;
+            disposePlayers();
+            draw();
+            paint();
+          });
+          action("Clear", () => {
+            setPreview(a, null);
+            paint();
+          });
+        }
+        action(a.preview ? "Rebuild" : "Build", () => build([a]));
+      }
+    }
+  }
+  paint();
+}
+
+// Android sends this after the UI goes off screen. Leave active renders alone.
+window.addEventListener("omega-memory-pressure", () => {
+  if (playing || rendering || !project) return;
+  for (const [id, p] of players) releasePlayer(id, p);
+});
+document.addEventListener("visibilitychange", () => {
+  if (
+    window.NativeSave &&
+    !document.hidden &&
+    project &&
+    !playing &&
+    !rendering &&
+    !players.size
+  )
+    draw();
+});

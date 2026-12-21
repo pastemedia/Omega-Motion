@@ -89,7 +89,13 @@ function actions() {
     ["Title designer", titleDesigner, "Text", "type", "animated headline"],
     ["Audio ducking", duckPanel, "Audio", "music", "voice music"],
     ["LUT browser", lutBrowser, "Design", "image", "cube colour grade"],
-    ["Preview proxy", () => processClip("proxy"), "Edit", "scissors", ""],
+    [
+      "Media manager",
+      mediaManager,
+      "Edit",
+      "scissors",
+      "preview proxy proxies missing relink",
+    ],
     ["Highlight reel", highlights, "Edit", "scissors", ""],
     [
       "Timeline markers",
@@ -189,7 +195,7 @@ function actions() {
     "Reverse video": "step-back",
     "Sync cameras": "camera",
     "Switch camera": "camera",
-    "Preview proxy": "image",
+    "Media manager": "image",
     "Highlight reel": "sparkles",
     "Timeline markers": "diamond",
     "Studio collection": "library",
@@ -345,10 +351,7 @@ async function processClip(mode) {
       type: "video/mp4",
     });
     if (mode === "proxy") {
-      if (a.proxy) URL.revokeObjectURL(a.proxy);
-      a.proxy = URL.createObjectURL(file);
-      disposePlayers();
-      draw();
+      setPreview(a, file, 360);
       toast("360p preview for this session. Export uses the original.");
     } else {
       const id = uid();

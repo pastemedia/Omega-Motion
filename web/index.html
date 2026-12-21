@@ -14,6 +14,11 @@
     <link rel="stylesheet" href="desk.css" />
   </head>
   <body>
+    <button
+      hidden
+      id="renderBadge"
+      aria-label="Open background renders"
+    ></button>
     <header>
       <img alt="" src="mark.png" width="34" /><b>Omega Motion</b
       ><button id="projects" data-icon="folders">Projects</button>
@@ -50,7 +55,9 @@
         <div id="shelf"></div>
       </aside>
       <section id="viewer">
-        <div id="stage"><canvas aria-label="Video preview" width="960" height="540"></canvas></div>
+        <div id="stage">
+          <canvas aria-label="Video preview" width="960" height="540"></canvas>
+        </div>
         <div class="controls">
           <select id="ratio" aria-label="Aspect ratio">
             <option>16:9</option>
@@ -79,8 +86,19 @@
       <aside id="inspector"></aside>
     </main>
     <div id="mobile">
-      <button data-open="library" aria-controls="library" aria-expanded="false" data-icon="library">Library</button
-      ><button data-open="inspector" aria-controls="inspector" aria-expanded="false" data-icon="sliders-horizontal">
+      <button
+        data-open="library"
+        aria-controls="library"
+        aria-expanded="false"
+        data-icon="library"
+      >
+        Library</button
+      ><button
+        data-open="inspector"
+        aria-controls="inspector"
+        aria-expanded="false"
+        data-icon="sliders-horizontal"
+      >
         Adjust
       </button>
     </div>
@@ -97,6 +115,7 @@
     <script src="transitions.js"></script>
     <script src="speed.js"></script>
     <script src="engine.js"></script>
+    <script src="media.js"></script>
     <script src="app.js"></script>
     <script src="match.js"></script>
     <script src="tracking.js"></script>

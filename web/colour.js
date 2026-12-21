@@ -2,6 +2,11 @@
 // SDR colour adjustments in display-referred RGB. Shared by preview and export.
 const toneBands = ["Shadows", "Midtones", "Highlights"],
   channels = ["Master", "Red", "Green", "Blue"];
+const hueNames = ["Red", "Yellow", "Green", "Cyan", "Blue", "Magenta"];
+const hueControls = {
+  saturation: ["Saturation", -100, 100, 1],
+  light: ["Luminance", -100, 100, 1],
+};
 const colourControls = {
   exposure: ["Exposure", -3, 3, 0.05],
   warmth: ["Warmth", -100, 100, 1],
@@ -53,6 +58,10 @@ function validColour(s) {
     );
   return !!(
     controls(s, colourControls) &&
+    (s.mixer === undefined ||
+      (Array.isArray(s.mixer) &&
+        s.mixer.length === 6 &&
+        s.mixer.every((b) => controls(b, hueControls)))) &&
     controls(s.mask, windowControls) &&
     ["Off", "Ellipse", "Box", "Gradient"].includes(s.mask.shape) &&
     typeof s.mask.invert === "boolean" &&
@@ -160,23 +169,61 @@ function colourPixels(image, s, matte = false) {
         g = data[i + 1],
         b = data[i + 2];
       const l = Math.round(0.2126 * r + 0.7152 * g + 0.0722 * b);
-      const sat =
-        vibrance * (1 - (Math.max(r, g, b) - Math.min(r, g, b)) / 255);
+      let sat = vibrance * (1 - (Math.max(r, g, b) - Math.min(r, g, b)) / 255);
+      let light = 0;
+      if (s.mixer) {
+        const max = Math.max(r, g, b),
+          d = max - Math.min(r, g, b);
+        if (d) {
+          const hue =
+            (6 +
+              (max === r
+                ? (g - b) / d
+                : max === g
+                  ? 2 + (b - r) / d
+                  : 4 + (r - g) / d)) %
+            6;
+          const k = Math.floor(hue),
+            f = hue - k,
+            a = s.mixer[k],
+            next = s.mixer[(k + 1) % 6];
+          sat += 0.01 * (a.saturation * (1 - f) + next.saturation * f);
+          light = 0.005 * d * (a.light * (1 - f) + next.light * f);
+        }
+      }
       const mix = alpha * strength;
       data[i] =
         r +
         mix *
-          (mr[clamp(Math.round((r + sat * (r - l)) * gain + tr[l]), 0, 255)] -
+          (mr[
+            clamp(
+              Math.round((r + sat * (r - l)) * gain + light + tr[l]),
+              0,
+              255,
+            )
+          ] -
             r);
       data[i + 1] =
         g +
         mix *
-          (mg[clamp(Math.round((g + sat * (g - l)) * gain + tg[l]), 0, 255)] -
+          (mg[
+            clamp(
+              Math.round((g + sat * (g - l)) * gain + light + tg[l]),
+              0,
+              255,
+            )
+          ] -
             g);
       data[i + 2] =
         b +
         mix *
-          (mb[clamp(Math.round((b + sat * (b - l)) * gain + tb[l]), 0, 255)] -
+          (mb[
+            clamp(
+              Math.round((b + sat * (b - l)) * gain + light + tb[l]),
+              0,
+              255,
+            )
+          ] -
             b);
     }
   return image;
@@ -599,11 +646,39 @@ function colourStudio() {
     }
     if (tab === "Wheels") showWheels();
     else if (tab === "Curves") showCurves();
-    else if (tab === "Match") showMatch();
+    else if (tab === "Mixer") {
+      const select = document.createElement("select");
+      select.setAttribute("aria-label", "Hue range");
+      hueNames.forEach((name) => select.add(new Option(name)));
+      fields.append(select);
+      const controls = document.createElement("div");
+      fields.append(controls);
+      select.onchange = () => {
+        controls.replaceChildren();
+        const index = select.selectedIndex;
+        for (const [key, [label, min, max, step]] of Object.entries(
+          hueControls,
+        )) {
+          slider(
+            controls,
+            label,
+            min,
+            max,
+            step,
+            draft.mixer?.[index][key] || 0,
+            (v) => {
+              draft.mixer ??= hueNames.map(() => ({ saturation: 0, light: 0 }));
+              draft.mixer[index][key] = v;
+            },
+          );
+        }
+      };
+      select.onchange();
+    } else if (tab === "Match") showMatch();
     else showMask();
     update();
   }
-  for (const name of ["Wheels", "Curves", "Mask", "Match"]) {
+  for (const name of ["Wheels", "Curves", "Mask", "Match", "Mixer"]) {
     const b = document.createElement("button");
     b.className = "grow";
     b.textContent = name;

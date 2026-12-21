@@ -48,6 +48,8 @@ async function saveReady(ok) {
   }
 }
 async function packBytes() {
+  if (missingSources().length)
+    throw Error("Relink missing files in Media manager first");
   const p = structuredClone(project),
     files = {};
   if (
@@ -580,6 +582,7 @@ async function transcribe() {
   }
 }
 function exportMenu() {
+  if (missingSources().length) return mediaManager();
   pause();
   const types = [
     "video/mp4;codecs=avc1.42001f,mp4a.40.2",

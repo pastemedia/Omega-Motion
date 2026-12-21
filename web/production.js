@@ -125,7 +125,7 @@ function multicam() {
   if (stop - start < 0.05) throw Error("Move earlier in the overlap");
   modal(
     "Multicam",
-    '<p>Scrub the overlap and tap an angle to mark a cut. Audio stays continuous on all tracks.</p><div id="angles" class="grid"></div><label><input id="angleTime" type="range" step=".001"><output></output></label><div id="switches"></div><button class="primary wide" id="applyAngles">Apply cuts</button>',
+    '<p>Scrub the overlap and tap an angle to mark a cut. Audio stays continuous on all tracks.</p><div class="row"><button id="rollAngles">Play angles</button><span>1–9 switch · Space pauses</span></div><div id="angles" class="grid"></div><label><input id="angleTime" type="range" step=".001"><output></output></label><div id="switches"></div><button class="primary wide" id="applyAngles">Apply cuts</button>',
   );
   const slider = $("#angleTime"),
     cuts = [];
@@ -135,7 +135,7 @@ function multicam() {
   const videos = clips.map((c, i) => {
     const b = document.createElement("button"),
       v = document.createElement("video");
-    v.src = assets.get(c.asset).url;
+    v.src = assets.get(c.asset).proxy || assets.get(c.asset).url;
     v.muted = true;
     v.playsInline = true;
     v.preload = "auto";
@@ -155,7 +155,8 @@ function multicam() {
     const time = +slider.value;
     slider.nextElementSibling.textContent = fmt(time);
     videos.forEach((v, i) => {
-      v.currentTime = sourceTime(clips[i], time - clips[i].at);
+      if (!v.seeking || !running)
+        v.currentTime = sourceTime(clips[i], time - clips[i].at);
       v.parentElement.classList.toggle(
         "active",
         cuts.filter((x) => x.time <= time).at(-1)?.i === i,
@@ -173,7 +174,61 @@ function multicam() {
     });
     $("#applyAngles").disabled = !cuts.length;
   }
-  slider.oninput = update;
+  const roll = $("#rollAngles"),
+    dialog = $("#modal");
+  let running = false,
+    frame,
+    origin;
+  function halt() {
+    running = false;
+    cancelAnimationFrame(frame);
+    roll.textContent = "Play angles";
+  }
+  function tick() {
+    if (!dialog.open || !slider.isConnected) return halt();
+    const next = (performance.now() - origin) / 1000;
+    slider.value = next;
+    if (next >= +slider.max) halt();
+    else frame = requestAnimationFrame(tick);
+    update();
+  }
+  roll.onclick = () => {
+    if (running) {
+      halt();
+      update();
+      return;
+    }
+    if (+slider.value >= +slider.max) slider.value = start;
+    running = true;
+    roll.textContent = "Pause angles";
+    origin = performance.now() - 1000 * slider.value;
+    tick();
+  };
+  function keys(e) {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      roll.click();
+    }
+    if (/^[1-9]$/.test(e.key)) videos[+e.key - 1]?.parentElement.click();
+  }
+  dialog.addEventListener("keydown", keys);
+  // A queued close event may belong to the previous tool sharing this dialog.
+  function dispose() {
+    if (dialog.open && slider.isConnected) return;
+    $("#modal").removeEventListener("close", dispose);
+    halt();
+    dialog.removeEventListener("keydown", keys);
+    for (const v of videos) {
+      v.removeAttribute("src");
+      v.load();
+    }
+  }
+  $("#modal").addEventListener("close", dispose);
+  slider.oninput = () => {
+    halt();
+    update();
+  };
   update();
   $("#applyAngles").onclick = () => {
     $("#modal").close();

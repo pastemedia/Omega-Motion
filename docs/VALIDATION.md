@@ -129,3 +129,16 @@ The Linux Chromium test in `tests/post.cjs` switches shortcut presets, exports A
 The tracker runs backwards on the moving target from `tests/tracking.cjs`. The test checks that face detection reports no face on this target, then uses the tracked path for a 9:16 crop. Face and person modes each located a subject on the optional local Matplotlib portrait sample. This does not measure accuracy across different footage.
 
 With 500 scene clips at 80 pixels per second, the initial 1360 × 820 test viewport painted 24 thumbnail strips. Scrolling to the end loaded the last strip. Device frame rates remain unmeasured.
+
+## 3.6 preview
+
+Run `bash tests/run.sh` in the configured Linux test environment. The new `tests/media.cjs` uses Chromium, generated test video and isolated browser storage. It builds two 240p proxies, switches sources and clears proxies. It removes a stored source, checks rejection of an image replacement for a video, restores the original and checks both cuts after reopening. It exercises number keys and the camera transport, checks red desaturation against green and grey pixels, and pauses and resumes a queued MP4 while renaming the live project.
+
+At 390 × 844 with low-memory mode enabled, seeking through 14 consecutive clips left four players and four thumbnail samples per video. The media dialog had zero pixels of horizontal overflow. Simulating the Android memory event cleared idle players. These are browser observations. They do not measure device RAM or validate the native callback.
+
+### Physical device checks still pending
+
+1. Record OS, device model, RAM, Edge or WebView version, build tag and power mode. Use a disposable project. Import two 30-second 1080p H.264 videos with audio. Stack them, align the starts and build 360p proxies. Compare playback, scrubbing and memory on originals and proxies.
+2. Play angles for 20 seconds, switch ten times and apply. Grade one shot in Mixer. Queue a 540p MP4 and continue editing. Pause at a checkpoint, change the project name and resume. Check the saved video for accurate cuts, colour and uninterrupted audio.
+3. On Android, record `adb shell dumpsys meminfo studio.omegamotion.editor` before and after five home/resume cycles while paused. Confirm the preview and sound resume. Repeat with a render active, noting any suspension. On Windows, record browser task manager memory and CPU for the editor tab.
+4. Clear proxies, save a pack, close the app and reopen the pack. Check source resolution, grades and cut times. Repeat three times. Record peak memory, export duration, lost edits, crashes and any audible sync drift.

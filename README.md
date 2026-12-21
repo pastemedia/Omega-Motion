@@ -1,11 +1,22 @@
-# Omega Motion 3.5.0-preview.1 • developer preview
+# Omega Motion 3.6.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.5.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.6.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
+
+## 3.6 • Media management and live camera cuts
+
+- **Media manager** builds proxies sequentially at 240p, 360p, 540p or 720p. Open Media after importing clips, choose a height and build one or all missing previews. Switch between proxy and original, rebuild or clear copies. The size shown is compressed proxy data. Copies last until you leave the project. Exports use originals.
+- **Relink** replaces a missing or unreadable file across its cuts in the current project. Choose the original take. The editor checks media type and duration but cannot verify take identity. Review the result before saving a portable pack. Earlier recovery snapshots and queued jobs keep their own source references.
+- **Background renders** use the edit captured at queue time. Choose Export → Queue MP4 → Continue editing. The progress button reopens the queue. Pause at a frame checkpoint or resume. Encoding yields more time to playback while you edit. Keep the app open and save finished files before closing. Switching away on mobile may suspend rendering.
+- **Switch camera** plays a muted preview through the overlap. Tap angles or use 1–9 to mark cuts and Space to pause. Scrub to refine the edit, then apply. Audio continues on the original tracks. Preview frame updates depend on decoder speed.
+- **Colour studio → Mixer** adjusts saturation and luminance across six hue ranges. Adjacent ranges blend smoothly and neutral greys are preserved. Use Split to compare before applying.
+- **Android and low-memory mode** sample four thumbnail frames per video, limit automatic waveform analysis to smaller clips, prune inactive players and reduce the encoder backlog. Android can release idle players when the app goes off screen.
+
+[Media manager](docs/MediaManager.png) · [Phone layout](docs/MediaPhone.png) · [Hue mixer](docs/HueMixer.png) · [Device tests](docs/VALIDATION.md#36-preview)
 
 ## 3.5 • Framing, subtitles and sound
 

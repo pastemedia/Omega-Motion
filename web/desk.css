@@ -967,3 +967,33 @@ body #inspector {
 #shortcutPreset {
   margin-bottom: 12px;
 }
+#renderBadge {
+  position: fixed;
+  z-index: 20;
+  right: 12px;
+  bottom: 12px;
+  background: #194732;
+  color: #dcffed;
+  box-shadow: 0 3px 18px #0005;
+  font-variant-numeric: tabular-nums;
+}
+#renderBadge[hidden],
+#holdRender[hidden] {
+  display: none;
+}
+#sources .row {
+  padding: 10px 0;
+  border-top: 1px solid #8884;
+}
+#sources img {
+  width: 68px;
+  border-radius: 7px;
+}
+#sources span {
+  overflow-wrap: anywhere;
+  min-width: 96px;
+}
+#modal:has(#sources) .row,
+#modal #colourTabs {
+  flex-wrap: wrap;
+}
