@@ -1403,3 +1403,61 @@ body #inspector {
 #modal:has(#titlePreview) {
   width: min(96vw, 625px);
 }
+
+#cutMeter {
+  height: 12px;
+  background: #8799ae38;
+  border-radius: 8px;
+  overflow: hidden;
+}
+#cutMeter div {
+  height: 100%;
+  background: linear-gradient(90deg, #3385ff, #8765fc);
+  border-radius: 6px;
+}
+#trimSides section > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr 1fr 1fr;
+  gap: 6px;
+}
+#trimSides :is(input, button),
+#commitTrim {
+  min-height: 46px;
+  min-width: 0;
+  text-align: center;
+  padding: 4px;
+  font-variant-numeric: tabular-nums;
+  touch-action: manipulation;
+}
+#trimSides input {
+  width: 100%;
+}
+#trimSides label {
+  margin: 16px 0 6px;
+}
+#trimSummary {
+  font-variant-numeric: tabular-nums;
+}
+#jobs .row,
+#proxyActions {
+  flex-wrap: wrap;
+}
+@media (pointer: coarse) {
+  #workModes button,
+  #workActions button,
+  #jobs button,
+  #proxyActions button {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  #workActions {
+    overflow-x: auto;
+  }
+  #workActions button {
+    min-width: max-content;
+    padding-inline: 9px;
+  }
+  .lane .clip.selected .trimEdge {
+    width: 20px;
+  }
+}

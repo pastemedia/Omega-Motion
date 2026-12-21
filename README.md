@@ -1,11 +1,21 @@
-# Omega Motion 4.0.0-preview.1 • developer preview
+# Omega Motion 4.1.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.0.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.1.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Workspace40.png)
+
+## 4.1 • Frame trimming and export recovery
+
+- **Edit → Trim** removes frames from either end at the selected timeline frame rate. Tap the one-frame or ten-frame controls or enter an exact count. The meter shows the remaining duration. Ripple shifts later clips in the same track and sequence. Turn it off to leave gaps. Magnetic footage always closes gaps.
+- **Media manager** can build missing proxies only for videos used on the timeline. Switch all available proxies on or off together. Batch changes refresh the viewer once. Export reads the original files.
+- **Deliver → Queue** restores interrupted and failed jobs after reopening on the same device and browser profile. Retry starts from the beginning using the saved edit and local media. Retry lighter caps output at 540p, 30 fps and 3 Mbps. Save completed videos before closing. Queue recovery depends on available local storage.
+- **Touch controls** have larger targets for the workspace, trimming, proxies and queue. Cancelling a clip drag restores its position and preserves redo history.
+- **Preview performance** limits clip drag redraws to one per display frame. Android, memory saver and background renders use smaller media thumbnails.
+
+[Frame trim](docs/Trim41.png) · [Proxy manager](docs/Proxies41.png) · [Recovered queue](docs/Queue41.png)
 
 ## 4.0 • Connected edits and speech assembly
 

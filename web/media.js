@@ -63,6 +63,7 @@ function mediaManager() {
     `<p>Previews are cached on this device. Clear them here to reclaim space. Export uses originals. Relink a missing source to update all its cuts in this project.</p>
   <div class="row"><select aria-label="Proxy height" id="proxyHeight"><option value="240">240p</option><option value="360" selected>360p</option><option value="540">540p</option><option value="720">720p</option></select>
   <button id="batchProxy" class="primary">Build missing proxies</button><button id="freeProxy">Clear all</button></div>
+  <div class="row" id="proxyActions"><button id="timelineProxies">Build timeline only</button><button id="enablePreviews">Use proxies</button><button id="disablePreviews">Use originals</button></div>
   <p id="mediaStatus" role="status"></p><section id="sources"></section>`,
   );
   const list = $("#sources"),
@@ -83,6 +84,11 @@ function mediaManager() {
     } catch (e) {
       controls.forEach((b) => (b.disabled = false));
       status.textContent = e.message;
+    } finally {
+      if (!playing && !rendering) {
+        disposePlayers();
+        draw();
+      }
     }
   }
   function build(items) {
@@ -99,7 +105,7 @@ function mediaManager() {
         if (!live() || assets.get(a.id) !== a) return;
         await persistPreview(a, data, +height.value);
         if (!live()) return;
-        setPreview(a, data, +height.value);
+        setPreview(a, data, +height.value, false);
       }
     });
   }
@@ -108,16 +114,30 @@ function mediaManager() {
       .map((id) => assets.get(id))
       .filter((a) => a?.kind === "video");
     const todo = videos.filter((a) => !a.preview);
+    const used = new Set(project.clips.map((c) => c.asset));
+    const needed = todo.filter((a) => used.has(a.id));
+    const timeline = $("#timelineProxies");
+    timeline.disabled = !needed.length;
+    timeline.textContent = "Build timeline only (" + needed.length + ")";
+    timeline.onclick = () => build(needed);
+    for (const enabled of [true, false]) {
+      const button = $(enabled ? "#enablePreviews" : "#disablePreviews");
+      const targets = videos.filter((a) => a.preview && !!a.proxy !== enabled);
+      button.disabled = !targets.length;
+      button.onclick = () =>
+        run(async () => {
+          await proxyBatch(targets, "toggle", enabled);
+          for (const a of targets) a.proxy = enabled ? a.preview.url : null;
+        });
+    }
     batch.disabled = !todo.length;
     batch.onclick = () => build(todo);
     clear.disabled = todo.length === videos.length;
     clear.onclick = () =>
       run(async () => {
-        for (const a of videos)
-          if (a.preview) {
-            await clearCachedPreview(a);
-            setPreview(a, null);
-          }
+        const cached = videos.filter((a) => a.preview);
+        await proxyBatch(cached, "delete");
+        for (const a of cached) setPreview(a, null, 0, false);
       });
     status.textContent =
       missingSources().length +
@@ -180,7 +200,7 @@ function mediaManager() {
           action("Clear", () =>
             run(async () => {
               await clearCachedPreview(a);
-              setPreview(a, null);
+              setPreview(a, null, 0, false);
             }),
           );
         }
@@ -210,13 +230,34 @@ document.addEventListener("visibilitychange", () => {
 
 // Proxies are disposable. Keep them separate from projects and originals.
 let proxyDatabase;
-async function proxyRecord(a, change) {
+async function proxyCache() {
   if (!proxyDatabase) {
     const req = indexedDB.open("omega-motion-proxies", 1);
     req.onupgradeneeded = () => req.result.createObjectStore("previews");
     proxyDatabase = request(req);
   }
-  const database = await proxyDatabase;
+  return proxyDatabase;
+}
+async function proxyBatch(items, action, enabled) {
+  const database = await proxyCache();
+  const tx = database.transaction("previews", "readwrite"),
+    cache = tx.objectStore("previews");
+  for (const a of items) {
+    if (action === "delete") cache.delete(a.id);
+    else {
+      const get = cache.get(a.id);
+      get.onsuccess = () => {
+        if (get.result) cache.put({ ...get.result, enabled }, a.id);
+      };
+    }
+  }
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = resolve;
+    tx.onabort = () => reject(tx.error);
+  });
+}
+async function proxyRecord(a, change) {
+  const database = await proxyCache();
   const tx = database.transaction(
       "previews",
       change ? "readwrite" : "readonly",

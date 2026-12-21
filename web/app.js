@@ -195,9 +195,11 @@ async function loadAsset(file, id, register = true) {
     el.src = url;
   });
   const thumb = document.createElement("canvas");
-  thumb.width = 480;
-  thumb.height = 270;
+  const compactThumb = memorySaver() || batchFrame;
+  thumb.width = compactThumb ? 240 : 480;
+  thumb.height = compactThumb ? 135 : 270;
   const g = thumb.getContext("2d");
+  if (compactThumb) g.scale(0.5, 0.5);
   if (kind !== "audio") g.drawImage(el, 0, 0, 480, 270);
   else {
     g.fillStyle = "#1e635e";
@@ -648,7 +650,12 @@ function removeClip(ripple = false) {
     project.clips = project.clips.filter((x) => x !== c);
     if (ripple)
       for (const x of project.clips)
-        if (x.track === c.track && x.at >= c.at + c.len) x.at -= c.len;
+        if (
+          x.sequence === c.sequence &&
+          x.track === c.track &&
+          x.at >= c.at + c.len
+        )
+          x.at -= c.len;
     selected = null;
   });
 }
@@ -802,7 +809,8 @@ function lanes() {
                   element: nodes.get(x.id),
                 }))
             : [];
-        let moved = false;
+        let moved = false,
+          dragFrame = 0;
         b.setPointerCapture(e.pointerId);
         selected = c.id;
         b.onpointermove = (ev) => {
@@ -812,7 +820,6 @@ function lanes() {
           )
             return;
           if (!moved) {
-            checkpoint();
             targets = snapTargets(c, c.len);
             moved = true;
           }
@@ -830,16 +837,33 @@ function lanes() {
             }
           }
           b.style.left = 85 + zoom * c.at + "px";
-          draw();
+          if (!dragFrame)
+            dragFrame = requestAnimationFrame(() => {
+              dragFrame = 0;
+              draw();
+            });
         };
         b.onpointerup = b.onpointercancel = (ev) => {
+          cancelAnimationFrame(dragFrame);
           if (moved) {
+            // Commit only after release. An interrupted gesture preserves redo.
+            const target = c.at,
+              positions = group.map((m) => m.clip.at);
+            c.at = at;
+            for (const m of group) m.clip.at = m.at;
+            if (ev.type === "pointercancel") {
+              refresh();
+              return;
+            }
+            checkpoint();
+            c.at = target;
+            group.forEach((m, i) => (m.clip.at = positions[i]));
             const lane = document
               .elementFromPoint(ev.clientX, ev.clientY)
               ?.closest(".lane[data-track]");
             if (lane && !group.length) c.track = +lane.dataset.track;
             compactFootage(c);
-          } else
+          } else if (ev.type !== "pointercancel")
             t = clamp(
               (e.clientX - box.getBoundingClientRect().left - 85) / zoom,
               c.at,
@@ -966,5 +990,6 @@ async function boot() {
     (localStorage.last && (await recoverLast(localStorage.last))) ||
       fresh(true),
   );
+  if (!batchFrame) await recoverQueue();
   if (first) await projects();
 }

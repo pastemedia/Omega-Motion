@@ -17,13 +17,23 @@ function queueBadge() {
     ? activeJob.held
       ? "Paused"
       : activeJob.state
-    : jobs.filter((j) => j.output).length + " ready";
+    : jobs.some((j) => j.state === "Interrupted")
+      ? "Retry exports"
+      : jobs.filter((j) => j.output).length + " ready";
   b.onclick = queuePanel;
 }
 function enqueue(settings) {
   if (!project.clips.length) return toast("Add clips first");
   if (jobs.length >= 5) return toast("Remove a job first");
-  jobs.push({ snapshot: structuredClone(project), settings, state: "Waiting" });
+  const job = {
+    id: uid(),
+    created: Date.now(),
+    snapshot: structuredClone(project),
+    settings,
+    state: "Waiting",
+  };
+  jobs.push(job);
+  rememberJob(job);
   advanceQueue();
   queuePanel();
 }
@@ -44,6 +54,7 @@ function advanceQueue() {
     if (activeJob !== job || job.attempt !== attempt) return;
     frame.remove();
     job.state = state;
+    if (state === "Ready" || state === "Cancelled") rememberJob(job, true);
     job.resume?.();
     job.resume = null;
     activeJob = null;
@@ -80,7 +91,7 @@ function advanceQueue() {
 function queuePanel() {
   modal(
     "Render queue",
-    '<p>Keep the app open. Save finished videos before closing. Jobs use the edit captured when added.</p><div class="row"><button id="background">Continue editing</button><button id="holdRender"></button></div><button id="holdQueue" class="wide"></button><div id="jobs"></div>',
+    '<p>Interrupted jobs can restart from the beginning using the queued edit and local originals. Retry lighter caps output at 540p, 30 fps and 3 Mbps. Save finished videos before closing.</p><div class="row"><button id="background">Continue editing</button><button id="holdRender"></button></div><button id="holdQueue" class="wide"></button><div id="jobs"></div>',
   );
   paintQueue();
 }
@@ -142,21 +153,93 @@ function paintQueue() {
         );
         paintQueue();
       });
-    if (job.state === "Cancelled" || job.state.startsWith("Failed"))
+    if (
+      job.state === "Interrupted" ||
+      job.state === "Cancelled" ||
+      job.state.startsWith("Failed")
+    ) {
       button("Retry", () => {
+        rememberJob(job);
         job.state = "Waiting";
         advanceQueue();
         paintQueue();
       });
+      if (
+        job.settings[0] > 540 ||
+        job.settings[1] > 30 ||
+        job.settings[2] > 3000000
+      )
+        button("Retry lighter", () => {
+          job.settings = job.settings.map((v, i) =>
+            Math.min(v, [540, 30, 3000000][i]),
+          );
+          rememberJob(job);
+          job.state = "Waiting";
+          advanceQueue();
+          paintQueue();
+        });
+    }
     if (job.output)
       button("Insert", () => insertRender(job).catch((e) => toast(e.message)));
     if (job.output)
       button("Save", () => download(job.output, job.snapshot.name + ".mp4"));
     button(job === activeJob ? "Cancel" : "Remove", () => {
       if (job === activeJob) job.cancel();
-      else jobs.splice(jobs.indexOf(job), 1);
+      else {
+        rememberJob(job, true);
+        jobs.splice(jobs.indexOf(job), 1);
+      }
       paintQueue();
     });
     el.append(row);
+  }
+}
+
+// Keep the render recipe separate from project saves and large output blobs.
+let queueDB;
+function queueStore() {
+  if (!queueDB) {
+    const open = indexedDB.open("omega-motion-queue", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("jobs");
+    queueDB = request(open);
+  }
+  return queueDB;
+}
+async function rememberJob(job, remove = false) {
+  try {
+    const database = await queueStore();
+    const table = database.transaction("jobs", "readwrite").objectStore("jobs");
+    const { id, snapshot, settings, created } = job;
+    if (remove) table.delete(id);
+    else table.put({ id, snapshot, settings, created }, id);
+    await new Promise((resolve, reject) => {
+      table.transaction.oncomplete = resolve;
+      table.transaction.onabort = reject;
+    });
+  } catch {
+    toast("Queue storage unavailable. Keep this window open.");
+  }
+}
+async function recoverQueue() {
+  try {
+    const database = await queueStore();
+    const saved = await request(
+      database.transaction("jobs").objectStore("jobs").getAll(),
+    );
+    for (const job of saved.sort((a, b) => a.created - b.created)) {
+      if (
+        !restorable(job.snapshot) ||
+        !Array.isArray(job.settings) ||
+        jobs.some((j) => j.id === job.id)
+      )
+        continue;
+      jobs.push({ ...job, state: "Interrupted" });
+    }
+    if (jobs.length) {
+      queueBadge();
+      toast("Saved exports available in Deliver → Queue");
+    }
+  } catch {
+    toast("Could not restore the render queue");
   }
 }

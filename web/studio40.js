@@ -4,6 +4,7 @@ const workflowGroups = [
     "Edit",
     "scissors",
     [
+      ["Trim", () => frameTrim()],
       ["Auto edit", () => autoEdit()],
       ["Connections", () => connections()],
       ["Transitions", () => transitionLibrary()],

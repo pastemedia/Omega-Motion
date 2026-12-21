@@ -253,3 +253,11 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **Colour → Film looks** previews six grades on the current frame. Adjust strength before applying.
 - **Offline export** checks encoder support before mixing sound. It tries hardware-preferred H.264, default H.264 and VP8 in order, and flags incomplete frame counts before packaging.
 - **Recovery** keeps the previous saved edit alongside rotating snapshots. If the latest project fails structural checks at startup, the newest usable copy opens with a new ID. Back up media and projects with Pack before upgrading.
+
+## 4.1 • Frame trimming and export recovery
+
+- **Edit → Trim** removes frames from either end at the selected timeline frame rate. Tap the one-frame or ten-frame controls or enter an exact count. The meter shows the remaining duration. Ripple shifts later clips in the same track and sequence. Turn it off to leave gaps. Magnetic footage always closes gaps.
+- **Media manager** can build missing proxies only for videos used on the timeline. Switch all available proxies on or off together. Batch changes refresh the viewer once. Export reads the original files.
+- **Deliver → Queue** restores interrupted and failed jobs after reopening on the same device and browser profile. Retry starts from the beginning using the saved edit and local media. Retry lighter caps output at 540p, 30 fps and 3 Mbps. Save completed videos before closing. Queue recovery depends on available local storage.
+- **Touch controls** have larger targets for the workspace, trimming, proxies and queue. Cancelling a clip drag restores its position and preserves redo history.
+- **Preview performance** limits clip drag redraws to one per display frame. Android, memory saver and background renders use smaller media thumbnails.

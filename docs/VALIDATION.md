@@ -172,3 +172,9 @@ Synthetic word timings exercise filler and repeat suggestions. The optional loca
 Run tests/run.sh with the existing Chromium and FFmpeg setup. tests/studio40.cjs checks the workspace, Deliver dialog, six looks and mix setting, title insertion, footage reordering and connection IDs after Pack, simulated encoder preferences and recovery from invalid clip data. With the Vosk English sample at /tmp/test.wav, the phone viewport also exercises local transcription, caption assembly, a shorter timeline and preservation of the source project. This run included the sample.
 
 These are Linux Chromium tests at desktop and phone viewport sizes. Windows installation, Android WebView behavior, GPU acceleration on target hardware and sustained long exports still need device testing.
+
+## 4.1 preview
+
+Run tests/run.sh. The new tests/studio41.cjs workflow uses a touch-enabled Chromium context at 390 × 844 for frame controls and checks trim timing with and without ripple. It checks magnetic attachment timing and redo preservation after a cancelled drag. A two-source project exercises selective proxy building and persistence of the original-media preference. The test reloads with a pending job and verifies a lighter 540p MP4 retry and removal from recovery storage.
+
+Linux Chromium emulation does not establish native Windows or Android performance. Test long renders, memory pressure and shutdown during encoding on target hardware before relying on the queue for production.
