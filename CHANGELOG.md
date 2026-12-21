@@ -362,3 +362,11 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - In the Studio inspector, **Animation presets** offers Push in, Float up, Swing and Pulse. Save your own motion from a clip with 2–2,000 keys within its duration. Applying a preset replaces transform keys in one undoable edit and scales their timing to the target clip.
 - **Keyframe editor** adds Anticipate, Overshoot and Back in and out. Drag either handle between −50% and 150% for the whole clip or a single interval. Opacity stays within 0–100% and scale stays positive.
 - Preset libraries stay on the device. Applied settings travel with the project. Use 5.4 or later for projects with the new title effects or extended interval curves.
+
+## 5.5 • Signal monitoring, colour matching and LUTs
+
+- Open **Colour studio → Signal** on a paused video. The monitor identifies PQ or HLG when the decoder reports it. For supported YUV frames it samples luma, plots a histogram and reports the peak and share at or above 90% of the decoded signal range. Disable proxies to check the original source.
+- **Preview and export remain 8-bit SDR.** The browser may tone-map a source before inspection. Signal percentages describe decoded samples and cannot establish display brightness in nits or certify HDR delivery.
+- Adjust the five master curve points while viewing red highlight and blue shadow warnings. Set the thresholds independently. The stripes appear only in the Colour studio preview.
+- **Match** adds Tonal RGB and Luma alongside Balanced RGB. Tonal RGB compares five percentiles per channel. Luma uses brightness percentiles to shape a shared master curve. Sample the centre 60% of both frames to exclude distracting edges. Restore returns to the previous draft.
+- **LUT browser** adds Amber dusk, Coastal teal and Silver print, search, project favourites and removal of unused imports. Set strength before clicking a thumbnail to apply it. Export .cube writes the selected strength into the RGB grid for reuse. WebGL 2 is required to render LUTs. The editor stores 8-bit grid values.

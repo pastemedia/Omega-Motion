@@ -519,45 +519,146 @@ function lutBrowser() {
   if (!c || !["video", "image"].includes(c.kind))
     throw Error("Select a video or image first");
   const asset = assets.get(c.asset);
+  if (!asset) return toast("Relink the source first");
+  pause();
   modal(
     "LUT browser",
-    '<p>Compare colour on the source thumbnail. Import standard 3D .cube files to keep them in this project.</p><input type="file" id="cubeFiles" multiple accept=".cube"><div class="grid" id="cubeGrid"></div>',
+    `<section id="lutDesk">
+  <p>Click a thumbnail to apply it at the selected strength. Imported 3D .cube files stay in the project.</p>
+  <input type="file" id="cubeFiles" multiple accept=".cube">
+  <div class="row"><input id="lutFind" type="search" aria-label="Search LUTs" placeholder="Search LUTs"><select id="lutFilter" aria-label="LUT collection"><option>All</option><option>Favourites</option><option>Built-in</option><option>Imported</option></select></div>
+  <div id="lutAmount"></div><div class="grid" id="cubeGrid"></div><p role="status" id="lutCount"></p></section>`,
   );
-  const source = new Image();
-  source.src = asset.thumb;
-  const grid = $("#cubeGrid");
-  async function paint() {
-    await source.decode();
-    if (!grid.isConnected) return;
-    grid.replaceChildren();
-    for (const id of ["", ...Object.keys(project.luts || {})]) {
-      const button = document.createElement("button"),
-        image = document.createElement("canvas");
-      image.width = 192;
-      image.height = 108;
-      const frame = id ? grade(source, { lut: id }, 192, 108) : source;
-      if (id && !gpu) {
-        toast("WebGL 2 required for LUTs");
+  const source = new Image(),
+    grid = $("#cubeGrid"),
+    find = $("#lutFind"),
+    filter = $("#lutFilter"),
+    builtins = filmCubes();
+  const strength = rhythmSlider(
+    $("#lutAmount"),
+    "lutStrength",
+    "Strength %",
+    0,
+    100,
+    1,
+    c.lutMix ?? 100,
+    () => paint(),
+  );
+  const favourites = () =>
+    Array.isArray(project.lutFavourites) ? project.lutFavourites : [];
+  let queued = false;
+  function paint() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      if (!grid.isConnected || !$("#modal").open || !source.naturalWidth)
         return;
+      grid.replaceChildren();
+      const cubes = { ...builtins, ...project.luts };
+      const ids = ["", ...Object.keys(cubes)].filter((id) => {
+        if (!id) return filter.value === "All" && !find.value;
+        if (filter.value === "Favourites" && !favourites().includes(id))
+          return false;
+        if (filter.value === "Imported" && Object.hasOwn(builtins, id))
+          return false;
+        if (filter.value === "Built-in" && !Object.hasOwn(builtins, id))
+          return false;
+        return String(cubes[id].name || "Imported LUT")
+          .toLowerCase()
+          .includes(find.value.trim().toLowerCase());
+      });
+      $("#lutCount").textContent = ids.length ? "" : "No matching LUTs";
+      for (const id of ids) {
+        const tile = document.createElement("section"),
+          button = document.createElement("button"),
+          image = document.createElement("canvas");
+        const cube = cubes[id],
+          title = id ? cube.name || "Imported LUT" : "Original";
+        image.width = 192;
+        image.height = 108;
+        const frame = id
+          ? grade(source, { lutMix: +strength.value }, 192, 108, cube)
+          : source;
+        if (id && !gpu) {
+          $("#lutCount").textContent = "WebGL 2 required for LUTs";
+          return;
+        }
+        image.getContext("2d").drawImage(frame, 0, 0, 192, 108);
+        button.append(image, document.createTextNode(title));
+        button.classList.toggle("active", (c.lut || "") === id);
+        button.onclick = () => {
+          edit(() => {
+            if (id) {
+              project.luts ??= {};
+              project.luts[id] = cube;
+              c.lut = id;
+              c.lutMix = +strength.value;
+            } else {
+              delete c.lut;
+              delete c.lutMix;
+            }
+          });
+          $("#modal").close();
+        };
+        tile.append(button);
+        if (id) {
+          const actions = document.createElement("div"),
+            star = document.createElement("button");
+          actions.className = "row";
+          const liked = favourites().includes(id);
+          star.textContent = liked ? "★ Favourite" : "☆ Favourite";
+          star.setAttribute("aria-pressed", String(liked));
+          star.setAttribute("aria-label", "Favourite " + title);
+          star.onclick = () => {
+            edit(
+              () =>
+                (project.lutFavourites = liked
+                  ? favourites().filter((k) => k !== id)
+                  : [...favourites(), id]),
+            );
+            paint();
+          };
+          const saveCube = document.createElement("button");
+          saveCube.textContent = "Export .cube";
+          saveCube.setAttribute(
+            "aria-label",
+            "Export " + title + " at selected strength",
+          );
+          saveCube.onclick = () =>
+            download(
+              new Blob([cubeText(cube, +strength.value)], {
+                type: "application/octet-stream",
+              }),
+              title.replace(/\.cube$/i, "") + "-" + strength.value + ".cube",
+            );
+          actions.append(star, saveCube);
+          if (!Object.hasOwn(builtins, id)) {
+            const remove = document.createElement("button");
+            remove.textContent = "Remove";
+            remove.disabled = project.clips.some((clip) => clip.lut === id);
+            remove.title = remove.disabled
+              ? "In use on timeline"
+              : "Remove unused LUT";
+            remove.onclick = () => {
+              edit(() => {
+                delete project.luts[id];
+                project.lutFavourites = favourites().filter((k) => k !== id);
+              });
+              paint();
+            };
+            actions.append(remove);
+          }
+          tile.append(actions);
+        }
+        grid.append(tile);
       }
-      image.getContext("2d").drawImage(frame, 0, 0, 192, 108);
-      button.append(
-        image,
-        document.createTextNode(
-          id ? project.luts[id].name || "Imported LUT" : "Original",
-        ),
-      );
-      button.classList.toggle("active", (c.lut || "") === id);
-      button.onclick = () => {
-        edit(() => {
-          if (id) c.lut = id;
-          else delete c.lut;
-        });
-        $("#modal").close();
-      };
-      grid.append(button);
-    }
+    });
   }
+  source.onload = paint;
+  source.onerror = () => toast("Thumbnail unavailable");
+  source.src = asset.thumb;
+  find.oninput = filter.onchange = paint;
   $("#cubeFiles").onchange = async (e) => {
     const files = [...e.target.files];
     try {
@@ -571,12 +672,15 @@ function lutBrowser() {
         project.luts ??= {};
         for (const cube of cubes) project.luts[uid()] = cube;
       });
-      await paint();
+      find.value = "";
+      filter.value = "Imported";
+      paint();
     } catch (err) {
       toast(err.message);
+    } finally {
+      e.target.value = "";
     }
   };
-  paint().catch((e) => toast(e.message));
 }
 function duckGain(track, time) {
   const d = project.duck;

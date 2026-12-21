@@ -2171,3 +2171,62 @@ body #inspector {
     position: static;
   }
 }
+#lutDesk #cubeFiles {
+  max-width: 100%;
+  margin-bottom: 12px;
+}
+#lutFind {
+  min-width: 0;
+  width: 0;
+  flex: 1;
+}
+#cubeGrid > section {
+  min-width: 0;
+}
+#modal #cubeGrid .row button {
+  padding: 6px;
+  font-size: 12px;
+}
+#cubeGrid .row {
+  gap: 3px;
+  margin-top: 4px;
+}
+#cubeGrid [aria-pressed="true"] {
+  color: var(--desk-accent);
+  background: var(--desk-raised);
+}
+#modal #cubeGrid canvas {
+  max-width: 100%;
+  margin-bottom: 5px;
+}
+#signalPanel h3 {
+  margin-block: 10px;
+}
+#signalPanel #sourceBins {
+  border-radius: 8px;
+}
+#signalPanel #sdrLevels {
+  font-variant-numeric: tabular-nums;
+  color: var(--desk-accent);
+}
+@media (max-width: 510px) {
+  #cubeGrid .row {
+    flex-wrap: wrap;
+  }
+}
+#signalPanel label {
+  margin-block: 7px;
+}
+#signalPanel p {
+  margin-block: 7px;
+}
+#signalPanel #sourceBins {
+  max-height: 78px;
+}
+#modal #cubeGrid .row button {
+  flex: 1;
+  min-width: 78px;
+}
+#cubeGrid .row {
+  flex-wrap: wrap;
+}

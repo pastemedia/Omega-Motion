@@ -157,6 +157,13 @@ function actions() {
       "animated headline kinetic typography word letter stagger preset",
     ],
     ["Audio ducking", duckPanel, "Audio", "music", "voice music"],
+    [
+      "Signal monitor",
+      () => colourStudio("Signal"),
+      "Design",
+      "sliders-horizontal",
+      "zebra HDR PQ HLG levels clipping shadows highlights",
+    ],
     ["LUT browser", lutBrowser, "Design", "image", "cube colour grade"],
     [
       "Media manager",

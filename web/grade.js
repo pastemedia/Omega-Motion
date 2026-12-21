@@ -34,6 +34,7 @@ function setupGPU() {
  uniform sampler2D image;
  uniform sampler3D lut;
  uniform float cube;
+ uniform float lutMix;
  uniform float key;
  uniform vec3 screenRGB;
  uniform vec3 matte;
@@ -71,7 +72,7 @@ function setupGPU() {
  p.g=min(p.g,max(p.r,p.b)+.1);
  }
  p=pow(max(vec3(0.),(p+lift)*gain),1./gamma);
- if(cube>1.)p=texture(lut,(clamp(p,0.,1.)*(cube-1.)+.5)/cube).rgb;
+ if(cube>1.)p=mix(p,texture(lut,(clamp(p,0.,1.)*(cube-1.)+.5)/cube).rgb,lutMix);
  color=vec4(p,pixel.a);
  }`,
   );
@@ -110,7 +111,7 @@ function setupGPU() {
   let last,
     textureWidth = 0,
     textureHeight = 0;
-  return (el, c, w, h) => {
+  return (el, c, w, h, previewCube) => {
     if (filterCanvas.width !== w || filterCanvas.height !== h) {
       filterCanvas.width = w;
       filterCanvas.height = h;
@@ -141,7 +142,8 @@ function setupGPU() {
         c[key] || (key === "lift" ? [0, 0, 0] : [1, 1, 1]),
       );
     gl.uniform1f(loc("key"), c.keyGreen || 0);
-    const cube = c.lut ? project.luts?.[c.lut] : null;
+    const cube = previewCube || (c.lut ? project.luts?.[c.lut] : null);
+    gl.uniform1f(loc("lutMix"), (c.lutMix ?? 100) / 100);
     if (cube && last !== cube) {
       gl.activeTexture(gl.TEXTURE1);
       gl.texImage3D(
@@ -164,14 +166,22 @@ function setupGPU() {
     return filterCanvas;
   };
 }
-function grade(el, c, w, h) {
-  if (!c.chroma && !c.lift && !c.gamma && !c.gain && !c.keyGreen && !c.lut)
+function grade(el, c, w, h, previewCube) {
+  if (
+    !previewCube &&
+    !c.chroma &&
+    !c.lift &&
+    !c.gamma &&
+    !c.gain &&
+    !c.keyGreen &&
+    !c.lut
+  )
     return el;
   if (gpu === undefined) {
     gpu = setupGPU();
     if (!gpu) toast("WebGL 2 unavailable. Advanced grading disabled.");
   }
-  return gpu ? gpu(el, c, w, h) : el;
+  return gpu ? gpu(el, c, w, h, previewCube) : el;
 }
 function gradeUI(c) {
   const panel = document.createElement("details");
@@ -218,7 +228,15 @@ function gradeUI(c) {
   reset.textContent = "Reset grade";
   reset.onclick = () =>
     edit(() => {
-      for (const k of ["lift", "gamma", "gain", "lut", "keyGreen", "chroma"])
+      for (const k of [
+        "lift",
+        "gamma",
+        "gain",
+        "lut",
+        "lutMix",
+        "keyGreen",
+        "chroma",
+      ])
         delete c[k];
     });
   panel.append(reset);
@@ -246,6 +264,7 @@ function loadLUT(text, name = "Imported LUT") {
   const cube = parseCube(text);
   edit(() => {
     project.luts ??= {};
+    delete c.lutMix;
     c.lut = uid();
     project.luts[c.lut] = { ...cube, name };
   });

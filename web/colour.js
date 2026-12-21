@@ -293,7 +293,9 @@ function colourStudio(initialTab = "Wheels") {
   pause();
   if (t < c.at || t >= c.at + c.len) seek(c.at + c.len * 0.5);
   let draft = structuredClone(c.colour || neutralColour()),
-    tab = ["Looks", "Lighting"].includes(initialTab) ? initialTab : "Wheels",
+    tab = ["Looks", "Lighting", "Signal"].includes(initialTab)
+      ? initialTab
+      : "Wheels",
     channel = 0;
   modal(
     "Colour studio",
@@ -316,6 +318,10 @@ function colourStudio(initialTab = "Wheels") {
   view.width = canvas.width;
   view.height = canvas.height;
   $("#clipTime").textContent = fmt(t);
+  const warnings = { mode: "Off", high: 95, low: 5 };
+  let refreshSource,
+    matchMode = "Balanced",
+    centreOnly = false;
   let queued = false;
   function update() {
     if (queued) return;
@@ -352,6 +358,7 @@ function colourStudio(initialTab = "Wheels") {
           }
           g.restore();
         }
+        if (tab === "Signal") markSignal(g, warnings);
       } finally {
         mattePreview = null;
         if (previous) c.colour = previous;
@@ -361,13 +368,17 @@ function colourStudio(initialTab = "Wheels") {
     });
   }
   const video = c.kind === "video" ? media(c)?.el : null;
-  video?.addEventListener("seeked", update);
-  video?.addEventListener("loadeddata", update);
+  function frameReady() {
+    update();
+    refreshSource?.();
+  }
+  video?.addEventListener("seeked", frameReady);
+  video?.addEventListener("loadeddata", frameReady);
   dialog.addEventListener(
     "close",
     () => {
-      video?.removeEventListener("seeked", update);
-      video?.removeEventListener("loadeddata", update);
+      video?.removeEventListener("seeked", frameReady);
+      video?.removeEventListener("loadeddata", frameReady);
     },
     { once: true },
   );
@@ -634,9 +645,15 @@ function colourStudio(initialTab = "Wheels") {
     fields.innerHTML = `
       <div id="stillSlot"></div>
       <div class="row"><button id="pinShot">Set reference</button><button id="forgetShot">Clear</button></div>
-      <p>Use similar framing. Titles and other visible layers count. Matching replaces the draft with editable RGB curves.</p>
+      <label>Method<select id="matchMethod"><option value="Balanced">Balanced RGB</option><option value="Tonal">Tonal RGB</option><option value="Luma">Luma · master curve</option></select></label>
+      <label>Sample centre 60%<input id="centreMatch" type="checkbox"></label>
+      <p>Use similar framing. Visible layers count. Matching replaces the draft with editable curves.</p>
       <div class="row"><button id="matchShot" class="primary grow">Match colours</button><button id="restoreShot">Restore</button></div>
       <div id="matchAmount"></div>`;
+    $("#matchMethod").value = matchMode;
+    $("#matchMethod").onchange = (e) => (matchMode = e.target.value);
+    $("#centreMatch").checked = centreOnly;
+    $("#centreMatch").onchange = (e) => (centreOnly = e.target.checked);
     if (shotReference) {
       const still = shotReference.still;
       still.setAttribute("aria-label", "Reference frame");
@@ -657,9 +674,15 @@ function colourStudio(initialTab = "Wheels") {
     };
     $("#matchShot").onclick = () => {
       priorGrade ??= structuredClone(draft);
-      const curves = matchCurves(gradedFrame(null), shotReference);
+      const curves = tonalMatch(
+        gradedFrame(null),
+        shotReference,
+        matchMode,
+        centreOnly,
+      );
       draft = neutralColour();
-      draft.curves.splice(1, 3, ...curves);
+      if (matchMode === "Luma") draft.curves[0] = curves[0];
+      else draft.curves.splice(1, 3, ...curves);
       mode.value = "Graded";
       show();
     };
@@ -686,7 +709,19 @@ function colourStudio(initialTab = "Wheels") {
       b.classList.toggle("active", tab === b.textContent);
       b.setAttribute("aria-pressed", tab === b.textContent);
     }
-    if (tab === "Lighting") lightingPanel(fields, draft, slider, show, update);
+    refreshSource = undefined;
+    if (tab === "Signal")
+      refreshSource = signalPanel(
+        fields,
+        draft,
+        slider,
+        update,
+        warnings,
+        video,
+        assets.get(c.asset)?.proxy,
+      );
+    else if (tab === "Lighting")
+      lightingPanel(fields, draft, slider, show, update);
     else if (tab === "Looks") {
       const strength = rhythmSlider(
         fields,
@@ -752,6 +787,7 @@ function colourStudio(initialTab = "Wheels") {
     "Mixer",
     "Looks",
     "Lighting",
+    "Signal",
   ]) {
     const b = document.createElement("button");
     b.className = "grow";

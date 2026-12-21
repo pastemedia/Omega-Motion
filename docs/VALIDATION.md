@@ -289,3 +289,9 @@ Chromium with a simulated microphone checks permission retry, live level updates
 Run `tests/studio54.cjs` with EDITOR_URL pointing to the served web directory. The Chromium workflow checks distinct paused frames for all four title effects, combining mark and emoji grouping, style reuse without overwriting text, and dialog widths at 390 pixels. It checks anticipation and overshoot numerically, applies a four-second motion preset to a one-second clip, undoes and redoes the change, reopens a Pack and verifies a 24-frame MP4 with FFprobe.
 
 The [sample project](Ridge54.omotion) uses four procedural scenes and four animated titles. It was reopened in the editor and exported as [960 × 540 H.264](Ridge54.mp4) at 24 fps. FFprobe reported 240 frames and 10 seconds. Tests used Linux Chromium. Font rendering, performance and touch interaction on physical Windows and Android devices remain unverified.
+
+## 5.5 preview
+
+Run `tests/studio55.cjs` with EDITOR_URL pointing to the served web directory. Chromium identified PQ and HLG on two limited-range 10-bit I420 frames containing equal numbers of black and white samples. Both measured a peak of 100% and 50% of samples at or above 90%. The test also imports two FFmpeg-generated VP9 Profile 2 files tagged BT.2020 with PQ or HLG transfer characteristics and checks the decoded signal panel. These synthetic clips test signalling and level calculations. Physical HDR playback and display calibration remain unverified.
+
+The workflow covers SDR threshold and master curve controls, centre sampling, luma and tonal RGB curves, reference restore, project favourites, library validation, LUT strength and .cube download. A white LUT at 50% on black decoded from the exported MP4 as RGB (128, 128, 128). The test checks dialog width at 390 pixels. Windows and Android device tests remain outstanding.

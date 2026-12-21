@@ -110,6 +110,7 @@ async function unpack(file) {
     !p.tracks.every((k) => typeof k === "string")
   )
     throw Error("Invalid project");
+  if (!validCubeLibrary(p)) throw Error("Invalid LUT library");
   if (p.mixScenes !== undefined && !validMixScenes(p.mixScenes))
     throw Error("Invalid mix scenes");
   if (p.collections !== undefined && !validBins(p.collections))
@@ -194,6 +195,11 @@ async function unpack(file) {
       (!Number.isFinite(c.flowFPS) || c.flowFPS < 1 || c.flowFPS > 240)
     )
       throw Error("Invalid interpolation rate");
+    if (
+      c.lutMix !== undefined &&
+      (!Number.isFinite(c.lutMix) || c.lutMix < 0 || c.lutMix > 100)
+    )
+      throw Error("Invalid LUT strength");
     if (c.soundShape !== undefined && !validSoundShape(c.soundShape))
       throw Error("Invalid equaliser settings");
     if (

@@ -1,11 +1,21 @@
-# Omega Motion 5.4.0-preview.1 • developer preview
+# Omega Motion 5.5.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v5.4.0-preview.1) · [Phone layout](docs/Touch52.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v5.5.0-preview.1) · [Phone layout](docs/Touch52.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Workspace44.png)
+
+## 5.5 • Signal monitoring, colour matching and LUTs
+
+- Open **Colour studio → Signal** on a paused video. The monitor identifies PQ or HLG when the decoder reports it. For supported YUV frames it samples luma, plots a histogram and reports the peak and share at or above 90% of the decoded signal range. Disable proxies to check the original source.
+- **Preview and export remain 8-bit SDR.** The browser may tone-map a source before inspection. Signal percentages describe decoded samples and cannot establish display brightness in nits or certify HDR delivery.
+- Adjust the five master curve points while viewing red highlight and blue shadow warnings. Set the thresholds independently. The stripes appear only in the Colour studio preview.
+- **Match** adds Tonal RGB and Luma alongside Balanced RGB. Tonal RGB compares five percentiles per channel. Luma uses brightness percentiles to shape a shared master curve. Sample the centre 60% of both frames to exclude distracting edges. Restore returns to the previous draft.
+- **LUT browser** adds Amber dusk, Coastal teal and Silver print, search, project favourites and removal of unused imports. Set strength before clicking a thumbnail to apply it. Export .cube writes the selected strength into the RGB grid for reuse. WebGL 2 is required to render LUTs. The editor stores 8-bit grid values.
+
+[HDR check](docs/HDR55.png) · [Exposure warnings](docs/Signal55.png) · [LUT browser](docs/LUT55.png) · [Phone layout](docs/LUTPhone55.png)
 
 ## 5.4 • Animated titles and motion presets
 
