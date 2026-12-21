@@ -233,3 +233,13 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **Audio spectrum** shows the master mix on a logarithmic frequency scale with a scrolling spectrogram. Play or scrub to a passage, then play to inspect its strongest frequency. The displayed level is an FFT bin estimate.
 - **Timeline** indexes snap points at the start of a drag or trim and looks up nearby edges by binary search. Linked clips share a single lookup of visible timeline elements.
 - **Storage and recovery** shows the browser storage estimate, project media and proxy sizes, and missing file counts for recovery copies. Restore into a new project or clear project proxies after confirmation. Recovery copies share local originals. Use Pack for independent backups.
+
+## 3.9 • Smart cuts, animation and mix controls
+
+- **Smart cuts** uses local speech recognition and audio levels to suggest pauses, repeated words and common English fillers. Listen to each candidate and check only the ranges to remove. If recognition is unavailable, only pauses are suggested. Applying a cut moves later clips on that track. Check captions and other tracks for sync.
+- **Motion tracker → Stabilize** supports horizontal, vertical or two-axis correction. Automatic crop estimates extra zoom from the largest correction, capped at 40%. Check the edges, especially on rotated footage or strong shakes.
+- **Animated polygon** lets you draw a layer mask, save the first shape, scrub to another time and drag vertices. Save each shape before scrubbing. Corresponding vertices interpolate between saved times. Start over clears the draft. Apply commits the result.
+- **Compressor and limiter** adds master threshold, ratio, knee, attack, release and make-up gain. The optional 20:1 limiter bounds sample peaks before loudness trim. Later gain changes or encoding can raise peaks. Check the final file.
+- **Compound clip** supports up to eight levels. Open a compound and use Nest to group its direct layers. Parent returns one level, the path returns to the main timeline and Unpack moves members up a level. The nested layers share timeline time and audio tracks.
+- **Graphics and export** checks WebGL 2, WebGPU API presence and H.264 and VP8 encoder configurations at 30 fps. Hardware preferred indicates support for the preference request. Default indicates support with no preference. Actual GPU use and sustained performance depend on the device.
+- **Creator tools** adds a Recent filter for the last eight tools, category colours, a wider desktop grid and larger phone controls. Press Down from search to move into results, use Up or Down to navigate, and press Enter to open a tool.

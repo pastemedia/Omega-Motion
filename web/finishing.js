@@ -75,11 +75,15 @@ function configureBus(node, name) {
 function syncMaster() {
   outputTrim.gain.value = 10 ** ((project.trimDb || 0) / 20);
   const name = project.mastering || "Off";
-  if (activeBus === name) return;
-  activeBus = name;
+  const identity = name === "Custom" ? project.dynamics : name;
+  if (activeBus === identity) return;
+  activeBus = identity;
   mix.disconnect();
   masteringBus.disconnect();
-  if (name === "Off") mix.connect(outputTrim);
+  if (name === "Custom" && validDynamics(project.dynamics)) {
+    mix.connect(masteringBus);
+    connectDynamics(ac, masteringBus, project.dynamics).connect(outputTrim);
+  } else if (name === "Off") mix.connect(outputTrim);
   else {
     configureBus(masteringBus, name);
     mix.connect(masteringBus).connect(outputTrim);

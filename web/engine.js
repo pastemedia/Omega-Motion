@@ -319,7 +319,7 @@ function draw(preparedPlan) {
       }
       if (c.mask === "Polygon" && c.polygon) {
         g.beginPath();
-        for (const [x, y] of c.polygon) g.lineTo(x * w, y * h);
+        for (const [x, y] of polygonAt(c, local)) g.lineTo(x * w, y * h);
         g.closePath();
         g.clip();
       }

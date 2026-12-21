@@ -31,14 +31,15 @@ function cutPairs() {
   for (const b of project.clips
     .filter((c) => visualClip(c) && !c.angleHidden)
     .sort((x, y) => x.at - y.at)) {
-    const a = last.get(b.track);
+    const lane = b.track + "/" + (b.sequence || "");
+    const a = last.get(lane);
     if (
       a &&
       Math.abs(a.at + a.len - b.at) < 0.0001 &&
       Math.min(a.len, b.len) >= 0.1
     )
       pairs.push({ a, b });
-    last.set(b.track, b);
+    last.set(lane, b);
   }
   return pairs;
 }

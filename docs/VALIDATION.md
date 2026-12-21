@@ -158,3 +158,11 @@ Run `bash tests/run.sh` in the Linux test environment. The motion pack test draw
 The recovery test creates a snapshot with a deliberately missing source, checks the warning, clears disposable proxies and restores a separate project with the original video. The snapping test queries 4,999 positions in a synthetic 5,000-clip timeline. This exercises the search logic without measuring interactive frame rates. The phone viewport test checks caption button widths and portrait settings at 390 × 844. Physical Windows and Android tests remain pending.
 
 The 1080p draw and readback benchmark reported 12.2 ms median and 110.8 ms at the 29th of 30 sorted samples while additional tests ran concurrently. An isolated rerun reported 10.9 ms and 11.8 ms respectively. These figures describe this Linux host only.
+
+## 3.9 preview
+
+Run `bash tests/run.sh` in the Linux test environment. The new `tests/finish39.cjs` exercises tool search with keyboard navigation, recent tools and encoder capability reporting. It creates two sequence levels, edits an animated triangle, verifies the interpolated midpoint, reopens a portable project with its dynamics settings and unpacks the child into its parent. Horizontal stabilisation increased scale and preserved the vertical position in a synthetic lock-point test.
+
+In Chromium the 440 Hz fixture peaked at 3,022 counts in 16-bit PCM without processing and 362 with the test compressor settings. Boosting the input to the limiter gave a sample peak of 8,230 counts at a −12 dBFS ceiling. This measures samples before final encoding and does not establish true peak compliance. The phone control layout was tested at 390 × 844.
+
+Synthetic word timings exercise filler and repeat suggestions. The optional local speech fixture produced five unchecked suggestions. Selecting one and applying it shortened the clip. Review suggestions manually since repetitions may be intentional. This Linux host reported the default encoder path. Physical Windows and Android validation, including hardware acceleration, remains pending.

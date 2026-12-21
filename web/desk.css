@@ -1109,3 +1109,149 @@ body #inspector {
   min-width: 0;
   padding: 8px 4px;
 }
+#modal:has(#maskDesk) {
+  width: min(790px, 96vw);
+}
+#maskPad {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  max-height: 45dvh;
+  max-width: 100%;
+  margin: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+#maskDesk .row,
+#dynPanel .row,
+#gpuRows .row {
+  flex-wrap: wrap;
+}
+#maskStops {
+  min-height: 40px;
+  display: flex;
+  gap: 6px;
+  overflow: auto;
+  margin: 12px 0;
+}
+#maskStops button {
+  font-variant-numeric: tabular-nums;
+}
+#gpuRows .row,
+#suggestions .row {
+  border-top: 1px solid #8884;
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+#suggestions {
+  max-height: 45dvh;
+  overflow: auto;
+}
+#suggestions label {
+  display: flex;
+  justify-content: start;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+#suggestions input,
+#stabilizer input[type="checkbox"],
+#dynPanel input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+#dynFields input,
+#maskDesk input {
+  min-width: 0;
+}
+#dynFields output {
+  min-width: 32px;
+  text-align: right;
+}
+#dynPanel .row {
+  margin-top: 16px;
+}
+#tools .sequencePath {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  #maskDesk button,
+  #dynPanel button,
+  #gpuRows .row,
+  #suggestions button {
+    min-height: 44px;
+  }
+  #suggestions .row {
+    flex-wrap: wrap;
+  }
+  #maskDesk label,
+  #dynFields label {
+    display: grid;
+    grid-template-columns: 115px minmax(70px, 1fr) 40px;
+    gap: 6px;
+  }
+  #maskDesk label {
+    grid-template-columns: auto minmax(70px, 1fr) auto;
+  }
+  #maskDesk input,
+  #dynFields input {
+    width: 100%;
+  }
+  #tools .sequencePath {
+    max-width: 115px;
+  }
+}
+#actions button[data-category] {
+  min-height: 52px;
+  gap: 10px;
+  border-radius: 12px;
+  line-height: 1.3;
+}
+#actions button[data-category] svg {
+  width: 20px;
+  height: 20px;
+}
+#actions button[data-category="Audio"] svg {
+  color: #22ad92;
+}
+#actions button[data-category="Design"] svg {
+  color: #ac85ec;
+}
+#actions button[data-category="Text"] svg {
+  color: #e79840;
+}
+#actions button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+@media (min-width: 800px) {
+  dialog:has(#toolSearch) {
+    width: min(760px, 92vw);
+  }
+  #actions.grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 460px) {
+  #actions button[data-category] {
+    min-height: 48px;
+  }
+  #actions {
+    max-height: 55dvh;
+  }
+}
+#suggestions label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#suggestions input[type="checkbox"] {
+  flex: 0 0 18px;
+}
+#suggestions .row > .grow {
+  min-width: 130px;
+  flex-basis: 55%;
+}

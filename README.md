@@ -1,11 +1,23 @@
-# Omega Motion 3.8.0-preview.1 • developer preview
+# Omega Motion 3.9.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.8.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v3.9.0-preview.1) · [Phone layout](docs/Phone.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Studio.png)
+
+## 3.9 • Smart cuts, animation and mix controls
+
+- **Smart cuts** uses local speech recognition and audio levels to suggest pauses, repeated words and common English fillers. Listen to each candidate and check only the ranges to remove. If recognition is unavailable, only pauses are suggested. Applying a cut moves later clips on that track. Check captions and other tracks for sync.
+- **Motion tracker → Stabilize** supports horizontal, vertical or two-axis correction. Automatic crop estimates extra zoom from the largest correction, capped at 40%. Check the edges, especially on rotated footage or strong shakes.
+- **Animated polygon** lets you draw a layer mask, save the first shape, scrub to another time and drag vertices. Save each shape before scrubbing. Corresponding vertices interpolate between saved times. Start over clears the draft. Apply commits the result.
+- **Compressor and limiter** adds master threshold, ratio, knee, attack, release and make-up gain. The optional 20:1 limiter bounds sample peaks before loudness trim. Later gain changes or encoding can raise peaks. Check the final file.
+- **Compound clip** supports up to eight levels. Open a compound and use Nest to group its direct layers. Parent returns one level, the path returns to the main timeline and Unpack moves members up a level. The nested layers share timeline time and audio tracks.
+- **Graphics and export** checks WebGL 2, WebGPU API presence and H.264 and VP8 encoder configurations at 30 fps. Hardware preferred indicates support for the preference request. Default indicates support with no preference. Actual GPU use and sustained performance depend on the device.
+- **Creator tools** adds a Recent filter for the last eight tools, category colours, a wider desktop grid and larger phone controls. Press Down from search to move into results, use Up or Down to navigate, and press Enter to open a tool.
+
+[Smart cuts](docs/SmartCuts.png) · [Animated polygon](docs/AnimatedMask.png) · [Mix controls](docs/DynamicsPhone.png) · [Diagnostics](docs/Graphics39.png) · [Creator tools](docs/Tools.png)
 
 ## 3.8 • Portrait edges, graphics and monitoring
 

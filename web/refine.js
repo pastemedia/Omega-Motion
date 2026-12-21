@@ -122,6 +122,10 @@ async function batchMatch() {
 }
 function stabilizerUI() {
   const box = $("#stabilizer");
+  box.insertAdjacentHTML(
+    "beforeend",
+    '<label>Correction<select id="steadyAxis"><option>Both axes</option><option>Horizontal</option><option>Vertical</option></select></label><label><input id="autoCrop" type="checkbox">Auto crop up to 40%</label>',
+  );
   rhythmSlider(box, "steadyAmount", "Strength (%)", 0, 100, 1, 85, () => {});
   rhythmSlider(
     box,
@@ -139,7 +143,9 @@ function stabilize(c, keys) {
   const lock = $("#steadyMode").value === "Lock point",
     radius = +$("#steadyRadius").value,
     amount = +$("#steadyAmount").value / 100,
-    zoom = 1 + $("#steadyZoom").value / 100;
+    axis = $("#steadyAxis").value;
+  let zoom = 1 + $("#steadyZoom").value / 100;
+  if ($("#autoCrop").checked) zoom = 1;
   c.keyframes = keys.map((key, i) => {
     let x = 0,
       y = 0,
@@ -156,13 +162,31 @@ function stabilize(c, keys) {
     }
     return {
       ...key,
-      x: c.x + ((lock ? keys[0].x : x / weight) - key.x) * amount * zoom,
-      y: c.y + ((lock ? keys[0].y : y / weight) - key.y) * amount * zoom,
+      x:
+        axis === "Vertical"
+          ? c.x
+          : c.x + ((lock ? keys[0].x : x / weight) - key.x) * amount * zoom,
+      y:
+        axis === "Horizontal"
+          ? c.y
+          : c.y + ((lock ? keys[0].y : y / weight) - key.y) * amount * zoom,
       scale: c.scale * zoom,
       angle: c.angle,
       opacity: c.opacity,
     };
   });
+  if ($("#autoCrop").checked) {
+    const delta = c.keyframes.reduce(
+      (n, k) => Math.max(n, Math.abs(k.x - c.x), Math.abs(k.y - c.y)),
+      0,
+    );
+    zoom = 1 / Math.max(1 / 1.4, 1 - delta / 50);
+    for (const k of c.keyframes) {
+      k.scale = c.scale * zoom;
+      k.x = c.x + (k.x - c.x) * zoom;
+      k.y = c.y + (k.y - c.y) * zoom;
+    }
+  }
   c.smooth = true;
 }
 function customProfiles(presets, fields, select) {

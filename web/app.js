@@ -242,9 +242,7 @@ function appendAsset(id) {
   edit(() => {
     if (insideSequence) {
       c.sequence = insideSequence;
-      c.sequenceName = project.clips.find(
-        (x) => x.sequence === insideSequence,
-      )?.sequenceName;
+      c.sequenceName = seqName(insideSequence);
     }
     project.clips.push(c);
     t = at;
@@ -400,9 +398,7 @@ function library() {
 function add(c) {
   if (insideSequence) {
     c.sequence = insideSequence;
-    c.sequenceName = project.clips.find(
-      (x) => x.sequence === insideSequence,
-    )?.sequenceName;
+    c.sequenceName = seqName(insideSequence);
   }
   edit(() => {
     project.clips.push(c);

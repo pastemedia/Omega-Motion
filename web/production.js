@@ -1,14 +1,59 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Keep member clips in the render plan. The parent timeline collapses each sequence.
 let insideSequence = null;
+function validSequences(p) {
+  const tree = p.sequenceTree;
+  if (tree === undefined) return true;
+  if (!tree || typeof tree !== "object" || Array.isArray(tree)) return false;
+  for (const [id, item] of Object.entries(tree)) {
+    if (!id || !item || typeof item.name !== "string" || item.name.length > 48)
+      return false;
+    let node = item,
+      depth = 1;
+    while (node.parent !== null) {
+      if (
+        typeof node.parent !== "string" ||
+        !Object.hasOwn(tree, node.parent) ||
+        ++depth > 8
+      )
+        return false;
+      node = tree[node.parent];
+      if (!node) return false;
+    }
+  }
+  return true;
+}
+function seqInfo(id) {
+  return id && Object.hasOwn(project.sequenceTree || {}, id)
+    ? project.sequenceTree[id]
+    : null;
+}
+function seqName(id) {
+  return (
+    seqInfo(id)?.name ||
+    project.clips.find((c) => c.sequence === id)?.sequenceName ||
+    "Sequence"
+  );
+}
+function pathFor(id) {
+  const path = [];
+  while (id && path.length < 8) {
+    path.unshift(id);
+    id = seqInfo(id)?.parent;
+  }
+  return path;
+}
 function compoundMenu() {
-  if (insideSequence) return leaveSequence();
+  if (pathFor(insideSequence).length >= 8)
+    return toast("Maximum nesting depth reached");
   modal(
     "Compound clip",
-    '<p>Choose two or more layers. They keep their timing and track positions. Open the compound to edit its timeline.</p><input class="wide" id="seqName" maxlength="48" placeholder="Sequence name"><div id="members"></div><button id="nest" class="wide primary">Create compound</button>',
+    '<p>Choose two or more layers on this timeline. Open the compound to edit its layers or create a nested sequence.</p><input class="wide" id="seqName" maxlength="48" placeholder="Sequence name"><div id="members"></div><button id="nest" class="wide primary">Create compound</button>',
   );
   const options = [];
-  for (const c of project.clips.filter((c) => !c.sequence)) {
+  for (const c of project.clips.filter(
+    (c) => (c.sequence || null) === insideSequence,
+  )) {
     const row = document.createElement("label"),
       check = document.createElement("input");
     check.type = "checkbox";
@@ -28,6 +73,15 @@ function compoundMenu() {
     edit(() => {
       project.magnetic = false;
       selected = null;
+      project.sequenceTree ??= {};
+      if (insideSequence && !seqInfo(insideSequence))
+        Object.defineProperty(project.sequenceTree, insideSequence, {
+          value: { name: seqName(insideSequence), parent: null },
+          enumerable: true,
+          configurable: true,
+          writable: true,
+        });
+      project.sequenceTree[id] = { name, parent: insideSequence };
       for (const c of members) {
         c.sequence = id;
         c.sequenceName = name;
@@ -37,37 +91,63 @@ function compoundMenu() {
 }
 function leaveSequence(unpack = false) {
   const id = insideSequence;
-  insideSequence = null;
+  insideSequence = seqInfo(id)?.parent || null;
   selected = null;
   if (unpack)
     edit(() => {
       for (const c of project.clips)
         if (c.sequence === id) {
-          delete c.sequence;
-          delete c.sequenceName;
+          if (insideSequence) {
+            c.sequence = insideSequence;
+            c.sequenceName = seqName(insideSequence);
+          } else {
+            delete c.sequence;
+            delete c.sequenceName;
+          }
         }
+      for (const item of Object.values(project.sequenceTree || {}))
+        if (item.parent === id) item.parent = insideSequence;
+      if (project.sequenceTree) delete project.sequenceTree[id];
     });
   else refresh();
 }
 function sequenceTools(btn) {
-  if (!project.clips.some((c) => c.sequence === insideSequence))
+  if (!insideSequence) return;
+  if (
+    !project.clips.some((c) => pathFor(c.sequence).includes(insideSequence))
+  ) {
     insideSequence = null;
-  if (insideSequence) {
-    btn(
-      "layers",
-      "Return to main timeline",
-      () => leaveSequence(),
-      "Main timeline",
-    );
-    btn("layers", "Unpack compound", () => leaveSequence(true), "Unpack");
+    return;
   }
+  const parent = seqInfo(insideSequence)?.parent;
+  btn(
+    "layers",
+    parent ? "Return to parent sequence" : "Return to main timeline",
+    () => leaveSequence(),
+    parent ? "Parent" : "Main timeline",
+  );
+  const crumb = btn("layers", "Open main timeline", () => {
+    insideSequence = null;
+    selected = null;
+    refresh();
+  });
+  crumb.textContent = pathFor(insideSequence).map(seqName).join(" › ");
+  crumb.className = "sequencePath";
+  btn("plus", "Nest layers", compoundMenu, "Nest");
+  btn("layers", "Unpack compound", () => leaveSequence(true), "Unpack");
 }
 function sequenceBlocks(box) {
-  if (insideSequence) return;
-  for (const id of new Set(
-    project.clips.filter((c) => c.sequence).map((c) => c.sequence),
-  )) {
-    const clips = project.clips.filter((c) => c.sequence === id);
+  const groups = new Map();
+  for (const clip of project.clips) {
+    if (!clip.sequence) continue;
+    const path = pathFor(clip.sequence);
+    if (insideSequence && !path.includes(insideSequence)) continue;
+    const child = path[insideSequence ? path.indexOf(insideSequence) + 1 : 0];
+    if (!child) continue;
+    if (!groups.has(child)) groups.set(child, []);
+    groups.get(child).push(clip);
+  }
+  for (const [id, clips] of groups) {
     const row = document.createElement("div");
     row.className = "lane compoundLane";
     row.innerHTML = "<b>Sequence</b>";
@@ -78,7 +158,7 @@ function sequenceBlocks(box) {
     b.className = "clip compound";
     b.style.left = 85 + zoom * at + "px";
     b.style.width = Math.max(16, len * zoom) + "px";
-    b.textContent = "▤ " + clips[0].sequenceName + " · " + clips.length;
+    b.textContent = "▤ " + seqName(id) + " · " + clips.length;
     b.title = "Open sequence or drag to move all layers";
     b.onpointerdown = (e) => {
       pause();
@@ -103,7 +183,7 @@ function sequenceBlocks(box) {
     b.onclick = () => {
       if (!b.isConnected) return;
       insideSequence = id;
-      selected = clips[0].id;
+      selected = clips.find((c) => c.sequence === id)?.id;
       t = at;
       refresh();
     };

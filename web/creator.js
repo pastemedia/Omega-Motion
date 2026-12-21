@@ -3,6 +3,34 @@ function actions() {
   pause();
   const buttons = [
     [
+      "Smart cuts",
+      smartCuts,
+      "Edit",
+      "scissors",
+      "speech filler repetitions pauses AI",
+    ],
+    [
+      "Animated polygon",
+      () => maskEditor(),
+      "Design",
+      "layers",
+      "mask keyframes",
+    ],
+    [
+      "Compressor and limiter",
+      dynamicsStudio,
+      "Audio",
+      "music",
+      "dynamics threshold ratio",
+    ],
+    [
+      "Graphics and export",
+      hardwareReport,
+      "Project",
+      "sliders-horizontal",
+      "GPU diagnostics WebGL acceleration codecs",
+    ],
+    [
       "Audio spectrum",
       spectrumStudio,
       "Audio",
@@ -216,6 +244,15 @@ function actions() {
     panel = $("#actions");
   for (const category of new Set(buttons.map((b) => b[2])))
     group.add(new Option(category, category));
+  let recent = [];
+  try {
+    const stored = JSON.parse(localStorage.recentTools || "[]");
+    if (Array.isArray(stored))
+      recent = stored
+        .filter((name) => buttons.some((b) => b[0] === name))
+        .slice(0, 8);
+  } catch {}
+  group.add(new Option("Recent", "Recent"));
   const artwork = {
     "Make montage": "film",
     "Find scenes": "layers",
@@ -240,8 +277,17 @@ function actions() {
   function results() {
     const query = search.value.trim().toLowerCase().split(/\s+/);
     panel.replaceChildren();
-    for (const [name, fn, category, glyph, keywords] of buttons) {
-      if (group.value !== "All" && category !== group.value) continue;
+    const choices =
+      group.value === "Recent"
+        ? recent.map((name) => buttons.find((b) => b[0] === name))
+        : buttons;
+    for (const [name, fn, category, glyph, keywords] of choices) {
+      if (
+        group.value !== "All" &&
+        group.value !== "Recent" &&
+        category !== group.value
+      )
+        continue;
       if (
         !query.every((word) =>
           (name + " " + keywords + " " + category).toLowerCase().includes(word),
@@ -252,7 +298,13 @@ function actions() {
       b.innerHTML = icon(artwork[name] || glyph);
       b.setAttribute("aria-label", name);
       b.append(name);
+      b.dataset.category = category;
       b.onclick = async () => {
+        try {
+          localStorage.recentTools = JSON.stringify(
+            [name, ...recent.filter((x) => x !== name)].slice(0, 8),
+          );
+        } catch {}
         $("#modal").close();
         try {
           await fn();
@@ -275,7 +327,18 @@ function actions() {
     panel.scrollTop = 0;
   }
   search.oninput = group.onchange = results;
+  panel.onkeydown = (e) => {
+    if (!["ArrowUp", "ArrowDown"].includes(e.key)) return;
+    e.preventDefault();
+    if (e.key === "ArrowUp")
+      (e.target.previousElementSibling || search).focus();
+    else e.target.nextElementSibling?.focus();
+  };
   search.onkeydown = (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      panel.firstChild?.focus();
+    }
     if (e.key === "Enter" && !e.isComposing && panel.childElementCount === 1) {
       e.preventDefault();
       panel.firstChild.click();

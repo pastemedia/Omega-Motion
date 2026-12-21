@@ -24,8 +24,12 @@ async function offlineSound(duration, solo, raw = false) {
   let bus = trim;
   if (project.mastering && project.mastering !== "Off") {
     bus = audio.createDynamicsCompressor();
-    configureBus(bus, project.mastering);
-    bus.connect(trim);
+    if (project.mastering === "Custom" && validDynamics(project.dynamics))
+      connectDynamics(audio, bus, project.dynamics).connect(trim);
+    else {
+      configureBus(bus, project.mastering);
+      bus.connect(trim);
+    }
   }
   for (const c of project.clips) {
     if (

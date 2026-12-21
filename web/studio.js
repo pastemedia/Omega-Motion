@@ -144,7 +144,14 @@ async function unpack(file) {
       throw Error("Invalid media");
     ids.set(m.id, uid());
   }
+  if (
+    (p.dynamics !== undefined || p.mastering === "Custom") &&
+    !validDynamics(p.dynamics)
+  )
+    throw Error("Invalid dynamics");
+  if (!validSequences(p)) throw Error("Invalid sequence hierarchy");
   for (const c of p.clips) {
+    if (!validMaskKeys(c)) throw Error("Invalid animated mask");
     if (
       !["scene", "text", "video", "audio", "image"].includes(c.kind) ||
       !(c.len > 0 && c.len < 86400 && c.at >= 0 && c.at < 86400) ||
@@ -362,11 +369,17 @@ function audioPanel(s) {
     '"></label><progress max="1" value="0" id="level"></progress><button id="lufs" class="wide">Loudness normalisation</button><h3>Channels</h3><div id="channels"></div><button id="normalize" class="wide">Normalize selected audio</button><button class="wide" id="beats">Detect beats</button><p>Adjust clip volume, bass, treble and pan in Studio.</p>';
   s.insertAdjacentHTML(
     "afterbegin",
-    '<label>Mastering<select id="mastering"><option>Off</option><option>Dialogue</option><option>Music</option><option>Limit</option></select></label>',
+    '<label>Mastering<select id="mastering"><option>Off</option><option>Dialogue</option><option>Music</option><option>Limit</option><option>Custom</option></select></label><button class="wide" id="dynamics">Compressor and limiter</button>',
   );
   $("#mastering").value = project.mastering || "Off";
-  $("#mastering").onchange = (e) =>
+  $("#dynamics").onclick = dynamicsStudio;
+  $("#mastering").onchange = (e) => {
+    if (e.target.value === "Custom" && !project.dynamics) {
+      e.target.value = project.mastering || "Off";
+      return dynamicsStudio();
+    }
     edit(() => (project.mastering = e.target.value));
+  };
   $("#master").oninput = (e) => {
     project.master = +e.target.value;
     mix.gain.value = project.master / 100;
