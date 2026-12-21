@@ -620,6 +620,7 @@ async function recogniseClip(pcm, length) {
   }
 }
 async function transcribe() {
+  let progress;
   pause();
   const c = current();
 
@@ -629,22 +630,15 @@ async function transcribe() {
       "Offline captions",
       "<p>Recognizing speech on this device…</p><progress></progress>",
     );
+    progress = $("#modal progress");
     const words = await recogniseClip(pcm, c.len);
-    const rows = [];
-    for (let i = 0; i < words.length; i += 7) {
-      const a = words.slice(i, i + 7);
-      rows.push([
-        c.at + a[0].start,
-        c.at + a.at(-1).end,
-        a.map((x) => x.word).join(" "),
-        a.map((x) => x.start - a[0].start),
-      ]);
-    }
+    if (!progress.isConnected || !$("#modal").open || current() !== c) return;
+    const rows = phraseRows(words, c.len, c.at);
     captions(rows);
   } catch (e) {
     toast(e.message || "Could not transcribe");
   } finally {
-    $("#modal").close();
+    if (progress?.isConnected) $("#modal").close();
   }
 }
 function exportMenu() {

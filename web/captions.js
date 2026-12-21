@@ -31,6 +31,9 @@ const captionPresets = {
   Stamp: { animation: "Stamp", accent: "#ffab76", plate: false, face: "Serif" },
   Signal: { animation: "Sweep", accent: "#b5ff64", plate: true, face: "Mono" },
   Drift: { animation: "Drift", accent: "#ffb5de", plate: false, face: "Sans" },
+  Focus: { animation: "Focus", accent: "#9dfaca", plate: true, face: "Sans" },
+  Flip: { animation: "Flip", accent: "#ffb892", plate: false, face: "Sans" },
+  Trail: { animation: "Trail", accent: "#7adfff", plate: true, face: "Sans" },
   Classic: { animation: "Still", accent: "#ffffff", plate: true, face: "Sans" },
 };
 const captionFaces = {
@@ -66,6 +69,9 @@ function validCaption(c) {
         "Stamp",
         "Sweep",
         "Drift",
+        "Focus",
+        "Flip",
+        "Trail",
       ].includes(s.animation) ||
       typeof s.plate !== "boolean" ||
       !/^#[0-9a-f]{6}$/i.test(s.accent))
@@ -150,6 +156,24 @@ function paintCaption(g, c, w, h, local) {
       g.save();
       g.translate(x + ((rtl ? -1 : 1) * word.width) / 2, y);
       const progress = clamp(elapsed / 0.22, 0, 1);
+      if (s.animation === "Focus") {
+        if (!hot) g.globalAlpha *= 0.44;
+        else g.translate(0, -px * 0.12 * Math.sin(progress * Math.PI));
+      }
+      if (s.animation === "Flip") {
+        if (word.index > index) g.globalAlpha = 0;
+        if (hot) {
+          g.scale(1, Math.sin((progress * Math.PI) / 2));
+          g.translate(0, px * 0.4 * (1 - progress));
+        }
+      }
+      if (s.animation === "Trail") {
+        const distance = index - word.index;
+        if (distance < 0) g.globalAlpha *= 0.25;
+        else if (distance > 0)
+          g.globalAlpha *= Math.max(0.32, 0.95 - distance * 0.19);
+        else g.translate((rtl ? 1 : -1) * px * 0.32 * (1 - progress) ** 2, 0);
+      }
       if (hot && s.animation === "Glow") {
         g.shadowColor = s.accent;
         g.shadowBlur = px * (0.18 + 0.32 * Math.sin(progress * Math.PI));
@@ -261,7 +285,7 @@ function captionStudio(createNew = false) {
  <canvas id="captionSample" width="800" height="238" aria-label="Caption animation preview"></canvas>
  <div class="row"><button id="motionToggle" aria-label="Play or pause preview"></button><input type="range" class="grow" id="previewTime" min="0" max="1000" aria-label="Preview time"></div>
  <div id="styleShelf"></div>
- <label>Animation<select id="animationMode"><option>Karaoke</option><option>Pop</option><option>Reveal</option><option>Rise</option><option>Still</option><option>Bounce</option><option>Underline</option><option>Cascade</option><option>Glow</option><option>Stamp</option><option>Sweep</option><option>Drift</option></select></label>
+ <label>Animation<select id="animationMode"><option>Karaoke</option><option>Pop</option><option>Reveal</option><option>Rise</option><option>Still</option><option>Bounce</option><option>Underline</option><option>Cascade</option><option>Glow</option><option>Stamp</option><option>Sweep</option><option>Drift</option><option>Focus</option><option>Flip</option><option>Trail</option></select></label>
  <label>Typeface<select id="captionFace"><option>Sans</option><option>Serif</option><option>Mono</option></select></label>
  <label>Size<input id="captionSize" type="range" min="2" max="12" step=".2"><output id="sizeValue"></output></label>
  <div class="row"><label>Text<input type="color" id="normalInk"></label><label>Accent<input type="color" id="activeInk"></label><label><input type="checkbox" id="backPlate">Box</label></div>

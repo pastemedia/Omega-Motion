@@ -136,7 +136,9 @@ function trackSubject(mode = "Title") {
     <div><p id="trackTip" aria-live="polite">Loading video…</p>
     <div class="row"><button id="reverseTrack">Track back</button><button id="runTrack" class="primary grow">Track forward</button><button id="resetTrack">Reset</button></div>
     <label>Guidance<select id="trackGuide"><option>Feature only</option><option>Face</option><option>Person</option></select></label><label>Search range<select id="searchRange"><option value="16">Standard</option><option value="32">Fast motion</option><option value="8">Fine detail</option></select></label>
-    <label>Follow with<select id="trackMode"><option>Title</option><option>Spotlight</option><option>Colour mask</option><option>Stabilize</option><option>Path only</option></select></label>
+    <label>Match check<select id="matchCheck"><option>Standard</option><option>Forward and back</option></select></label>
+ <label>Path smoothing<select id="trackSmooth"><option value="0">Off</option><option value="50">Gentle</option><option value="100">Strong</option></select></label>
+ <label>Follow with<select id="trackMode"><option>Title</option><option>Spotlight</option><option>Colour mask</option><option>Stabilize</option><option>Path only</option></select></label>
     <input id="trackText" aria-label="Tracked title" value="Tracked title" maxlength="200">
     <div id="stabilizer"><label>Method<select id="steadyMode"><option>Smooth motion</option><option>Lock point</option></select></label></div><p id="trackInfo"></p>
     <div class="row"><button id="cancelTrack">Cancel</button><button id="applyTrack" class="primary grow">Apply</button></div></div></div>`,
@@ -187,7 +189,7 @@ function trackSubject(mode = "Title") {
     range.disabled = busy || !points.length;
     $("#trackPrev").disabled = busy || !index;
     $("#trackNext").disabled = busy || index >= points.length - 1;
-    $("#trackGuide").disabled = busy;
+    $("#matchCheck").disabled = $("#trackGuide").disabled = busy;
     $("#resetTrack").disabled = busy;
     $("#reverseTrack").disabled = busy || !index || !points[index];
     run.disabled = !running && (busy || !points.length || index === steps);
@@ -377,6 +379,16 @@ function trackSubject(mode = "Title") {
           );
           if (wide.score > point.score) point = wide;
         }
+        if ($("#matchCheck").selectedIndex === 1)
+          point = verifyMatch(
+            pixels.data,
+            next.data,
+            w,
+            h,
+            points[index],
+            point,
+            +$("#searchRange").value === 8 ? 8 : 32,
+          );
         if (guide) {
           const revised = guide(point);
           if (revised !== point) corrections++;
@@ -402,6 +414,7 @@ function trackSubject(mode = "Title") {
   apply.onclick = () => {
     if (busy || points.length !== steps + 1) return;
     const choice = kind.value;
+    points = smoothTrack(points, +$("#trackSmooth").value);
     const keys = points.map((p, i) => titlePoint(c, local(i), p, v));
     const text = $("#trackText").value.trim() || "Tracked title";
     edit(() => {

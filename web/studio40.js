@@ -230,17 +230,14 @@ function assembleSpeech(c, ranges, subtitles) {
     part.keyframes.forEach((k) => (k.time -= start));
     result.clips.push(part);
     if (subtitles)
-      for (let i = 0; i < words.length; i += 6) {
-        const line = words.slice(i, i + 6),
-          first = line[0].start,
-          last = Math.min(end, line.at(-1).end);
+      for (const [first, last, text, times] of phraseRows(words, end, 0)) {
         if (last <= first) continue;
         result.clips.push({
           ...baseClip("text", at + first - start, 2, last - first),
-          text: line.map((w) => w.word).join(" "),
+          text,
           caption: true,
           subtitle: { ...captionPresets.Spotlight },
-          wordTimes: line.map((w) => w.start - first),
+          wordTimes: times,
           y: 34,
           font: 5,
           anchor: { id: part.id, offset: first - start },
@@ -262,7 +259,7 @@ async function autoEdit() {
   pause();
   modal(
     "Auto edit",
-    '<p id="speechInfo">Recognising speech on this device…</p><section id="speechSettings"></section><div id="speechShots"></div><label><input type="checkbox" checked id="autoSubs">Generate timed captions</label><p>Creates a separate project from this clip. Review the transcript and deselect unwanted passages.</p><button class="primary wide" disabled id="assemble">Create speech edit</button>',
+    '<p id="speechInfo">Recognising speech on this device…</p><section id="speechSettings"></section><section hidden id="speechPick"><label>Keywords<input id="pickWords" placeholder="Any word, optional"></label><label>Time limit (s)<input type="number" min="0" step="any" id="pickBudget" placeholder="No limit"></label><div class="row"><button id="pickBest" class="grow">Suggest passages</button><button id="pickAll">Select all</button></div><p id="pickInfo" role="status">Suggestions favour keyword matches and recognition confidence. Review before creating.</p></section><div id="speechShots"></div><label><input type="checkbox" checked id="autoSubs">Generate timed captions</label><p>Creates a separate project from this clip. Review the transcript and deselect unwanted passages.</p><button class="primary wide" disabled id="assemble">Create speech edit</button>',
   );
   const info = $("#speechInfo"),
     list = $("#speechShots"),
@@ -276,6 +273,9 @@ async function autoEdit() {
     if (!live()) return;
     if (!words.length)
       throw Error("No speech detected. Check the clip and speech language.");
+    $("#speechPick").hidden = false;
+    const audition = passagePlayer(pcm);
+    let suggested = false;
     const gap = rhythmSlider(
       $("#speechSettings"),
       "splitGap",
@@ -297,6 +297,7 @@ async function autoEdit() {
       render,
     );
     function render() {
+      audition.stop();
       const ranges = speechPlan(words, c.len, +gap.value, +pad.value);
       list.replaceChildren();
       for (const r of ranges) {
@@ -312,19 +313,47 @@ async function autoEdit() {
             fmt(r.start) + " · " + r.words.map((w) => w.word).join(" "),
           ),
         );
-        list.append(row);
+        const item = document.createElement("div");
+        item.className = "row";
+        row.className = "grow";
+        item.append(row, audition.control(r));
+        list.append(item);
       }
+      const note = $("#pickInfo");
+      function choose(all) {
+        const budget = $("#pickBudget");
+        if (
+          !all &&
+          (!budget.validity.valid ||
+            (budget.value !== "" && budget.valueAsNumber <= 0))
+        ) {
+          note.textContent = "Enter a positive duration or leave it blank";
+          return;
+        }
+        suggested = !all;
+        const chosen = all
+          ? new Set(ranges)
+          : suggestPassages(ranges, $("#pickWords").value, +budget.value);
+        for (const r of ranges) r.check.checked = chosen.has(r);
+        note.textContent = chosen.size
+          ? "Review the selected passages below. Manual changes can exceed the time limit."
+          : "No full passages fit. Try fewer keywords or more time.";
+        update();
+      }
+      $("#pickAll").onclick = () => choose(true);
+      $("#pickBest").onclick = () => choose(false);
       function update() {
         const selected = ranges.filter((r) => r.check.checked);
         apply.disabled = !selected.length;
         info.textContent =
           selected.length +
-          " passages · " +
+          (selected.length === 1 ? " passage · " : " passages · ") +
           fmt(selected.reduce((n, r) => n + r.end - r.start, 0)) +
           " of " +
           fmt(c.len);
         apply.onclick = async () => {
           if (!live() || !selected.length) return;
+          audition.stop();
           const next = assembleSpeech(c, selected, subs.checked);
           apply.disabled = true;
           try {
@@ -339,7 +368,8 @@ async function autoEdit() {
           }
         };
       }
-      update();
+      if (suggested) choose(false);
+      else update();
     }
     render();
   } catch (e) {

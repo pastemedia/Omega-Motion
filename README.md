@@ -1,11 +1,21 @@
-# Omega Motion 4.8.0-preview.1 • developer preview
+# Omega Motion 4.9.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.8.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.9.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Workspace44.png)
+
+## 4.9 • Speech editing, captions and subject tracking
+
+- **Edit → Auto edit** can suggest complete passages from the offline transcript. Enter keywords and an optional time limit in seconds. Suggestions favour more matching words and higher recognition confidence. Listen to individual passages and adjust the selection. Manual changes can exceed the limit. Create speech edit makes a separate project in source order.
+- **Automatic captions** use speech pauses, available punctuation, character count and elapsed time to group recognised words. Highlight timing follows the speech model. Review names and timing before delivery.
+- **Titles → Captions** adds Focus, Flip and Trail. Focus dims surrounding words, Flip reveals each word as it starts and Trail fades earlier words. Imported captions without word timings use estimated timing.
+- **Motion tracker** adds Forward and back to flag feature matches that fail a reverse check. Gentle and Strong smoothing reduce jitter when you apply the path. Manual keys and endpoints stay fixed. The extra check costs processing time.
+- **Portrait cutout → Match edges** uses nearby colours to refine uncertain mask pixels. Check the mask before applying, especially when clothing and the background have similar colours. The slider defaults to zero for existing projects.
+
+[Watch the caption preview](docs/Captions49.mp4) · [Speech selection](docs/Passages49.png) · [Caption studio](docs/Subtitles49.png) · [Tracking](docs/Tracking49.png)
 
 ## 4.8 • Creative effects and kinetic titles
 

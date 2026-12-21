@@ -307,10 +307,16 @@ function portrait(el, matte, maskOnly = false) {
   const g = temp.getContext("2d");
   g.drawImage(el, 0, 0, 256, 256);
   segmenter.segment(temp, (result) => {
-    const score = cleanMatte(
+    let score = cleanMatte(
       result.confidenceMasks[0].getAsFloat32Array(),
       matte?.cleanup,
     );
+    if (matte?.detail)
+      score = refinePortrait(
+        score,
+        g.getImageData(0, 0, 256, 256).data,
+        matte.detail,
+      );
     const pixels = g.createImageData(256, 256);
     for (let i = 0; i < score.length; i++)
       pixels.data[4 * i + 3] =

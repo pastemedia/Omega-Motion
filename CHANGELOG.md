@@ -315,3 +315,11 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **Titles → Kinetic type** creates a single-line title with a staggered word animation. Choose Word lift, Bounce, Fan out or Spotlight. Select a kinetic title to edit it. Short phrases work best.
 - **Presets** save the style, strength, timing and accent on this device. Type and effect presets are separate. Loading a preset preserves your words. Pack includes applied styles, so the project travels without the preset library.
 - **Live preview** lets you pause, scrub and compare with Original before applying. Titles use sample artwork. Effects animate on a scene or a still source frame before grading. Privacy-protected clips use sample artwork. Review playback on the timeline for the full composite.
+
+## 4.9 • Speech editing, captions and subject tracking
+
+- **Edit → Auto edit** can suggest complete passages from the offline transcript. Enter keywords and an optional time limit in seconds. Suggestions favour more matching words and higher recognition confidence. Listen to individual passages and adjust the selection. Manual changes can exceed the limit. Create speech edit makes a separate project in source order.
+- **Automatic captions** use speech pauses, available punctuation, character count and elapsed time to group recognised words. Highlight timing follows the speech model. Review names and timing before delivery.
+- **Titles → Captions** adds Focus, Flip and Trail. Focus dims surrounding words, Flip reveals each word as it starts and Trail fades earlier words. Imported captions without word timings use estimated timing.
+- **Motion tracker** adds Forward and back to flag feature matches that fail a reverse check. Gentle and Strong smoothing reduce jitter when you apply the path. Manual keys and endpoints stay fixed. The extra check costs processing time.
+- **Portrait cutout → Match edges** uses nearby colours to refine uncertain mask pixels. Check the mask before applying, especially when clothing and the background have similar colours. The slider defaults to zero for existing projects.

@@ -1788,3 +1788,25 @@ body #inspector {
     padding-inline: 10px;
   }
 }
+#speechPick input {
+  min-width: 0;
+  width: 58%;
+}
+#speechPick {
+  padding: 8px 12px;
+  background: #8598ae14;
+  border-radius: 12px;
+  margin: 8px 0;
+}
+#pickInfo {
+  margin: 8px 0;
+}
+#speechShots .row label {
+  min-width: 0;
+}
+#speechShots .row button {
+  flex-shrink: 0;
+}
+#tracker select {
+  max-width: 58%;
+}

@@ -10,6 +10,8 @@ function validMatte(m) {
       m.softness <= 90 &&
       (m.cleanup === undefined ||
         (Number.isFinite(m.cleanup) && m.cleanup >= 0 && m.cleanup <= 100)) &&
+      (m.detail === undefined ||
+        (Number.isFinite(m.detail) && m.detail >= 0 && m.detail <= 100)) &&
       (m.invert === undefined || typeof m.invert === "boolean"))
   );
 }
@@ -63,6 +65,16 @@ async function portraitStudio() {
     c.matte?.cleanup ?? 0,
     render,
   );
+  const detail = rhythmSlider(
+    controls,
+    "matteDetail",
+    "Match edges",
+    0,
+    100,
+    1,
+    c.matte?.detail ?? 0,
+    render,
+  );
   controls.insertAdjacentHTML(
     "beforeend",
     '<label><input type="checkbox" id="matteInvert">Keep background instead</label>',
@@ -74,6 +86,7 @@ async function portraitStudio() {
     edge: +edge.value,
     softness: +soft.value,
     cleanup: +clean.value,
+    detail: +detail.value,
     invert: invert.checked,
   });
   toggle.onclick = () => {
