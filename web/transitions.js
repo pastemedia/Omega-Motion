@@ -4,6 +4,7 @@ const cutStyles = {
   Push: ["Push left", "Push right", "Push up", "Push down"],
   Wipe: ["Sweep", "Diagonal", "Iris", "Diamond"],
   Cinema: ["Film burn", "Whip pan", "Letterbox", "Spin through"],
+  Optics: ["Light sweep", "Lens pulse", "Prism split", "Clock wipe"],
   Geometry: ["Blinds", "Shutters", "Split", "Checker"],
 };
 const cutEases = ["Linear", "Smooth", "Ease in", "Ease out"];
@@ -94,6 +95,8 @@ function paintJoin(g, a, b, style, p) {
   if (p <= 0 || p >= 1) return place(p <= 0 ? a : b);
   g.save();
   if (cutStyles.Cinema.includes(style)) cinemaJoin(g, a, b, style, p, w, h);
+  else if (cutStyles.Optics.includes(style))
+    opticalJoin(g, a, b, style, p, w, h);
   else if (style === "Dissolve" || style === "Zoom blend") {
     g.globalAlpha = 1 - p;
     place(a);

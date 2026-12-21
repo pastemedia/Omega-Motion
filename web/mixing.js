@@ -17,6 +17,7 @@ function mixing() {
     '<p>Track levels apply to playback and both export modes. Save individual stereo WAV stems with the current mix processing.</p><div id="buses"></div>',
   );
   mixerControls();
+  mixScenes();
   project.tracks.forEach((name, i) => {
     const row = document.createElement("div");
     row.className = "row";
@@ -79,6 +80,7 @@ function mixing() {
     row.append(label, display, button);
     $("#buses").append(row);
     trackStrip(row, i);
+    gainField(row, i, input);
   });
 }
 function numericKeys() {
@@ -86,6 +88,14 @@ function numericKeys() {
   if (!c?.keyframes.length)
     throw Error("Add a keyframe on the selected clip first");
   modal("Keyframe editor", '<div id="keyList"></div>');
+  $("#keyList").before(
+    Object.assign(document.createElement("button"), {
+      className: "wide",
+      id: "openGraph",
+      textContent: "Motion graph",
+      onclick: () => motionGraph(c),
+    }),
+  );
   curvePanel(c);
   for (const key of c.keyframes) {
     const group = document.createElement("details"),

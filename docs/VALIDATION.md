@@ -178,3 +178,9 @@ These are Linux Chromium tests at desktop and phone viewport sizes. Windows inst
 Run tests/run.sh. The new tests/studio41.cjs workflow uses a touch-enabled Chromium context at 390 × 844 for frame controls and checks trim timing with and without ripple. It checks magnetic attachment timing and redo preservation after a cancelled drag. A two-source project exercises selective proxy building and persistence of the original-media preference. The test reloads with a pending job and verifies a lighter 540p MP4 retry and removal from recovery storage.
 
 Linux Chromium emulation does not establish native Windows or Android performance. Test long renders, memory pressure and shutdown during encoding on target hardware before relying on the queue for production.
+
+## 4.2 preview
+
+Run tests/run.sh. tests/studio42.cjs checks dragging and numeric motion edits, dB conversion, A/B recall, transition and mixer project exchange, named workspace reload, isolated mask noise removal, inverted portrait coverage and saved mask settings. It checks the graph, workspace, mixer and mask dialogs for horizontal overflow at 360 × 760. tests/transitions.cjs checks 24 distinct previews and exercises each style in landscape, portrait and square formats.
+
+These tests use Linux Chromium. Check real touch input, graphics performance, audio output and installation on Windows and Android before production use.

@@ -110,6 +110,8 @@ async function unpack(file) {
     !p.tracks.every((k) => typeof k === "string")
   )
     throw Error("Invalid project");
+  if (p.mixScenes !== undefined && !validMixScenes(p.mixScenes))
+    throw Error("Invalid mix scenes");
   if (p.markers !== undefined && !validMarkers(p.markers))
     throw Error("Invalid timeline markers");
   if (p.graph && !validGraph(p.graph, p.tracks.length))

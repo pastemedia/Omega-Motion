@@ -1,11 +1,21 @@
-# Omega Motion 4.1.0-preview.1 • developer preview
+# Omega Motion 4.2.0-preview.1 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.1.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v4.2.0-preview.1) · [Phone layout](docs/WorkspacePhone40.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Workspace40.png)
+
+## 4.2 • Motion graphs, portrait masks and mix comparisons
+
+- **Keyframe editor → Motion graph** plots position, rotation, scale and opacity using playback easing. Select a property and drag a point to adjust its value and frame timing. Enter precise values with the numeric fields. Apply commits one undoable edit.
+- **Portrait cutout** adds Clean speckles to reduce isolated errors in the offline segmentation mask. Keep background instead reverses the mask. Check fine details in View mask before applying.
+- **Sound → Mixer** accepts track gain in decibels from −80 (silence) to +6.02. Store A and Store B capture master level, track levels, pan, mute and solo in the project. Recall either mix to compare. Effects remain shared.
+- **Transitions → Optics** adds Light sweep, Lens pulse, Prism split and Clock wipe. The library now contains 24 transitions.
+- **Workspace** lets you choose visible tool groups, the active group and whether shortcuts sit above or below the preview. Save these preferences with a named workspace on this device.
+
+[Motion graph](docs/Motion42.png) · [Phone](docs/GraphPhone42.png) · [Portrait mask](docs/Matte42.png) · [Mixer](docs/Mixer42.png) · [Optics](docs/Optics42.png) · [Workspace](docs/Layout42.png)
 
 ## 4.1 • Frame trimming and export recovery
 

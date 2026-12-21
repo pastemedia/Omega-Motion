@@ -261,3 +261,11 @@ Slow motion repeats available frames. Exported sound changes pitch with playback
 - **Deliver → Queue** restores interrupted and failed jobs after reopening on the same device and browser profile. Retry starts from the beginning using the saved edit and local media. Retry lighter caps output at 540p, 30 fps and 3 Mbps. Save completed videos before closing. Queue recovery depends on available local storage.
 - **Touch controls** have larger targets for the workspace, trimming, proxies and queue. Cancelling a clip drag restores its position and preserves redo history.
 - **Preview performance** limits clip drag redraws to one per display frame. Android, memory saver and background renders use smaller media thumbnails.
+
+## 4.2 • Motion graphs, portrait masks and mix comparisons
+
+- **Keyframe editor → Motion graph** plots position, rotation, scale and opacity using playback easing. Select a property and drag a point to adjust its value and frame timing. Enter precise values with the numeric fields. Apply commits one undoable edit.
+- **Portrait cutout** adds Clean speckles to reduce isolated errors in the offline segmentation mask. Keep background instead reverses the mask. Check fine details in View mask before applying.
+- **Sound → Mixer** accepts track gain in decibels from −80 (silence) to +6.02. Store A and Store B capture master level, track levels, pan, mute and solo in the project. Recall either mix to compare. Effects remain shared.
+- **Transitions → Optics** adds Light sweep, Lens pulse, Prism split and Clock wipe. The library now contains 24 transitions.
+- **Workspace** lets you choose visible tool groups, the active group and whether shortcuts sit above or below the preview. Save these preferences with a named workspace on this device.

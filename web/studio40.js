@@ -93,7 +93,9 @@ function workflowDock() {
     b.onclick = () => show(active === name ? "Closed" : name);
     modes.append(b);
   }
-  show(active);
+  dock.showGroup = show;
+  localStorage.workMode = active;
+  applyDock();
 }
 if (!batchFrame) window.addEventListener("DOMContentLoaded", workflowDock);
 

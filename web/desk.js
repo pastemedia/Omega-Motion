@@ -325,6 +325,7 @@ function deskLayouts() {
   <h3>My workspaces</h3><div class="row"><input id="deskName" class="grow" maxlength="32" placeholder="Layout name" aria-label="Layout name"><button id="saveDesk">Save</button></div>
   <div id="deskList"></div>`;
   $("#remember").before(box);
+  dockPreferences();
   const keys = document.createElement("button");
   keys.id = "shortcutMenu";
   keys.className = "wide";
@@ -362,6 +363,12 @@ function deskLayouts() {
         Object.assign(deskPrefs, d.prefs);
         applyDeskPrefs();
         localStorage.previewHeight = d.quality;
+        if (d.dock) {
+          localStorage.dockPlace = d.dock.place;
+          localStorage.dockGroups = d.dock.groups;
+          localStorage.workMode = d.dock.mode;
+          applyDock();
+        }
         applyLayout(d.name, d.dims);
         library();
         size();
@@ -394,6 +401,11 @@ function deskLayouts() {
       return toast("Choose a different layout name");
     data.push({
       name,
+      dock: {
+        place: $("#dockPlace").value,
+        mode: localStorage.workMode,
+        groups: localStorage.dockGroups || "null",
+      },
       prefs: { ...deskPrefs },
       quality: $("#quality").value,
       dims: ["left", "right", "height"].map((k) => localStorage[k] || null),

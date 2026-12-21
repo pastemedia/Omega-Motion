@@ -398,7 +398,7 @@ body #inspector {
 #deskLayouts .row {
   margin: 6px 0;
 }
-#deskLayouts input {
+#deskLayouts #deskName {
   width: 0;
 }
 #deskList button.grow {
@@ -1459,5 +1459,64 @@ body #inspector {
   }
   .lane .clip.selected .trimEdge {
     width: 20px;
+  }
+}
+
+#graphPad {
+  position: static;
+  max-width: 100%;
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  background: #111827;
+  border-radius: 12px;
+  cursor: crosshair;
+}
+#mixScenes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin: 12px 0;
+}
+#mixScenes button {
+  padding: 8px 2px;
+}
+#buses .gainDb {
+  width: 66px;
+  flex: none;
+  padding: 6px 3px;
+  font-variant-numeric: tabular-nums;
+}
+#buses label:has(.gainDb) {
+  flex: none;
+  gap: 3px;
+}
+#dockGroups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#dockGroups input,
+#matteInvert {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+#dockGroups label {
+  gap: 6px;
+}
+#workModes button[hidden] {
+  display: none;
+}
+#viewer > #workDock:last-child {
+  padding: 6px 0 0;
+}
+@media (max-width: 520px) {
+  #buses > .row:not(.channel) {
+    flex-wrap: wrap;
+  }
+  #buses > .row:not(.channel) > .grow {
+    flex-basis: 100%;
   }
 }

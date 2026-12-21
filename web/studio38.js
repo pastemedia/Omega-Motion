@@ -7,7 +7,10 @@ function validMatte(m) {
       Math.abs(m.edge) <= 25 &&
       Number.isFinite(m.softness) &&
       m.softness >= 1 &&
-      m.softness <= 90)
+      m.softness <= 90 &&
+      (m.cleanup === undefined ||
+        (Number.isFinite(m.cleanup) && m.cleanup >= 0 && m.cleanup <= 100)) &&
+      (m.invert === undefined || typeof m.invert === "boolean"))
   );
 }
 async function portraitStudio() {
@@ -50,7 +53,29 @@ async function portraitStudio() {
     c.matte?.softness ?? 45,
     render,
   );
-  const settings = () => ({ edge: +edge.value, softness: +soft.value });
+  const clean = rhythmSlider(
+    controls,
+    "matteCleanup",
+    "Clean speckles",
+    0,
+    100,
+    1,
+    c.matte?.cleanup ?? 0,
+    render,
+  );
+  controls.insertAdjacentHTML(
+    "beforeend",
+    '<label><input type="checkbox" id="matteInvert">Keep background instead</label>',
+  );
+  const invert = $("#matteInvert");
+  invert.checked = !!c.matte?.invert;
+  invert.onchange = render;
+  const settings = () => ({
+    edge: +edge.value,
+    softness: +soft.value,
+    cleanup: +clean.value,
+    invert: invert.checked,
+  });
   toggle.onclick = () => {
     mask = !mask;
     toggle.textContent = mask ? "View result" : "View mask";

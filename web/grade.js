@@ -307,11 +307,17 @@ function portrait(el, matte, maskOnly = false) {
   const g = temp.getContext("2d");
   g.drawImage(el, 0, 0, 256, 256);
   segmenter.segment(temp, (result) => {
-    const score = result.confidenceMasks[0].getAsFloat32Array();
+    const score = cleanMatte(
+      result.confidenceMasks[0].getAsFloat32Array(),
+      matte?.cleanup,
+    );
     const pixels = g.createImageData(256, 256);
     for (let i = 0; i < score.length; i++)
       pixels.data[4 * i + 3] =
-        255 * clamp((score[i] - threshold) / width, 0, 1);
+        255 *
+        (matte?.invert
+          ? 1 - clamp((score[i] - threshold) / width, 0, 1)
+          : clamp((score[i] - threshold) / width, 0, 1));
     g.putImageData(pixels, 0, 0);
   });
   const out = document.createElement("canvas");
