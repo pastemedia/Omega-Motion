@@ -176,7 +176,7 @@ async function voiceDesk() {
   pause();
   modal(
     "Voice cleanup",
-    '<p>Compare up to eight seconds from the playhead. Apply creates a mono track and mutes the source clip.</p><section id="cleanControls"></section><label><input type="checkbox" id="speechGate">Reduce sound between phrases</label><label><input type="checkbox" id="voiceLow" checked>Filter rumble below 80 Hz</label><progress id="voiceProgress" max="1"></progress><p id="voiceNote" role="status"></p><div class="row" id="audition"><button id="listenDry">Original</button><button id="listenWet">Cleaned</button><button id="stopVoice">Stop</button></div><button id="commitVoice" class="primary wide">Apply cleanup</button>',
+    '<p>Compare up to eight seconds from the playhead. Apply creates a mono track and mutes the source clip.</p><section id="cleanControls"></section><label><input type="checkbox" id="speechGate">Reduce sound between phrases</label><label><input type="checkbox" id="voiceLow" checked>Filter rumble below 80 Hz</label><progress id="voiceProgress" max="1" aria-label="Voice cleanup progress"></progress><p id="voiceNote" role="status"></p><div class="row" id="audition"><button id="listenDry">Original</button><button id="listenWet">Cleaned</button><button id="stopVoice">Stop</button></div><button id="commitVoice" class="primary wide">Apply cleanup</button>',
   );
   const note = $("#voiceNote"),
     progress = $("#voiceProgress"),
@@ -216,14 +216,10 @@ async function voiceDesk() {
     note.textContent = "Stopped";
     progress.value = 0;
   };
-  $("#modal").addEventListener(
-    "close",
-    () => {
-      stop();
-      cache = null;
-    },
-    { once: true },
-  );
+  onModalClose(() => {
+    stop();
+    cache = null;
+  });
   async function run(mode) {
     stop();
     const token = serial;

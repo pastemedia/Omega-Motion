@@ -5,12 +5,10 @@ function wheels(c, panel) {
   for (const [i, k] of ["lift", "gamma", "gain"].entries()) {
     const wheel = document.createElement("button");
     wheel.title = k + " · double-click to reset";
+    wheel.setAttribute("aria-label", k + " colour wheel");
     wheel.className = "wheel";
     wheel.innerHTML = "<i></i>";
-    const move = (e) => {
-      const rect = wheel.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 2 - 1,
-        y = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    const apply = (x, y) => {
       const r = Math.min(1, Math.hypot(x, y)),
         angle = Math.atan2(y, x);
       c[k] = [0, 1, 2].map(
@@ -30,17 +28,59 @@ function wheels(c, panel) {
         "px)";
       draw();
     };
+    const move = (e) => {
+      const rect = wheel.getBoundingClientRect();
+      apply(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        ((e.clientY - rect.top) / rect.height) * 2 - 1,
+      );
+    };
+    let wx = 0,
+      wy = 0,
+      dragging = false,
+      savedOnce = false;
     wheel.onpointerdown = (e) => {
-      checkpoint();
+      dragging = true;
+      savedOnce = false;
       wheel.setPointerCapture(e.pointerId);
-      move(e);
-      wheel.onpointermove = move;
+      wheel.onpointermove = (ev) => {
+        if (!dragging) return;
+        if (!savedOnce) {
+          checkpoint();
+          savedOnce = true;
+        }
+        move(ev);
+      };
     };
     wheel.onpointerup = wheel.onpointercancel = () => {
+      dragging = false;
       wheel.onpointermove = null;
-      save();
+      if (savedOnce) save();
     };
-    wheel.ondblclick = () => edit(() => delete c[k]);
+    wheel.onkeydown = (e) => {
+      const step = e.shiftKey ? 0.01 : 0.05;
+      if (["Backspace", "Delete", "Digit0"].includes(e.code)) {
+        e.preventDefault();
+        wx = wy = 0;
+        edit(() => delete c[k]);
+        wheel.firstChild.style.transform = "";
+        return;
+      }
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.code))
+        return;
+      e.preventDefault();
+      if (e.code === "ArrowLeft") wx = clamp(wx - step, -1, 1);
+      if (e.code === "ArrowRight") wx = clamp(wx + step, -1, 1);
+      if (e.code === "ArrowUp") wy = clamp(wy - step, -1, 1);
+      if (e.code === "ArrowDown") wy = clamp(wy + step, -1, 1);
+      checkpoint();
+      apply(wx, wy);
+      scheduleSave();
+    };
+    wheel.ondblclick = () => {
+      wx = wy = 0;
+      edit(() => delete c[k]);
+    };
     group.append(wheel);
   }
   panel.querySelector("summary").after(group);
@@ -236,9 +276,13 @@ function validGraph(graph, count) {
 function nodeStudio() {
   pause();
   const graph = structuredClone(project.graph || []);
+  const hasAdj = project.clips.some((c) => c.adjustment);
   modal(
     "Layer compositor",
-    '<p>Connect two tracks or earlier nodes. The last node is the picture output. Audio tracks are mixed independently.</p><canvas class="compositeView" id="graphView" aria-label="Graph preview"></canvas><p>Matte modes use the second input to reveal the first.</p><div id="graph"></div><div class="row"><button id="more">Add blend</button><button id="less">Remove last</button><button class="primary" id="connect">Apply</button></div>',
+    (hasAdj
+      ? '<p class="warnText">Enabling a layer graph disables adjustment layers until the graph is cleared.</p>'
+      : "") +
+      '<p>Connect two tracks or earlier nodes. The last node is the picture output. Audio tracks are mixed independently.</p><canvas class="compositeView" id="graphView" aria-label="Graph preview"></canvas><p>Matte modes use the second input to reveal the first.</p><div id="graph"></div><div class="row"><button id="more">Add blend</button><button id="less">Remove last</button><button class="primary" id="connect">Apply</button></div>',
   );
   restoreComposite();
   const preview = () => compositePreview($("#graphView"), { graph });
@@ -330,11 +374,17 @@ function pluginImport(p) {
   for (const item of p.effects)
     if (!validateChain(item.nodes) || typeof item.name !== "string")
       throw Error("Invalid effect");
-  const list = JSON.parse(localStorage.effectPacks || "[]");
-  localStorage.effectPacks = JSON.stringify([
-    ...list.filter((x) => x.name !== p.name),
-    p,
-  ]);
+  let list = [];
+  try {
+    const parsed = JSON.parse(localStorage.effectPacks || "[]");
+    if (Array.isArray(parsed)) list = parsed;
+  } catch {}
+  try {
+    localStorage.effectPacks = JSON.stringify([
+      ...list.filter((x) => x.name !== p.name),
+      p,
+    ]);
+  } catch {}
   toast("Installed " + p.name);
 }
 function pluginMenu() {
@@ -342,7 +392,12 @@ function pluginMenu() {
     "Extensions",
     '<p>Import a Motion plug-in JSON file through Media. Select a clip, then choose an effect here.</p><div id="plugins"></div>',
   );
-  for (const pack of JSON.parse(localStorage.effectPacks || "[]")) {
+  let packs = [];
+  try {
+    const parsed = JSON.parse(localStorage.effectPacks || "[]");
+    if (Array.isArray(parsed)) packs = parsed;
+  } catch {}
+  for (const pack of packs) {
     const caption = document.createElement("h3");
     caption.textContent = pack.name + " · " + pack.license;
     $("#plugins").append(caption);

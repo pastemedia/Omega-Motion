@@ -20,8 +20,8 @@
       aria-label="Open background renders"
     ></button>
     <header>
-      <img alt="" src="mark.png" width="34" /><b>Omega Motion</b
-      ><button id="projects" data-icon="folders">Projects</button>
+      <img alt="" src="mark.png" width="34" /><h1 class="brand">Omega Motion</h1
+      ><button id="projects" aria-label="Projects" data-icon="folders">Projects</button>
       <input id="name" aria-label="Project name" maxlength="60" /><span
         id="saved"
       ></span>
@@ -51,7 +51,7 @@
     </header>
     <main>
       <aside id="library">
-        <nav id="tabs"></nav>
+        <nav id="tabs" role="tablist" aria-label="Library sections"></nav>
         <div id="shelf"></div>
       </aside>
       <section id="viewer">

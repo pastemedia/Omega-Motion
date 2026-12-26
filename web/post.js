@@ -446,7 +446,7 @@ function languageStudio() {
   if (!clips.length) throw Error("Add captions or import SRT first");
   modal(
     "Subtitle languages",
-    '<p>Enter translations alongside the active captions. All languages share the same cue timing. Apply a language to display it and export it with SRT.</p><div class="row"><select id="language"></select><input id="languageTag" class="grow" maxlength="35" placeholder="Language code, e.g. hi"><button id="createLanguage">Add</button></div><p id="cueStatus"></p><div id="cueRows"></div><button id="applyLanguage" class="wide primary">Use this language</button>',
+    '<p>Enter translations alongside the active captions. All languages share the same cue timing. Apply a language to display it and export it with SRT.</p><div class="row"><select id="language" aria-label="Subtitle language"></select><input id="languageTag" class="grow" maxlength="35" aria-label="New language code" placeholder="Language code, e.g. hi"><button id="createLanguage">Add</button></div><p id="cueStatus"></p><div id="cueRows"></div><button id="applyLanguage" class="wide primary">Use this language</button>',
   );
   const select = $("#language"),
     rows = $("#cueRows"),
@@ -598,9 +598,16 @@ function keyboardPresets() {
     const back = document.createElement("button");
     back.textContent = "Restore previous bindings";
     back.onclick = () => {
-      bindings = JSON.parse(localStorage.motionPreviousKeys);
-      localStorage.motionKeys = JSON.stringify(bindings);
-      localStorage.removeItem("motionPreviousKeys");
+      try {
+        const prev = JSON.parse(localStorage.motionPreviousKeys || "{}");
+        if (prev && typeof prev === "object") bindings = prev;
+        localStorage.motionKeys = JSON.stringify(bindings);
+        localStorage.removeItem("motionPreviousKeys");
+      } catch {
+        try {
+          localStorage.removeItem("motionPreviousKeys");
+        } catch {}
+      }
       shortcutMenu();
     };
     $("#resetKeys").before(back);

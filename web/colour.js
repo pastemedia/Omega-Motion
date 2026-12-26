@@ -374,14 +374,10 @@ function colourStudio(initialTab = "Wheels") {
   }
   video?.addEventListener("seeked", frameReady);
   video?.addEventListener("loadeddata", frameReady);
-  dialog.addEventListener(
-    "close",
-    () => {
-      video?.removeEventListener("seeked", frameReady);
-      video?.removeEventListener("loadeddata", frameReady);
-    },
-    { once: true },
-  );
+  onModalClose(() => {
+    video?.removeEventListener("seeked", frameReady);
+    video?.removeEventListener("loadeddata", frameReady);
+  });
   mode.onchange = wipe.oninput = update;
   function slider(parent, name, min, max, step, value, change) {
     const label = document.createElement("label"),

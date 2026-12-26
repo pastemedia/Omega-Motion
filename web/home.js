@@ -100,18 +100,70 @@ function dashboard(list) {
     const paint = () => {
       star.textContent = p.star ? "★" : "☆";
       star.setAttribute("aria-pressed", String(!!p.star));
+      star.setAttribute(
+        "aria-label",
+        (p.star ? "Remove favourite: " : "Favourite: ") + p.name,
+      );
     };
     star.onclick = () => {
       p.star = !p.star;
       if (project.id === p.id) {
         project.star = p.star;
         save();
-      } else store("projects", true).put(p, p.id);
+      } else {
+        try {
+          const req = store("projects", true).put(p, p.id);
+          req.onerror = () => toast("Could not update favourite");
+        } catch {
+          toast("Could not update favourite");
+        }
+      }
       paint();
       filter();
     };
     paint();
-    card.append(open, star);
+    const del = document.createElement("button");
+    del.className = "delProject";
+    del.title = "Delete project";
+    del.setAttribute("aria-label", "Delete " + p.name);
+    del.innerHTML = icon("trash-2");
+    let armed = false;
+    del.onclick = async () => {
+      if (!armed) {
+        armed = true;
+        del.classList.add("danger");
+        del.textContent = "Confirm";
+        return;
+      }
+      del.disabled = true;
+      try {
+        await request(store("projects", true).delete(p.id));
+        if (!p.id.startsWith("backup-")) {
+          const range = IDBKeyRange.bound(
+            "backup-" + p.id + "-",
+            "backup-" + p.id + "-\uffff",
+          );
+          await request(store("projects", true).delete(range));
+        }
+        const idx = list.indexOf(p);
+        if (idx >= 0) list.splice(idx, 1);
+        card.remove();
+        if (project.id === p.id) {
+          const next =
+            list.find((item) => !item.id.startsWith("backup-")) || fresh();
+          await activate(next);
+        }
+        filter();
+        toast("Project deleted");
+      } catch {
+        del.disabled = false;
+        armed = false;
+        del.classList.remove("danger");
+        del.innerHTML = icon("trash-2");
+        toast("Could not delete project");
+      }
+    };
+    card.append(open, star, del);
     $("#recent").append(card);
   }
   $("#find").oninput = $("#view").onchange = filter;
@@ -152,29 +204,31 @@ const layouts = {
   Monitor: [220, 235, "24%"],
 };
 function applyLayout(name, custom) {
+  let savedCustom = null;
+  try {
+    savedCustom = JSON.parse(localStorage.customLayout || "null");
+  } catch {}
   const dims =
-    custom ??
-    (name === "Custom"
-      ? JSON.parse(localStorage.customLayout || "null")
-      : layouts[name]);
+    custom ?? (name === "Custom" ? savedCustom : layouts[name]);
   if (!dims) return toast("Save a custom layout first");
   for (const button of all(".floating .undock")) button.click();
   ["left", "right", "height"].forEach((k, i) => {
     const value = typeof dims[i] === "number" ? dims[i] + "px" : dims[i];
-    if (value) {
-      localStorage[k] = value;
-      root.style.setProperty("--" + k, value);
-    } else {
-      localStorage.removeItem(k);
-      root.style.removeProperty("--" + k);
-    }
+    try {
+      if (value) localStorage[k] = value;
+      else localStorage.removeItem(k);
+    } catch {}
+    if (value) root.style.setProperty("--" + k, value);
+    else root.style.removeProperty("--" + k);
   });
   lanes();
 }
 function layoutMenu() {
   modal(
     "Workspace",
-    '<div id="layoutOptions" class="grid"></div><hr><label>Preview quality<select id="quality"><option value="auto">Adaptive · 270–540p</option><option value="540">Standard · 540p</option><option value="270">Low memory · 270p</option></select></label><button id="remember" class="wide">Save panel sizes as Custom</button><button class="wide" id="immersive">Full-screen editor</button><button class="wide" id="cover">Set current frame as project cover</button><button class="wide" id="rename">Rename project</button>',
+    '<div id="layoutOptions" class="grid"></div><hr><label>Preview quality<select id="quality"><option value="auto">Adaptive · 270–540p</option><option value="540">Standard · 540p</option><option value="270">Low memory · 270p</option></select></label><button id="remember" class="wide">Save panel sizes as Custom</button><button class="wide" id="immersive">Full-screen editor</button><button class="wide" id="cover">' +
+      (project.pinned ? "Unpin project cover" : "Pin current frame as cover") +
+      '</button><button class="wide" id="rename">Rename project</button>',
   );
   for (const name of [...Object.keys(layouts), "Custom"]) {
     const b = document.createElement("button");
@@ -189,15 +243,19 @@ function layoutMenu() {
     ? localStorage.previewHeight
     : "540";
   $("#quality").onchange = (e) => {
-    localStorage.previewHeight = e.target.value;
+    try {
+      localStorage.previewHeight = e.target.value;
+    } catch {}
     size();
     draw();
   };
   deskLayouts();
   $("#remember").onclick = () => {
-    localStorage.customLayout = JSON.stringify(
-      ["left", "right", "height"].map((k) => localStorage[k] || null),
-    );
+    try {
+      localStorage.customLayout = JSON.stringify(
+        ["left", "right", "height"].map((k) => localStorage[k] || null),
+      );
+    } catch {}
     $("#modal").close();
     toast("Custom sizes saved");
   };
@@ -211,22 +269,25 @@ function layoutMenu() {
     else toast("Full screen unavailable");
   };
   $("#cover").onclick = () => {
-    project.cover = captureCover();
-    project.pinned = true;
-    save();
+    const pin = !project.pinned;
+    edit(() => {
+      if (pin) {
+        project.cover = captureCover();
+        project.pinned = true;
+      } else delete project.pinned;
+    });
     $("#modal").close();
-    toast("Cover saved");
+    toast(pin ? "Cover pinned" : "Cover unpinned");
   };
   $("#rename").onclick = () => {
     modal(
       "Rename project",
-      '<input class="wide" id="renameText" maxlength="60"><button class="primary wide" id="renameSave">Save</button>',
+      '<input class="wide" id="renameText" aria-label="Project name" maxlength="60"><button class="primary wide" id="renameSave">Save</button>',
     );
     $("#renameText").value = project.name;
     $("#renameSave").onclick = () => {
-      project.name = $("#renameText").value.trim() || project.name;
-      $("#name").value = project.name;
-      save();
+      const next = $("#renameText").value.trim() || project.name;
+      if (next !== project.name) edit(() => (project.name = next));
       $("#modal").close();
     };
   };

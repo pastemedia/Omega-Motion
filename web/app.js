@@ -14,8 +14,17 @@ function store(name, write = false) {
     .transaction(name, write ? "readwrite" : "readonly")
     .objectStore(name);
 }
+let saveTimer = null,
+  storageWarned = false;
 function save() {
   if (batchFrame) return;
+  if (!db) {
+    if (!storageWarned) {
+      storageWarned = true;
+      toast("Local storage unavailable — use Pack to save your project.");
+    }
+    return;
+  }
   project.sourceInfo = Object.fromEntries(
     project.assets.map((id) => {
       const a = assets.get(id);
@@ -29,7 +38,12 @@ function save() {
   if (project.modified && now - (project.snapshot || 0) > 30000) {
     project.slot = ((project.slot || 0) + 1) % 10;
     const backup = historyEntry(project, "Recovery", project.slot);
-    store("projects", true).put(backup, backup.id);
+    try {
+      const bReq = store("projects", true).put(backup, backup.id);
+      bReq.onerror = () => {};
+      bReq.transaction.onabort = () =>
+        toast("Storage full. Pack your project now.");
+    } catch {}
     project.snapshot = now;
   }
   project.modified = now;
@@ -37,11 +51,27 @@ function save() {
   const savedId = project.id;
   req.transaction.oncomplete = () => {
     $("#saved").textContent = "Saved locally";
-    localStorage.last = savedId;
+    try {
+      localStorage.last = savedId;
+    } catch {}
     syncEdit();
   };
   req.transaction.onabort = () => toast("Storage full. Pack your project now.");
 }
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    if (project && db) save();
+  }, 250);
+}
+window.addEventListener("pagehide", () => {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    if (project && db) save();
+  }
+});
 function checkpoint() {
   pause();
   undo.push(structuredClone(project));
@@ -55,12 +85,22 @@ function edit(fn) {
   compactFootage();
   refresh();
 }
+const splitParents = new Map();
 function historyStep(from, to) {
   if (!from.length) return;
   pause();
   to.push(project);
   project = from.pop();
-  selected = null;
+  let nextSel = selected;
+  while (
+    nextSel &&
+    !project.clips.some(
+      (c) =>
+        c.id === nextSel && (c.sequence || null) === (insideSequence || null),
+    )
+  )
+    nextSel = splitParents.get(nextSel) || null;
+  selected = nextSel;
   refresh();
 }
 let coverTimer;
@@ -159,8 +199,36 @@ async function activate(p) {
   if (!batchFrame && missingSources().length)
     toast("Missing media · Open Media manager");
 }
+let modalTrigger = null,
+  modalCleanups = [],
+  modalCloseBound = false;
+function runModalCleanups() {
+  const fns = modalCleanups;
+  modalCleanups = [];
+  for (const fn of fns) {
+    try {
+      fn();
+    } catch {}
+  }
+}
+function onModalClose(fn) {
+  modalCleanups.push(fn);
+}
 function modal(title, html) {
   const m = $("#modal");
+  if (!modalCloseBound) {
+    modalCloseBound = true;
+    m.addEventListener("close", () => {
+      if (m.open) return;
+      runModalCleanups();
+      const target = modalTrigger;
+      modalTrigger = null;
+      if (target?.isConnected && typeof target.focus === "function") target.focus();
+    });
+  }
+  if (!m.open && document.activeElement instanceof HTMLElement && !m.contains(document.activeElement))
+    modalTrigger = document.activeElement;
+  else if (m.open) runModalCleanups();
   m.classList.remove("dashboard");
   m.innerHTML =
     '<div class="row"><h2 class="grow" id="dialogTitle">' +
@@ -281,8 +349,14 @@ async function importFiles(files) {
         continue;
       }
       const id = uid();
-      await loadAsset(f, id);
-      await request(store("media", true).put(f, id));
+      const loaded = await loadAsset(f, id);
+      try {
+        await request(store("media", true).put(f, id));
+      } catch (err) {
+        assets.delete(id);
+        if (loaded?.url) URL.revokeObjectURL(loaded.url);
+        throw err;
+      }
       project.assets.push(id);
       appendAsset(id);
     } catch (e) {
@@ -316,7 +390,9 @@ function library() {
   $("#tabs").innerHTML = Object.entries(tabs)
     .map(
       ([k, v]) =>
-        '<button class="' +
+        '<button role="tab" aria-selected="' +
+        String(k === tab) +
+        '" class="' +
         (k === tab ? "active" : "") +
         '">' +
         icon(v) +
@@ -426,9 +502,12 @@ function inspector() {
     s = $("#inspector");
   s.innerHTML =
     "<h2>" + (c ? escapeHTML(label(c).slice(0, 30)) : "Inspector") + "</h2>";
+  ensureDrawerClose(s);
   if (!c) {
-    s.innerHTML +=
-      "<p>Select a clip to adjust it. Drag clips between tracks to layer them.</p>";
+    s.insertAdjacentHTML(
+      "beforeend",
+      "<p>Select a clip to adjust it. Drag clips between tracks to layer them.</p>",
+    );
     return;
   }
   const studio = project.mode === "Studio";
@@ -477,7 +556,7 @@ function inspector() {
     html +=
       '<input class="wide" aria-label="Title" data-key="text" value="' +
       escapeHTML(c.text) +
-      '"><input type="color" data-key="color" value="' +
+      '"><input type="color" data-key="color" aria-label="Text colour" value="' +
       c.color +
       '">' +
       range("Type size", "font", 2, 30);
@@ -510,11 +589,11 @@ function inspector() {
         opts("blend", layerBlends) +
         '<div class="row"><button id="key">' +
         icon("diamond") +
-        ' Keyframe</button><button id="clearKeys">Clear</button></div><small>' +
+        ' Keyframe</button><button id="clearKeys">Clear</button></div><div class="row keyMeta"><small class="grow">' +
         c.keyframes.length +
         " keys · " +
         (c.smooth ? "Smooth" : "Linear") +
-        '</small><button id="ease">Ease</button>';
+        '</small><button id="ease">Ease</button></div>';
   }
   html += range("Fade (s)", "fade", 0, 3, 0.05);
   if (c.freeze) html += "<p>Silent freeze frame</p>";
@@ -540,7 +619,7 @@ function inspector() {
           '<canvas id="scope" width="200" height="65" style="position:static;width:100%"></canvas>'
         : "") +
       "</details>";
-  s.innerHTML += html;
+  s.insertAdjacentHTML("beforeend", html);
   if (c.kind !== "audio") {
     const b = document.createElement("button");
     b.id = "layerStudio";
@@ -589,17 +668,27 @@ function inspector() {
       compactFootage();
       draw();
       timeline();
-      save();
+      scheduleSave();
     };
     el.onchange = () => {
       delete el.dataset.active;
     };
   });
   if ($("#scope")) {
-    $("#scope").title = "Cycle histogram, waveform and vectorscope";
-    $("#scope").onclick = () => {
+    const scopeEl = $("#scope");
+    scopeEl.title = "Cycle histogram, waveform and vectorscope";
+    scopeEl.setAttribute("role", "button");
+    scopeEl.setAttribute("tabindex", "0");
+    scopeEl.setAttribute("aria-label", "Cycle colour scope mode");
+    scopeEl.onclick = () => {
       scopeMode = (scopeMode + 1) % 3;
       draw();
+    };
+    scopeEl.onkeydown = (e) => {
+      if (e.code === "Enter" || e.code === "Space") {
+        e.preventDefault();
+        scopeEl.click();
+      }
     };
   }
   if (studio) creativeUI(c);
@@ -645,10 +734,13 @@ function split(mode) {
       for (const layer of project.clips)
         if (layer.anchor?.id === c.id && layer.anchor.offset >= d)
           layer.anchor = { id: right.id, offset: layer.anchor.offset - d };
-    right.keyframes.forEach((k) => (k.time -= d));
+    right.keyframes = right.keyframes
+      .map((k) => ({ ...k, time: k.time - d }))
+      .filter((k) => k.time >= 0 && k.time <= right.len);
     shorten(c, d);
     if (mode === "in") Object.assign(c, right, { id: c.id });
     if (!mode) {
+      splitParents.set(right.id, c.id);
       project.clips.push(right);
       selected = right.id;
     }
@@ -696,7 +788,32 @@ function timeline() {
   btn("", "Trim right", () => split("out"), "Out");
   btn("copy", "Duplicate", () => {
     const c = current();
-    if (c) add({ ...structuredClone(c), id: uid(), at: c.at + c.len });
+    if (!c) return;
+    const copy = { ...structuredClone(c), id: uid(), at: c.at + c.len };
+    delete copy.join;
+    if (project.magnetic && c.track === 0 && !insideSequence) {
+      edit(() => {
+        project.clips.push(copy);
+        selected = copy.id;
+        t = copy.at;
+        compactFootage(copy);
+      });
+      closePanels();
+      return;
+    }
+    const seq = c.sequence || null;
+    while (true) {
+      const hit = project.clips.find(
+        (x) =>
+          (x.sequence || null) === seq &&
+          x.track === copy.track &&
+          copy.at < x.at + x.len &&
+          copy.at + copy.len > x.at,
+      );
+      if (!hit) break;
+      copy.at = hit.at + hit.len;
+    }
+    add(copy);
   });
   btn("trash-2", "Delete", () => removeClip());
   btn("", "Ripple delete", () => removeClip(true), "Ripple");
@@ -764,9 +881,14 @@ function lanes() {
     const row = document.createElement("div");
     row.className = "lane";
     row.dataset.track = i;
+    const muted = project.mute.includes(i);
     row.innerHTML =
-      '<b><button title="Toggle track">' +
-      icon(project.mute.includes(i) ? "volume-x" : "volume-2") +
+      '<b><button title="Toggle track" aria-label="Toggle ' +
+      escapeHTML(name) +
+      ' track" aria-pressed="' +
+      String(muted) +
+      '">' +
+      icon(muted ? "volume-x" : "volume-2") +
       "</button>" +
       escapeHTML(name) +
       "</b>";
@@ -909,9 +1031,25 @@ function lanes() {
     box.onpointerup = box.onpointercancel = () => (box.onpointermove = null);
   };
 }
-function closePanels() {
+let drawerTrigger = null;
+function ensureDrawerClose(a) {
+  if (!a || a.querySelector(".drawerClose")) return;
+  const close = document.createElement("button");
+  close.className = "drawerClose";
+  close.type = "button";
+  close.setAttribute("aria-label", "Close panel");
+  close.innerHTML = icon("x");
+  close.onclick = () => closePanels(true);
+  a.prepend(close);
+}
+all("aside").forEach(ensureDrawerClose);
+function closePanels(restoreFocus = false) {
   all("[data-open]").forEach((b) => b.setAttribute("aria-expanded", "false"));
   all("aside").forEach((a) => a.classList.remove("open"));
+  if (restoreFocus && drawerTrigger?.isConnected) {
+    drawerTrigger.focus();
+    drawerTrigger = null;
+  }
 }
 all("[data-open]").forEach(
   (b) =>
@@ -919,11 +1057,17 @@ all("[data-open]").forEach(
       const a = $("#" + b.dataset.open),
         open = a.classList.contains("open");
       closePanels();
-      a.classList.toggle("open", !open);
-      b.setAttribute("aria-expanded", !open);
+      if (!open) {
+        drawerTrigger = b;
+        a.classList.add("open");
+        b.setAttribute("aria-expanded", "true");
+        a.querySelector(".drawerClose")?.focus();
+      } else {
+        drawerTrigger = null;
+      }
     }),
 );
-$("#viewer").onpointerdown = closePanels;
+$("#viewer").onpointerdown = () => closePanels(false);
 all("[data-icon]").forEach((b) =>
   b.insertAdjacentHTML("afterbegin", icon(b.dataset.icon)),
 );
@@ -944,21 +1088,64 @@ document.ondrop = (e) => {
 };
 $("#projects").onclick = projects;
 document.onkeydown = (e) => {
-  if (
-    cutSession ||
-    $("#modal").open ||
-    /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
-  )
-    return;
+  const typing =
+    /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) ||
+    e.target.isContentEditable;
+  if (cutSession || typing) return;
   if (rendering || !project) return;
-  const code = mappedKey(e);
-  if (studioShortcut(e, code) || bindDeskKeys(e, code)) return;
+  if ($("#modal").open) {
+    if (
+      e.code === "Space" &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      $("#playAlong") &&
+      !e.target.closest("button")
+    ) {
+      e.preventDefault();
+      play();
+    }
+    return;
+  }
+  if (e.key === "Escape" && selected) {
+    selected = null;
+    inspector();
+    lanes();
+    return;
+  }
+  const keyLower = (e.key || "").toLowerCase();
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    !e.altKey &&
+    (e.code === "KeyZ" || keyLower === "z")
+  ) {
+    e.preventDefault();
+    historyStep(e.shiftKey ? redo : undo, e.shiftKey ? undo : redo);
+    return;
+  }
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    !e.altKey &&
+    !e.shiftKey &&
+    (e.code === "KeyY" || keyLower === "y")
+  ) {
+    e.preventDefault();
+    historyStep(redo, undo);
+    return;
+  }
   if ((e.ctrlKey || e.metaKey) && e.code === "KeyK") {
     e.preventDefault();
     actions();
     return;
   }
+  const code = mappedKey(e);
+  if (studioShortcut(e, code) || bindDeskKeys(e, code)) return;
   if (!e.altKey && !e.ctrlKey && !e.metaKey) {
+    if (e.key === "?") {
+      e.preventDefault();
+      shortcutMenu();
+      return;
+    }
     if (code === "KeyM") {
       e.preventDefault();
       markerEditor();
@@ -968,18 +1155,24 @@ document.onkeydown = (e) => {
       jumpMarker(e.key === "]");
       return;
     }
+    if (e.code === "Space") {
+      if (e.target.closest("button")) return;
+      e.preventDefault();
+      play();
+      return;
+    }
+    if (
+      (e.key === "Delete" || e.key === "Backspace") &&
+      !e.target.closest("button")
+    ) {
+      e.preventDefault();
+      removeClip();
+      return;
+    }
+    if (code === "ArrowRight") $("#next").click();
+    if (code === "ArrowLeft") $("#prev").click();
+    if (code === "KeyS") split();
   }
-  if (e.code === "Space") {
-    if (e.target.closest("button")) return;
-    e.preventDefault();
-    play();
-  }
-  if (e.key === "Delete") removeClip();
-  if (code === "ArrowRight") $("#next").click();
-  if (code === "ArrowLeft") $("#prev").click();
-  if (code === "KeyS" && !e.ctrlKey && !e.metaKey && !e.altKey) split();
-  if (e.ctrlKey && e.key === "z") historyStep(undo, redo);
-  if (e.ctrlKey && e.key === "y") historyStep(redo, undo);
 };
 let resizeFrame;
 window.addEventListener("resize", () => {
@@ -988,22 +1181,30 @@ window.addEventListener("resize", () => {
     if (project && !rendering) lanes();
   });
 });
-if (location.hostname === "127.0.0.1")
+if (location.host === "127.0.0.1:43821")
   setInterval(() => fetch("/alive").catch(() => {}), 20000);
 async function boot() {
-  const opening = indexedDB.open("omega-motion", 1);
-  opening.onupgradeneeded = () => {
-    opening.result.createObjectStore("projects");
-    opening.result.createObjectStore("media");
-  };
-  db = await request(opening);
+  try {
+    const opening = indexedDB.open("omega-motion", 1);
+    opening.onupgradeneeded = () => {
+      opening.result.createObjectStore("projects");
+      opening.result.createObjectStore("media");
+    };
+    db = await request(opening);
+  } catch {
+    db = null;
+    await activate(fresh(true));
+    toast("Local storage unavailable — use Pack to save your project.");
+    return;
+  }
   const installed = await request(store("media").get("vosk-language"));
   if (installed) speechPack = URL.createObjectURL(installed);
-  const first = !localStorage.last;
-  await activate(
-    (localStorage.last && (await recoverLast(localStorage.last))) ||
-      fresh(true),
-  );
+  let last = "";
+  try {
+    last = localStorage.last || "";
+  } catch {}
+  const first = !last;
+  await activate((last && (await recoverLast(last))) || fresh(true));
   if (!batchFrame) await recoverQueue();
   if (first) await projects();
 }

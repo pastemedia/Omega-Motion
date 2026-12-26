@@ -440,7 +440,10 @@ function titleDesigner() {
   preview.height = h;
   const plate = $("#titlePlate");
   plate.checked = !!draft.titleDesign.plate;
-  plate.onchange = () => (draft.titleDesign.plate = plate.checked);
+  plate.onchange = () => {
+    draft.titleDesign.plate = plate.checked;
+    schedule();
+  };
   draft.titleDesign.align ??= "Centre";
   draft.titleDesign.detail ??= "";
   const sync = titleControls(draft),
@@ -448,16 +451,19 @@ function titleDesigner() {
     toggle = $("#titlePlay");
   let tick = performance.now(),
     position = 0,
-    running = true;
+    running = !prefersStill();
+  toggle.textContent = running ? "Pause" : "Play";
   scrub.oninput = () => {
     position = (+scrub.value * draft.len) / 1000;
     running = false;
     toggle.textContent = "Play";
+    schedule();
   };
   toggle.onclick = () => {
     running = !running;
     tick = performance.now() - position * 1000;
     toggle.textContent = running ? "Pause" : "Play";
+    schedule();
   };
   for (const [id, obj, key] of [
     ["headline", draft, "text"],
@@ -478,19 +484,21 @@ function titleDesigner() {
     field.oninput = () => {
       obj[key] = field.type === "range" ? +field.value : field.value;
       sync();
-      dirtyPreview = true;
       tick = performance.now();
+      schedule();
     };
   }
   titleStyleShelf();
-  let dirtyPreview = true;
-  $("#titleWorkspace").addEventListener("input", () => (dirtyPreview = true));
+  let dirtyPreview = true,
+    rafId = 0;
+  function schedule() {
+    dirtyPreview = true;
+    if (!rafId) rafId = requestAnimationFrame(show);
+  }
+  $("#titleWorkspace").addEventListener("input", schedule);
   function show() {
+    rafId = 0;
     if (!preview.isConnected || !$("#modal").open) return;
-    if (!running && !dirtyPreview) {
-      requestAnimationFrame(show);
-      return;
-    }
     dirtyPreview = false;
     g.fillStyle = "#141926";
     g.fillRect(0, 0, w, h);
@@ -503,9 +511,9 @@ function titleDesigner() {
     $("#titleStamp").textContent = position.toFixed(2) + " s";
     paintTitle(g, draft, w, h, position);
     g.restore();
-    requestAnimationFrame(show);
+    if (running || dirtyPreview) rafId = requestAnimationFrame(show);
   }
-  show();
+  schedule();
   $("#makeTitle").textContent = old ? "Update title" : "Insert title";
   $("#makeTitle").onclick = () => {
     if (!draft.text.trim()) return toast("Enter a headline");
@@ -525,7 +533,7 @@ function lutBrowser() {
     "LUT browser",
     `<section id="lutDesk">
   <p>Click a thumbnail to apply it at the selected strength. Imported 3D .cube files stay in the project.</p>
-  <input type="file" id="cubeFiles" multiple accept=".cube">
+  <input type="file" id="cubeFiles" aria-label="Import .cube LUT files" multiple accept=".cube">
   <div class="row"><input id="lutFind" type="search" aria-label="Search LUTs" placeholder="Search LUTs"><select id="lutFilter" aria-label="LUT collection"><option>All</option><option>Favourites</option><option>Built-in</option><option>Imported</option></select></div>
   <div id="lutAmount"></div><div class="grid" id="cubeGrid"></div><p role="status" id="lutCount"></p></section>`,
   );

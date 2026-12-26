@@ -25,7 +25,7 @@ async function decodedLevels(frame) {
   const data = new Uint8Array(size),
     [plane] = await frame.copyTo(data);
   const view = new DataView(data.buffer);
-  const { width, height } = frame.visibleRect;
+  const { x: ox = 0, y: oy = 0, width, height } = frame.visibleRect;
   const floor = fullRange ? 0 : 16 * 2 ** (bits - 8),
     span = fullRange ? 2 ** bits - 1 : 219 * 2 ** (bits - 8);
   let peak = 0,
@@ -34,7 +34,7 @@ async function decodedLevels(frame) {
   const histogram = new Uint32Array(101);
   const step = Math.max(1, Math.ceil(Math.sqrt((width * height) / 300000)));
   for (let y = 0; y < height; y += step) {
-    let pos = plane.offset + y * plane.stride;
+    let pos = plane.offset + (oy + y) * plane.stride + ox * bytes;
     for (let x = 0; x < width; x += step, pos += step * bytes) {
       const raw = bytes === 1 ? data[pos] : view.getUint16(pos, true);
       const signal = ((raw - floor) * 100) / span;

@@ -62,6 +62,8 @@ function rateSlice(c, a, b) {
 }
 function shorten(c, len) {
   if (c.rates) Object.assign(c, rateSlice(c, 0, len));
+  if (c.keyframes)
+    c.keyframes = c.keyframes.filter((k) => k.time >= 0 && k.time <= len);
   c.len = len;
 }
 function shiftFollowing(c, delta) {

@@ -43,7 +43,7 @@ function compiledGrade(image, s) {
   for (let i = 0; i < data.length; i += pixels.length) {
     const block = data.subarray(i, i + pixels.length);
     pixels.set(block);
-    if (!core.grade_block(block.length)) throw Error("Invalid colour block");
+    if (!core.grade_block(block.length)) return false;
     block.set(pixels.subarray(0, block.length));
   }
   return true;
@@ -212,6 +212,10 @@ function performanceDesk() {
   encoder.onchange = resolution.onchange = () =>
     (result.textContent = "Run the test with these settings.");
   test.onclick = async () => {
+    if (!window.VideoEncoder) {
+      result.textContent = "WebCodecs VideoEncoder is unavailable in this browser.";
+      return;
+    }
     const [w, h] = outputDimensions(+resolution.value);
     test.disabled = encoder.disabled = resolution.disabled = true;
     result.textContent = "Encoding " + w + " × " + h + "…";
@@ -223,6 +227,7 @@ function performanceDesk() {
         +resolution.value === 2160 ? 40000000 : 8000000,
         encoder.value,
       );
+      if (!result.isConnected) return;
       result.textContent =
         checked +
         " frames · " +
@@ -233,7 +238,7 @@ function performanceDesk() {
         encoderLabel(config) +
         ". Physical acceleration is unverified.";
     } catch (e) {
-      result.textContent = "Test failed. " + e.message;
+      if (result.isConnected) result.textContent = "Test failed. " + e.message;
     } finally {
       test.disabled = encoder.disabled = resolution.disabled = false;
     }

@@ -162,6 +162,9 @@ function adjustment() {
     throw Error("Disable layer graph before adding an adjustment");
   const c = {
     ...baseClip("text", t, project.tracks.length, Math.max(1, end() - t)),
+    ...(insideSequence
+      ? { sequence: insideSequence, sequenceName: seqName(insideSequence) }
+      : {}),
     adjustment: true,
     text: "Adjustment",
     contrast: 112,

@@ -238,7 +238,7 @@ try {
   if (saved && typeof saved === "object") bindings = saved;
 } catch {}
 function mappedKey(e) {
-  if (e.ctrlKey || e.metaKey || e.altKey) return e.code;
+  if (e.ctrlKey || e.metaKey || e.altKey) return "";
   const combo = (e.shiftKey ? "Shift+" : "") + e.code;
   return (
     Object.keys(shortcutDefaults).find((k) => (bindings[k] || k) === combo) ||
@@ -248,7 +248,7 @@ function mappedKey(e) {
 function shortcutMenu() {
   modal(
     "Keyboard shortcuts",
-    '<p>Select an action and press a letter or number, optionally with Shift. Escape cancels assignment.</p><div id="bindings"></div><p id="keyStatus" role="status"></p><button id="resetKeys">Restore defaults</button>',
+    '<p>Select an action and press a letter, number, arrow key or \\, optionally with Shift. Escape cancels assignment.</p><div id="bindings"></div><p id="keyStatus" role="status"></p><button id="resetKeys">Restore defaults</button><hr><p><small>Built-in: <b>Space</b> Play/Pause · <b>Ctrl/Cmd+Z</b> Undo · <b>Ctrl/Cmd+Shift+Z / Ctrl+Y</b> Redo · <b>Ctrl/Cmd+K</b> Creator tools · <b>Delete / Backspace</b> Delete clip · <b>[ / ]</b> Prev/Next marker · <b>Shift+←/→</b> Jump 10 frames · <b>Home / End</b> Start/End · <b>Esc</b> Deselect · <b>?</b> Shortcuts</small></p>',
   );
   keyboardPresets();
   function list() {
@@ -277,10 +277,12 @@ function shortcutMenu() {
             e.ctrlKey ||
             e.altKey ||
             e.metaKey ||
-            !/^(Key[A-Z]|Digit[0-9])$/.test(e.code)
+            !/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Backslash)$/.test(
+              e.code,
+            )
           )
             return ($("#keyStatus").textContent =
-              "Use a single letter or digit");
+              "Use a letter, digit, arrow key or \\");
           const used = Object.keys(shortcutDefaults).find(
             (k) => k !== code && (bindings[k] || k) === combo,
           );
@@ -288,7 +290,9 @@ function shortcutMenu() {
             return ($("#keyStatus").textContent =
               "Already used by " + shortcutDefaults[used]);
           bindings[code] = combo;
-          localStorage.motionKeys = JSON.stringify(bindings);
+          try {
+            localStorage.motionKeys = JSON.stringify(bindings);
+          } catch {}
           $("#keyStatus").textContent = "Saved on this device";
           list();
         };
@@ -297,7 +301,9 @@ function shortcutMenu() {
   }
   $("#resetKeys").onclick = () => {
     bindings = {};
-    localStorage.removeItem("motionKeys");
+    try {
+      localStorage.removeItem("motionKeys");
+    } catch {}
     list();
     $("#keyStatus").textContent = "Defaults restored";
   };
@@ -323,9 +329,14 @@ function mixerControls() {
   master.oninput = () =>
     (master.nextElementSibling.textContent = master.value + "%");
   master.onchange = () => setMix(() => (project.master = +master.value));
-  $("#listen").onclick = play;
+  $("#listen").onclick = () => {
+    play();
+    if (playing) requestAnimationFrame(measure);
+  };
   const data = new Float32Array(meter.fftSize);
+  let rafId = 0;
   function measure() {
+    rafId = 0;
     if (!panel.isConnected || !$("#modal").open) return;
     meter.getFloatTimeDomainData(data);
     let peak = 0;
@@ -334,7 +345,7 @@ function mixerControls() {
     panel.querySelector("output").textContent =
       peak > 0.0001 ? (20 * Math.log10(peak)).toFixed(1) + " dBFS" : "−∞ dBFS";
     $("#listen").textContent = playing ? "Pause" : "Play";
-    requestAnimationFrame(measure);
+    if (playing) rafId = requestAnimationFrame(measure);
   }
   measure();
 }

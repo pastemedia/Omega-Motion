@@ -9,13 +9,15 @@ const workspaceIcons = {
 };
 for (const [k, path] of Object.entries(workspaceIcons))
   symbols[k] =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+    '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' +
     path +
     '"/></svg>';
 const root = document.documentElement;
 function theme(mode) {
   root.dataset.theme = mode;
-  localStorage.theme = mode;
+  try {
+    localStorage.theme = mode;
+  } catch {}
   $("#theme").innerHTML = icon("theme");
   $("#theme").title =
     "Switch to " + (mode === "light" ? "dark" : "light") + " theme";
@@ -90,10 +92,14 @@ function workspace() {
     const toggle = document.createElement("button");
     toggle.className = "undock";
     toggle.title = "Float or dock panel";
+    toggle.setAttribute("aria-label", "Float " + key + " panel");
+    toggle.setAttribute("aria-pressed", "false");
     toggle.innerHTML = icon("dock");
     shell.append(move, toggle);
     toggle.onclick = () => {
-      if (shell.classList.toggle("floating")) {
+      const floating = shell.classList.toggle("floating");
+      toggle.setAttribute("aria-pressed", String(floating));
+      if (floating) {
         shell.style.left =
           (key === "left" ? 14 : innerWidth - shell.offsetWidth - 14) + "px";
         shell.style.top = "76px";
@@ -101,7 +107,7 @@ function workspace() {
         shell.style.left = "";
         shell.style.top = "";
       }
-      root.classList.toggle(key + "Free", shell.classList.contains("floating"));
+      root.classList.toggle(key + "Free", floating);
     };
     move.onpointerdown = (e) => {
       move.setPointerCapture(e.pointerId);

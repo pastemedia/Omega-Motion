@@ -200,9 +200,19 @@ function collection() {
         listen.onclick = () => {
           preview?.pause();
           const url = URL.createObjectURL(audioRecipe(kind, i));
+          let revoked = false;
+          const revoke = () => {
+            if (!revoked) {
+              revoked = true;
+              URL.revokeObjectURL(url);
+            }
+          };
           preview = new Audio(url);
-          preview.onpause = () => URL.revokeObjectURL(url);
-          preview.play().catch((e) => toast(e.message));
+          preview.onpause = preview.onended = revoke;
+          preview.play().catch((e) => {
+            revoke();
+            toast(e.message);
+          });
         };
         cell.append(listen);
       }
@@ -212,7 +222,7 @@ function collection() {
     $("#nextSet").disabled = (page + 1) * 10 >= count;
     $("#pageSet").textContent = page + 1 + " / " + count / 10;
   }
-  $("#modal").addEventListener("close", () => preview?.pause(), { once: true });
+  onModalClose(() => preview?.pause());
   cat.onchange = () => {
     page = 0;
     show();

@@ -111,7 +111,12 @@ function setupGPU() {
   let last,
     textureWidth = 0,
     textureHeight = 0;
+  filterCanvas.addEventListener("webglcontextlost", (e) => e.preventDefault());
+  filterCanvas.addEventListener("webglcontextrestored", () => {
+    gpu = undefined;
+  });
   return (el, c, w, h, previewCube) => {
+    if (gl.isContextLost()) return el;
     if (filterCanvas.width !== w || filterCanvas.height !== h) {
       filterCanvas.width = w;
       filterCanvas.height = h;
@@ -178,10 +183,24 @@ function grade(el, c, w, h, previewCube) {
   )
     return el;
   if (gpu === undefined) {
-    gpu = setupGPU();
+    try {
+      gpu = setupGPU();
+    } catch {
+      gpu = null;
+    }
     if (!gpu) toast("WebGL 2 unavailable. Advanced grading disabled.");
   }
   return gpu ? gpu(el, c, w, h, previewCube) : el;
+}
+function oncePerGesture(input) {
+  let saved = false;
+  input.addEventListener("input", () => {
+    if (!saved) {
+      checkpoint();
+      saved = true;
+    }
+  });
+  input.addEventListener("change", () => (saved = false));
 }
 function gradeUI(c) {
   const panel = document.createElement("details");
@@ -197,16 +216,17 @@ function gradeUI(c) {
       a.style.width = "36px";
       a.style.accentColor = ["#fa7076", "#61eb9d", "#609bff"][i];
       a.title = k + " " + "RGB"[i];
+      a.setAttribute("aria-label", k + " " + ["red", "green", "blue"][i]);
       a.min = k === "lift" ? -0.5 : 0.15;
       a.max = k === "lift" ? 0.5 : 2;
       a.step = 0.01;
       a.value = c[k]?.[i] ?? (k === "lift" ? 0 : 1);
-      a.onpointerdown = checkpoint;
+      oncePerGesture(a);
       a.oninput = () => {
         c[k] ??= Array(3).fill(k === "lift" ? 0 : 1);
         c[k][i] = +a.value;
         draw();
-        save();
+        scheduleSave();
       };
       row.append(a);
     }
@@ -217,11 +237,11 @@ function gradeUI(c) {
     'Green key<input type="range" min="0" max=".8" step=".01" value="' +
     (+c.keyGreen || 0) +
     '">';
-  key.lastChild.onpointerdown = checkpoint;
+  oncePerGesture(key.lastChild);
   key.lastChild.oninput = (e) => {
     c.keyGreen = +e.target.value;
     draw();
-    save();
+    scheduleSave();
   };
   panel.append(key);
   const reset = document.createElement("button");
@@ -294,8 +314,23 @@ function graph(c) {
     g.stroke();
   }
   graph.title = "Scale · blue / Opacity · violet / X · green";
+  graph.setAttribute("role", "button");
+  graph.setAttribute("tabindex", "0");
+  graph.setAttribute("aria-label", "Keyframe preview graph; click or press arrows to seek");
   graph.onclick = (e) => seek(c.at + (c.len * e.offsetX) / graph.clientWidth);
-  $("#ease").after(graph);
+  graph.onkeydown = (e) => {
+    if (e.code === "ArrowRight") {
+      e.preventDefault();
+      seek(t + c.len / 20);
+    } else if (e.code === "ArrowLeft") {
+      e.preventDefault();
+      seek(t - c.len / 20);
+    } else if (e.code === "Enter" || e.code === "Space") {
+      e.preventDefault();
+      seek(c.at);
+    }
+  };
+  ($("#ease").closest(".keyMeta") || $("#ease")).after(graph);
 }
 let segmenter, loadingModel;
 async function portraitModel() {

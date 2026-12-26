@@ -142,15 +142,11 @@ function compositePreview(pad, settings) {
   pad.getContext("2d").drawImage(canvas, 0, 0);
 }
 function restoreComposite() {
-  $("#modal").addEventListener(
-    "close",
-    () => {
-      activeCompositePreview = undefined;
-      compositePads.length = 0;
-      if (!rendering && project) draw();
-    },
-    { once: true },
-  );
+  onModalClose(() => {
+    activeCompositePreview = undefined;
+    compositePads.length = 0;
+    if (!rendering && project) draw();
+  });
 }
 function layerStudio(c) {
   pause();

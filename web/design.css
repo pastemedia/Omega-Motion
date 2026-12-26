@@ -238,7 +238,7 @@ nav button {
     gap: 1px;
   }
   header #mode {
-    max-width: 68px;
+    max-width: 86px;
   }
   header #export {
     font-size: 0;
@@ -285,8 +285,24 @@ nav button {
   color: #fff;
   background-color: #12151c;
 }
-.contrast :focus-visible {
-  outline-color: #f5ad24;
+html.contrast[data-theme="light"] :is(button, select):not(.primary) {
+  color: #0b1220;
+  background-color: #ffffff;
+}
+html.contrast :focus-visible,
+html.contrast button:focus-visible,
+html.contrast #actions button:focus-visible,
+html.contrast #workActions button:focus-visible,
+html.contrast #workModes button:focus-visible {
+  outline: 2px solid #f5ad24 !important;
+  outline-offset: 2px;
+}
+html.contrast[data-theme="light"] :focus-visible,
+html.contrast[data-theme="light"] button:focus-visible,
+html.contrast[data-theme="light"] #actions button:focus-visible,
+html.contrast[data-theme="light"] #workActions button:focus-visible,
+html.contrast[data-theme="light"] #workModes button:focus-visible {
+  outline-color: #0b4fd6 !important;
 }
 #jobs .row,
 #buses .row {

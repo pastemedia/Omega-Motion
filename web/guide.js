@@ -56,7 +56,9 @@ function accessPanel() {
       root.classList.toggle(key, on);
     };
     b.onclick = () => {
-      localStorage[key] = localStorage[key] === "1" ? "0" : "1";
+      try {
+        localStorage[key] = localStorage[key] === "1" ? "0" : "1";
+      } catch {}
       render();
     };
     render();

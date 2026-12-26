@@ -145,7 +145,7 @@ function keyStudio() {
 function scopeStudio() {
   modal(
     "Colour scopes",
-    '<section id="scopeDesk"><div class="row"><button id="scopePlay">Play</button><input id="scopeSeek" class="grow" type="range" min="0" step=".001"><output></output></div><div class="row"><label><input id="vectorTargets" type="checkbox" checked>75% targets and skin tone line</label><label>Highlight warning<select id="warnLevel"><option>100</option><option>95</option><option>90</option><option>80</option></select>%</label></div><div id="charts"></div><p id="scopeStats"></p><small>Display RGB · Rec. 709 luma coefficients · Full range, sampled after effects</small></section>',
+    '<section id="scopeDesk"><div class="row"><button id="scopePlay">Play</button><input id="scopeSeek" aria-label="Seek timeline position" class="grow" type="range" min="0" step=".001"><output></output></div><div class="row"><label><input id="vectorTargets" type="checkbox" checked>75% targets and skin tone line</label><label>Highlight warning<select id="warnLevel"><option>100</option><option>95</option><option>90</option><option>80</option></select>%</label></div><div id="charts"></div><p id="scopeStats"></p><small>Display RGB · Rec. 709 luma coefficients · Full range, sampled after effects</small></section>',
   );
   const desk = $("#scopeDesk"),
     seekBar = $("#scopeSeek");
@@ -262,21 +262,25 @@ function scopeStudio() {
       ((clipped * 400) / data.length).toFixed(1) +
       "%";
   }
+  let rafId = 0;
+  function kick() {
+    if (!rafId && desk.isConnected && $("#modal").open)
+      rafId = requestAnimationFrame(loop);
+  }
   function loop(now) {
+    rafId = 0;
     if (!desk.isConnected || !$("#modal").open) return;
-    if (
-      now - last > 160 &&
-      (playing ||
-        seekBar.valueAsNumber !== t ||
-        $("#scopePlay").textContent === "Pause")
-    ) {
+    if (now - last > 160) {
       last = now;
       paint();
     }
-    requestAnimationFrame(loop);
+    if (playing || $("#scopePlay")?.textContent === "Pause")
+      rafId = requestAnimationFrame(loop);
   }
+  $("#scopePlay")?.addEventListener("click", () => setTimeout(kick, 0));
+  seekBar.addEventListener("input", () => paint());
   paint();
-  requestAnimationFrame(loop);
+  if (playing) kick();
 }
 function historyEntry(p, name, slot) {
   const copy = structuredClone(p);
@@ -290,7 +294,7 @@ async function historyStudio() {
   const source = project;
   modal(
     "Version history",
-    '<p>Automatic snapshots rotate through ten slots. Named versions stay until removed. Restoring opens a new copy using the same local media.</p><div class="row"><input class="grow" id="versionName" maxlength="48" placeholder="Version name"><button id="snapshot">Save version</button></div><div id="versions"></div>',
+    '<p>Automatic snapshots rotate through ten slots. Named versions stay until removed. Restoring opens a new copy using the same local media.</p><div class="row"><input class="grow" id="versionName" aria-label="Version name" maxlength="48" placeholder="Version name"><button id="snapshot">Save version</button></div><div id="versions"></div>',
   );
   const list = $("#versions");
   async function populate() {

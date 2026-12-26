@@ -273,18 +273,19 @@ async function storageStudio() {
   const source = project;
   modal(
     "Storage and recovery",
-    '<section id="storageDesk"><p id="storageSummary">Checking this device…</p><progress id="quota" hidden></progress><p id="storageData"></p><div class="row"><button id="clearLocal" disabled>Clear cached proxies</button><button id="manageHistory">Version history</button></div><h3>Recovery copies</h3><small>Restore opens a new project. Check missing files in Media manager.</small><div id="recoveryList"></div></section>',
+    '<section id="storageDesk"><p id="storageSummary">Checking this device…</p><progress id="quota" aria-label="Device storage usage" hidden></progress><p id="storageData"></p><div class="row"><button id="clearLocal" disabled>Clear cached proxies</button><button id="cleanOrphans" disabled>Clean unused media</button><button id="manageHistory">Version history</button></div><h3>Recovery copies</h3><small>Restore opens a new project. Check missing files in Media manager.</small><div id="recoveryList"></div></section>',
   );
   const list = $("#recoveryList"),
     summary = $("#storageSummary"),
     clear = $("#clearLocal"),
+    cleanOrphans = $("#cleanOrphans"),
     quota = $("#quota"),
     data = $("#storageData");
   const live = () => list.isConnected && $("#modal").open && project === source;
   $("#manageHistory").onclick = historyStudio;
   const mb = (n) => (n / 1048576).toFixed(1) + " MB";
   try {
-    const [versions, keys, estimate] = await Promise.all([
+    const [versions, allProjects, keys, estimate] = await Promise.all([
       request(
         store("projects").getAll(
           IDBKeyRange.bound(
@@ -293,11 +294,17 @@ async function storageStudio() {
           ),
         ),
       ),
+      request(store("projects").getAll()),
       request(store("media").getAllKeys()),
       navigator.storage?.estimate?.().catch(() => null),
     ]);
     if (!live()) return;
     const available = new Set(keys);
+    const referenced = new Set(["vosk-language", ...(source.assets || [])]);
+    for (const p of allProjects)
+      if (Array.isArray(p?.assets))
+        for (const id of p.assets) referenced.add(id);
+    const orphans = keys.filter((k) => !referenced.has(k));
     const originals = source.assets.reduce(
       (n, id) => n + (assets.get(id)?.file.size || 0),
       0,
@@ -323,8 +330,35 @@ async function storageStudio() {
       " · " +
       missingSources().length +
       " missing · Proxies " +
-      mb(cached);
+      mb(cached) +
+      " · " +
+      orphans.length +
+      " unused stored files";
     clear.disabled = !cached;
+    cleanOrphans.disabled = !orphans.length;
+    cleanOrphans.textContent = orphans.length
+      ? "Clean unused media (" + orphans.length + ")"
+      : "Clean unused media";
+    let confirmOrphans = false;
+    cleanOrphans.onclick = async () => {
+      if (!confirmOrphans) {
+        confirmOrphans = true;
+        cleanOrphans.textContent =
+          "Confirm removing " + orphans.length + " unused files";
+        return;
+      }
+      cleanOrphans.disabled = true;
+      try {
+        for (const id of orphans) {
+          if (!live()) return;
+          await request(store("media", true).delete(id));
+        }
+        toast("Removed " + orphans.length + " unused files");
+        if (live()) await storageStudio();
+      } catch {
+        data.textContent = "Could not remove all unused media files.";
+      }
+    };
     let confirm = false;
     clear.onclick = async () => {
       if (!confirm) {

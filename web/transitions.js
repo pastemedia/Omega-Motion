@@ -242,8 +242,12 @@ function transitionLibrary(incoming) {
   <div class="row"><select id="savedCuts" class="grow" aria-label="Saved presets"></select><button id="deleteCut">Delete</button></div>
   </section></div>
   <div class="row" id="cutBottom"><select class="grow" id="cutTarget" aria-label="Timeline cut"></select><button id="removeCut">Remove</button><button id="applyCut" class="primary">Apply</button></div>`;
+  const cutTrigger =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
   document.body.append(dialog);
-  dialog.show();
+  dialog.showModal();
   $("#cutClose").focus();
   const target = $("#cutTarget"),
     duration = $("#cutDuration"),
@@ -281,7 +285,7 @@ function transitionLibrary(incoming) {
       ?.b;
   let draft = { ...defaults, ...chosen?.join },
     group = "All",
-    playingThumbs = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    playingThumbs = !prefersStill();
   let start = performance.now(),
     last = 0,
     tiles = [];
@@ -292,10 +296,17 @@ function transitionLibrary(incoming) {
     document.removeEventListener("keydown", escape);
     document.removeEventListener("pointerdown", outside, true);
     window.removeEventListener("resize", sizePanel);
+    if (dialog.open) dialog.close();
     dialog.remove();
     cutSession = null;
     cutButtons();
+    if (cutTrigger?.isConnected && typeof cutTrigger.focus === "function")
+      cutTrigger.focus();
   }
+  dialog.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    close();
+  });
   function escape(e) {
     if (e.key === "Escape") {
       e.preventDefault();
@@ -378,6 +389,10 @@ function transitionLibrary(incoming) {
   play.onclick = () => {
     playingThumbs = !playingThumbs;
     update();
+    if (playingThumbs) {
+      start = performance.now();
+      requestAnimationFrame(tickCuts);
+    }
   };
   const designControls = ["Zoom pulse", "Focus X", "Focus Y"].map((name, i) =>
     rhythmSlider(
@@ -522,8 +537,8 @@ function transitionLibrary(incoming) {
     designedJoin(g, a, b, draft, cutEase(f, draft.ease));
   }
   function tickCuts(now) {
-    if (!dialog.isConnected) return;
-    if (playingThumbs && now - last >= 40) {
+    if (!dialog.isConnected || !playingThumbs) return;
+    if (now - last >= 40) {
       last = now;
       const d = draft.duration * 1000;
       paint(clamp((((now - start) % (d + 600)) - 300) / d, 0, 1));
@@ -533,5 +548,6 @@ function transitionLibrary(incoming) {
   list();
   grid();
   update();
-  requestAnimationFrame(tickCuts);
+  if (playingThumbs) requestAnimationFrame(tickCuts);
+  else paint(0.5);
 }

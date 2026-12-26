@@ -278,7 +278,10 @@ function installBin() {
     info.className = "mediaMeta";
     info.textContent =
       a.kind === "image" ? "Image" : fmt(a.len).slice(0, 8).replace(/^00:/, "");
-    el.append(info);
+    const title = document.createElement("span");
+    title.className = "mediaName";
+    title.textContent = a.file.name;
+    el.append(info, title);
     return { a, el };
   });
   const matchesRule = smartBin(controls, query, kind, renderBin);
@@ -316,10 +319,12 @@ function installBin() {
 }
 function applyDeskPrefs() {
   root.dataset.density = deskPrefs.density;
-  localStorage.laneSize = deskPrefs.density;
-  localStorage.followHead = deskPrefs.follow ? "on" : "off";
-  localStorage.thumbStyle = deskPrefs.thumbs;
-  localStorage.reviewFPS = deskPrefs.fps;
+  try {
+    localStorage.laneSize = deskPrefs.density;
+    localStorage.followHead = deskPrefs.follow ? "on" : "off";
+    localStorage.thumbStyle = deskPrefs.thumbs;
+    localStorage.reviewFPS = deskPrefs.fps;
+  } catch {}
   frameRate.value = deskPrefs.fps;
 }
 root.dataset.density = deskPrefs.density;
@@ -386,6 +391,7 @@ function deskLayouts() {
       const del = document.createElement("button");
       del.innerHTML = icon("trash-2");
       del.title = "Delete " + d.name;
+      del.setAttribute("aria-label", "Delete " + d.name + " workspace");
       del.onclick = () => {
         data = data.filter((entry) => entry !== d);
         persist();

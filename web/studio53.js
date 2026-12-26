@@ -79,14 +79,10 @@ function equaliserPreview(c, shape, sliders) {
     update();
   };
   panel.addEventListener("input", update);
-  $("#modal").addEventListener(
-    "close",
-    () => {
-      stop();
-      for (const node of chain) node.disconnect();
-    },
-    { once: true },
-  );
+  onModalClose(() => {
+    stop();
+    for (const node of chain) node.disconnect();
+  });
   update();
   return update;
 }
@@ -192,17 +188,13 @@ function voiceOver() {
     player.removeAttribute("src");
     player.load();
   }
-  dialog.addEventListener(
-    "close",
-    () => {
-      closed = true;
-      if (rec?.state === "recording") rec.stop();
-      release();
-      discard();
-      if (owner === project && !rendering) seek(at);
-    },
-    { once: true },
-  );
+  onModalClose(() => {
+    closed = true;
+    if (rec?.state === "recording") rec.stop();
+    release();
+    discard();
+    if (owner === project && !rendering) seek(at);
+  });
   function failed(message) {
     release();
     stop.hidden = true;
@@ -224,6 +216,9 @@ function voiceOver() {
     clock.textContent = "00:00";
     started = 0;
     try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        return failed("Microphone recording requires HTTPS or localhost.");
+      }
       await ac.resume();
       if (!active()) return;
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -234,6 +229,12 @@ function voiceOver() {
         return;
       }
       mic = stream;
+      for (const track of stream.getAudioTracks())
+        track.onended = () => {
+          if (!active()) return;
+          if (rec?.state === "recording") rec.stop();
+          else failed("Microphone disconnected. Reconnect to continue.");
+        };
       input = ac.createMediaStreamSource(stream);
       meter = ac.createAnalyser();
       meter.fftSize = 2048;
@@ -270,8 +271,12 @@ function voiceOver() {
         count();
       };
       start.disabled = false;
-    } catch {
-      failed("Allow microphone access and check your input device.");
+    } catch (e) {
+      if (e?.name === "NotFoundError" || e?.name === "DevicesNotFoundError")
+        failed("No microphone detected. Connect a microphone and try again.");
+      else if (e?.name === "NotAllowedError" || e?.name === "PermissionDeniedError")
+        failed("Microphone permission denied. Allow access in your browser settings.");
+      else failed("Allow microphone access and check your input device.");
     }
   }
   function recordTake() {

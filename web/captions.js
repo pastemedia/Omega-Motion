@@ -434,9 +434,19 @@ function captionStudio(createNew = false) {
     if (!sample.text.trim()) return toast("Enter caption text");
     const style = read();
     checkpoint();
-    if (!source) project.clips.push(sample);
+    if (!source) {
+      if (insideSequence) {
+        sample.sequence = insideSequence;
+        sample.sequenceName = seqName(insideSequence);
+      }
+      project.clips.push(sample);
+    }
     const targets = $("#captionScope").value === "all" ? lines : [sample];
-    for (const c of targets) Object.assign(c, structuredClone(style));
+    for (const c of targets) {
+      delete c.titleDesign;
+      delete c.motionStyle;
+      Object.assign(c, structuredClone(style));
+    }
     if (draftTimes !== sample.wordTimes) {
       sample.wordTimes = draftTimes;
       sample.customTimes = true;

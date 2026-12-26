@@ -129,7 +129,7 @@ function installMotionPresets(c) {
   button.className = "wide";
   button.id = "motionPresets";
   button.textContent = "Animation presets";
-  $("#ease").after(button);
+  ($("#ease").closest(".keyMeta") || $("#ease")).after(button);
   button.onclick = () => animationLibrary(c);
 }
 function animationLibrary(c) {
@@ -270,9 +270,12 @@ function animationLibrary(c) {
     edit(() => (c.keyframes = structuredClone(draft.keyframes)));
     $("#modal").close();
   };
-  function paint(now) {
+  function paint(now, once = false) {
     if (!pad.isConnected || !$("#modal").open) return;
-    const m = motion(draft, (((now - epoch) % 3000) / 3000) * c.len);
+    const m = motion(
+      draft,
+      once ? c.len * 0.5 : (((now - epoch) % 3000) / 3000) * c.len,
+    );
     g.fillStyle = "#101827";
     g.fillRect(0, 0, 640, 300);
     g.strokeStyle = "#ffffff13";
@@ -295,9 +298,10 @@ function animationLibrary(c) {
     g.font = "bold 26px Arial";
     g.fillText("Motion", 0, 9);
     g.restore();
-    requestAnimationFrame(paint);
+    if (!once && !prefersStill()) requestAnimationFrame(paint);
   }
-  requestAnimationFrame(paint);
+  if (prefersStill()) paint(0, true);
+  else requestAnimationFrame(paint);
 }
 
 // Save only presentation fields. The wording, playhead and layer stay local to the draft.

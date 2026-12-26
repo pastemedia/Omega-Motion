@@ -140,7 +140,7 @@ async function offlineExport(height, fps, bitrate, report) {
     size(height);
     modal(
       "Rendering frames",
-      '<p id="renderStatus">Mixing audio…</p><progress id="count" max="1"></progress>',
+      '<p id="renderStatus">Mixing audio…</p><progress id="count" max="1" aria-label="Frame rendering progress"></progress>',
     );
     const dialog = $("#modal");
     const core = await coreReady;
@@ -255,12 +255,22 @@ async function offlineExport(height, fps, bitrate, report) {
     }
     parts.length = 0;
     worker = new Worker("convert.js");
+    let cancelled = false;
+    const cancelWorker = () => {
+      cancelled = true;
+      worker?.terminate();
+    };
+    if (!report) onModalClose(cancelWorker);
     const blob = await new Promise((ok, no) => {
+      if (!report && !dialog.open) return no(Error("Export cancelled"));
       worker.onmessage = ({ data }) =>
         data.error
-          ? no(Error(data.error))
+          ? no(Error(String(data.error).trim().split("\n").pop().slice(0, 140) || "MP4 encoding failed"))
           : ok(new Blob([data.out], { type: "video/mp4" }));
-      worker.onerror = (e) => no(Error(e.message));
+      worker.onerror = (e) =>
+        no(Error(e.message || "MP4 encoder failed to load"));
+      if (!report)
+        onModalClose(() => no(Error("Export cancelled")));
       worker.postMessage(
         {
           bytes,
@@ -291,11 +301,12 @@ async function offlineExport(height, fps, bitrate, report) {
         [bytes.buffer, audio.buffer],
       );
     });
+    if (cancelled) return;
     if (report) return blob;
     if (dialog.open) download(blob, project.name + ".mp4");
   } catch (e) {
     if (report) throw e;
-    toast(e.message);
+    if (e?.message !== "Export cancelled") toast(e.message || "Export failed");
   } finally {
     enhanced.clear();
     flowFrames.clear();

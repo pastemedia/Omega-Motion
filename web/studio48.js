@@ -192,7 +192,11 @@ function motionStudio(type) {
     : clip;
   const draft = old
     ? structuredClone(old)
-    : { ...baseClip("text", t, 2, 4), font: 12, text: "Make it move" };
+    : {
+        ...baseClip("text", t, 2, 4),
+        font: 12,
+        text: type && clip?.kind === "text" && clip.text ? clip.text : "Make it move",
+      };
   const names = type ? kineticStyles : filmStyles;
   const s = (draft.motionStyle ??= {
     style: names[0],
@@ -224,7 +228,7 @@ function motionStudio(type) {
  <label>Presets<select id="labPresets"></select></label>
  <div class="row"><input id="labName" class="grow" maxlength="40" placeholder="Preset name" aria-label="Preset name"><button id="labSave">Save</button><button id="labDelete">Delete</button></div>
  <p id="labStatus" role="status"></p>
- <div class="row">${!type && old.motionStyle ? '<button id="labRemove">Remove effect</button>' : ""}<button class="primary grow" id="labApply">${type && !old ? "Add title" : "Apply"}</button></div>
+ <div class="row">${!type && old.motionStyle ? '<button id="labRemove">Remove effect</button>' : ""}<button class="primary grow" id="labApply">${type ? (old ? "Update title" : "Insert title") : "Apply"}</button></div>
  </div></section>`,
   );
   const pad = $("#labPad"),
@@ -247,10 +251,11 @@ function motionStudio(type) {
         ? "Live scene preview."
         : "Effect preview on a still source frame before grading.";
   for (const n of names) select.add(new Option(n, n));
-  let running = true,
+  let running = !prefersStill(),
     original = false,
     previous = 0,
     animation;
+  if (!running) $("#labPlay").textContent = "Play";
   function paint() {
     const local =
       +time.value * (type ? Math.min(draft.len, s.seconds + 0.55) : s.seconds);
@@ -292,8 +297,8 @@ function motionStudio(type) {
     }
   }
   function animate(now) {
-    if (!pad.isConnected || !$("#modal").open) return;
-    if (running && now - previous >= 33) {
+    if (!pad.isConnected || !$("#modal").open || !running) return;
+    if (now - previous >= 33) {
       const duration = type ? Math.min(draft.len, s.seconds + 0.55) : s.seconds;
       time.value =
         (+time.value + Math.min(0.1, (now - previous) / 1000) / duration) % 1;
@@ -415,5 +420,6 @@ function motionStudio(type) {
   };
   list();
   sync();
-  animation = requestAnimationFrame(animate);
+  if (running) animation = requestAnimationFrame(animate);
+  else paint();
 }

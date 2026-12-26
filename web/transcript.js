@@ -2,6 +2,10 @@
 function rippleSegment(start, stop) {
   const clips = [];
   for (const c of project.clips) {
+    if ((c.sequence || null) !== (insideSequence || null)) {
+      clips.push(c);
+      continue;
+    }
     const last = c.at + c.len;
     if (last <= start) {
       clips.push(c);
@@ -11,20 +15,32 @@ function rippleSegment(start, stop) {
       clips.push({ ...c, at: c.at - (stop - start) });
       continue;
     }
-    if (c.at < start)
-      clips.push({ ...c, len: start - c.at, ...rateSlice(c, 0, start - c.at) });
-    if (last > stop) {
-      const d = stop - c.at;
+    if (c.at < start) {
+      const leftLen = start - c.at;
       clips.push({
+        ...c,
+        len: leftLen,
+        ...rateSlice(c, 0, leftLen),
+        keyframes: c.keyframes.filter((k) => k.time >= 0 && k.time <= leftLen),
+      });
+    }
+    if (last > stop) {
+      const d = stop - c.at,
+        rightLen = last - stop;
+      const right = {
         ...structuredClone(c),
         id: uid(),
         at: start,
-        len: last - stop,
+        len: rightLen,
         offset: sourceTime(c, d),
         speed: clipRate(c, d),
         ...rateSlice(c, d, c.len),
-        keyframes: c.keyframes.map((k) => ({ ...k, time: k.time - d })),
-      });
+        keyframes: c.keyframes
+          .map((k) => ({ ...k, time: k.time - d }))
+          .filter((k) => k.time >= 0 && k.time <= rightLen),
+      };
+      delete right.join;
+      clips.push(right);
     }
   }
   checkpoint();

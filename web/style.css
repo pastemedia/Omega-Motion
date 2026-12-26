@@ -85,10 +85,12 @@ header {
   background: #1c1d24;
   border-bottom: 1px solid var(--line);
 }
-header b {
+header b,
+header .brand {
   font-size: 16px;
+  font-weight: 700;
   letter-spacing: -0.5px;
-  margin-right: 18px;
+  margin: 0 18px 0 0;
 }
 #name {
   width: 185px;
@@ -413,6 +415,9 @@ dialog {
   border: 1px solid #454854;
   border-radius: 18px;
   width: min(465px, 94vw);
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
   padding: 22px;
   box-shadow: 0 32px 100px #000a;
 }
@@ -426,6 +431,9 @@ dialog::backdrop {
   left: 50%;
   transform: translateX(-50%);
   background: #393c4a;
+  color: #f4f7ff;
+  max-width: min(460px, 92vw);
+  pointer-events: none;
   border-radius: 12px;
   padding: 13px;
   z-index: 10;
@@ -478,6 +486,7 @@ progress {
     gap: 4px;
   }
   header b,
+  header .brand,
   #saved,
   #name {
     display: none;

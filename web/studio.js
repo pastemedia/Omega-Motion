@@ -83,7 +83,7 @@ async function unpack(file) {
   const z = fflate.unzipSync(new Uint8Array(await file.arrayBuffer()), {
     filter: (e) => {
       total += e.originalSize;
-      if (total > 1024 ** 3 || e.compression !== 0)
+      if (total > 1024 ** 3 || (e.compression !== 0 && e.compression !== 8))
         throw Error("Invalid or oversized project");
       return true;
     },
@@ -353,7 +353,14 @@ const looksList = {
   Neon: { saturation: 190, contrast: 130, hue: 17 },
 };
 const fields = ["brightness", "contrast", "hue", "saturation", "blur"];
-const userLooks = JSON.parse(localStorage.getItem("lookBank") || "[]");
+const userLooks = (() => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem("lookBank") || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+})();
 function presetImport(p) {
   if (p.type === "motion-plugin-1") return pluginImport(p);
   if (p.type === "omega-effects-1" && validateChain(p.nodes) && current()) {
@@ -367,7 +374,9 @@ function presetImport(p) {
   )
     throw Error("Invalid look");
   userLooks.push(p);
-  localStorage.setItem("lookBank", JSON.stringify(userLooks));
+  try {
+    localStorage.setItem("lookBank", JSON.stringify(userLooks));
+  } catch {}
   tab = "Looks";
   library();
 }
@@ -422,13 +431,14 @@ function audioPanel(s) {
   s.innerHTML =
     '<h2>Audio mixer</h2><label>Master<input id="master" type="range" min="0" max="150" value="' +
     project.master +
-    '"></label><progress max="1" value="0" id="level"></progress><button id="lufs" class="wide">Loudness normalisation</button><h3>Channels</h3><div id="channels"></div><button id="normalize" class="wide">Normalize selected audio</button><button class="wide" id="beats">Detect beats</button><p>Adjust clip volume, bass, treble and pan in Studio.</p>';
+    '"></label><progress max="1" value="0" id="level" aria-label="Master audio level"></progress><button id="openTrackMixer" class="wide">Track mixer</button><button id="lufs" class="wide">Loudness normalisation</button><h3>Channels</h3><div id="channels"></div><button id="normalize" class="wide">Normalise selected audio</button><button class="wide" id="beats">Detect beats</button><p>Adjust clip volume, bass, treble and pan in Studio.</p>';
   s.insertAdjacentHTML(
     "afterbegin",
     '<label>Mastering<select id="mastering"><option>Off</option><option>Dialogue</option><option>Music</option><option>Limit</option><option>Custom</option></select></label><button class="wide" id="dynamics">Compressor and limiter</button>',
   );
   $("#mastering").value = project.mastering || "Off";
   $("#dynamics").onclick = dynamicsStudio;
+  $("#openTrackMixer").onclick = () => mixing();
   $("#mastering").onchange = (e) => {
     if (e.target.value === "Custom" && !project.dynamics) {
       e.target.value = project.mastering || "Off";
@@ -436,11 +446,17 @@ function audioPanel(s) {
     }
     edit(() => (project.mastering = e.target.value));
   };
+  let masterMoved = false;
   $("#master").oninput = (e) => {
+    if (!masterMoved) {
+      checkpoint();
+      masterMoved = true;
+    }
     project.master = +e.target.value;
     mix.gain.value = project.master / 100;
-    save();
+    scheduleSave();
   };
+  $("#master").onchange = () => (masterMoved = false);
   for (const c of project.clips.filter((c) =>
     ["video", "audio"].includes(c.kind),
   )) {
@@ -451,11 +467,17 @@ function audioPanel(s) {
       '</span><input type="range" min="0" max="200" value="' +
       c.volume +
       '">';
+    let moved = false;
     l.lastChild.oninput = (e) => {
+      if (!moved) {
+        checkpoint();
+        moved = true;
+      }
       c.volume = +e.target.value;
       draw();
-      save();
+      scheduleSave();
     };
+    l.lastChild.onchange = () => (moved = false);
     $("#channels").append(l);
   }
   s.insertAdjacentHTML(
@@ -552,6 +574,9 @@ function captions(rows) {
       if (b > a)
         project.clips.push({
           ...baseClip("text", a, 2, b - a),
+          ...(insideSequence
+            ? { sequence: insideSequence, sequenceName: seqName(insideSequence) }
+            : {}),
           text,
           font: 4.6,
           caption: true,
@@ -639,7 +664,7 @@ async function transcribe() {
     const pcm = await decoded(c);
     modal(
       "Offline captions",
-      "<p>Recognizing speech on this device…</p><progress></progress>",
+      "<p>Recognizing speech on this device…</p><progress aria-label=\"Transcription progress\"></progress>",
     );
     progress = $("#modal progress");
     const words = await recogniseClip(pcm, c.len);
@@ -661,8 +686,10 @@ function exportMenu() {
     "video/webm;codecs=vp9,opus",
     "video/webm;codecs=vp8,opus",
   ].filter((x) => window.MediaRecorder?.isTypeSupported(x));
-  if (!types.length || !canvas.captureStream)
-    return toast("Video recording unavailable in this browser");
+  const canRecord =
+    types.length > 0 && typeof canvas.captureStream === "function";
+  if (!canRecord && !window.VideoEncoder)
+    return toast("Video export unavailable in this browser");
   modal(
     "Export video",
     (project.clips.some((c) => c.privacy)
@@ -678,8 +705,10 @@ function exportMenu() {
       (window.VideoEncoder
         ? '<option value="offline">MP4 · frame by frame</option>'
         : "") +
-      '<option value="compat">MP4 · H.264 + AAC</option>' +
-      types.map((v) => "<option>" + v + "</option>").join("") +
+      (canRecord
+        ? '<option value="compat">MP4 · H.264 + AAC</option>' +
+          types.map((v) => "<option>" + v + "</option>").join("")
+        : "") +
       '</select></label><label>Mbps<input id="rate" type="number" min="1" max="80" value="8"></label><p>Frame mode waits for each seek. Compatible mode records in real time. Large exports require more memory.</p><button id="start" class="primary wide">Export video</button>',
   );
   if (window.VideoEncoder) {
@@ -721,7 +750,7 @@ async function record(res, fps, mimeType, videoBitsPerSecond) {
     await ac.resume();
     modal(
       "Rendering",
-      '<progress id="progress" max="1"></progress><p>Keep this window open. Close to cancel.</p>',
+      '<progress id="progress" max="1" aria-label="Export progress"></progress><p>Keep this window open. Close to cancel.</p>',
     );
     size(res);
     seek(0);
@@ -735,7 +764,8 @@ async function record(res, fps, mimeType, videoBitsPerSecond) {
     );
     draw();
     capture = canvas.captureStream(fps);
-    capture.addTrack(stream.stream.getAudioTracks()[0].clone());
+    const audioTrack = stream.stream.getAudioTracks()[0];
+    if (audioTrack) capture.addTrack(audioTrack.clone());
     rec = new MediaRecorder(capture, { mimeType, videoBitsPerSecond });
     const chunks = [];
     const done = new Promise((ok, no) => {
@@ -760,7 +790,7 @@ async function record(res, fps, mimeType, videoBitsPerSecond) {
       if (compatible) {
         modal(
           "Encoding compatible MP4",
-          "<progress></progress><p>Converting video to H.264 and audio to AAC locally.</p>",
+          '<progress aria-label="Encoding compatible MP4"></progress><p>Converting video to H.264 and audio to AAC locally.</p>',
         );
         blob = await convertVideo(blob, [
           "-vf",
@@ -777,7 +807,7 @@ async function record(res, fps, mimeType, videoBitsPerSecond) {
         download(blob, project.name + "." + blob.type.split("/")[1]);
     }
   } catch (e) {
-    toast(e.message);
+    if (e?.message !== "Export cancelled") toast(e.message || "Export failed");
   } finally {
     pause();
     capture?.getTracks().forEach((x) => x.stop());
@@ -797,11 +827,26 @@ async function convertVideo(file, options) {
   const worker = new Worker("convert.js");
   try {
     return await new Promise((resolve, reject) => {
+      if (rendering && !$("#modal").open) {
+        worker.terminate();
+        return reject(Error("Export cancelled"));
+      }
+      if (rendering)
+        onModalClose(() => {
+          worker.terminate();
+          reject(Error("Export cancelled"));
+        });
       worker.onmessage = ({ data }) =>
         data.error
-          ? reject(Error(data.error))
+          ? reject(
+              Error(
+                String(data.error).trim().split("\n").pop().slice(0, 140) ||
+                  "MP4 encoding failed",
+              ),
+            )
           : resolve(new Blob([data.out], { type: "video/mp4" }));
-      worker.onerror = (e) => reject(Error(e.message));
+      worker.onerror = (e) =>
+        reject(Error(e.message || "MP4 encoder failed to load"));
       worker.postMessage(
         {
           bytes,

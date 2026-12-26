@@ -92,9 +92,11 @@ function frameTrim() {
       if (c.anchor) c.anchor.offset += pull.checked ? 0 : a;
       if (c.beats)
         c.beats = c.beats.filter((n) => n >= a && n < stop).map((n) => n - a);
-      for (const k of c.keyframes) k.time -= a;
-      if (c.wordTimes) c.wordTimes = c.wordTimes.map((n) => Math.max(0, n - a));
-      Object.assign(c, slice, { len: stop - a });
+      const nextLen = stop - a;
+      c.keyframes = c.keyframes
+        .map((k) => ({ ...k, time: k.time - a }))
+        .filter((k) => k.time >= 0 && k.time <= nextLen);
+      Object.assign(c, slice, { len: nextLen });
       t = c.at;
     });
     $("#modal").close();

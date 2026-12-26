@@ -266,6 +266,7 @@ async function hardwareReport() {
           }
         } catch {}
       }
+      if (!list.isConnected) return;
       row(name + " · " + width + " × " + h + " · 30 fps", result);
     }
   }

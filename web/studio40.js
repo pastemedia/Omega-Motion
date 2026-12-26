@@ -67,7 +67,9 @@ function workflowDock() {
   let active = localStorage.workMode || "Edit";
   function show(name) {
     active = name;
-    localStorage.workMode = name;
+    try {
+      localStorage.workMode = name;
+    } catch {}
     tools.replaceChildren();
     dock.classList.toggle("folded", name === "Closed");
     for (const b of modes.children)
@@ -101,7 +103,9 @@ function workflowDock() {
     modes.append(b);
   }
   dock.showGroup = show;
-  localStorage.workMode = active;
+  try {
+    localStorage.workMode = active;
+  } catch {}
   applyDock();
 }
 if (!batchFrame) window.addEventListener("DOMContentLoaded", workflowDock);

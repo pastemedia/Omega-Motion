@@ -53,7 +53,9 @@ function arrangeTools(tools, first) {
 }
 function setToolbar(value) {
   toolbarOrder = checkedToolbar(value);
-  localStorage.toolbarOrder = JSON.stringify(toolbarOrder);
+  try {
+    localStorage.toolbarOrder = JSON.stringify(toolbarOrder);
+  } catch {}
   timeline();
   $("#tools").scrollLeft = 0;
 }
@@ -190,9 +192,13 @@ area.addEventListener(
       if (ev.pointerId !== e.pointerId) return;
       area.classList.remove("panning");
       area.removeEventListener("pointermove", pan);
+      area.removeEventListener("pointerup", stop);
+      area.removeEventListener("pointercancel", stop);
       area.removeEventListener("lostpointercapture", stop);
     }
     area.addEventListener("pointermove", pan);
+    area.addEventListener("pointerup", stop);
+    area.addEventListener("pointercancel", stop);
     area.addEventListener("lostpointercapture", stop);
   },
   true,

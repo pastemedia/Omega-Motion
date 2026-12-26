@@ -32,7 +32,8 @@ body header {
   padding-inline: 14px;
   gap: 8px;
 }
-header b {
+header b,
+header .brand {
   margin-right: 8px;
   font-size: 15px;
 }
@@ -507,7 +508,7 @@ body #inspector {
     width: min(360px, 88vw);
     z-index: 12;
     padding: 12px;
-    min-height: 200px;
+    min-height: 140px;
   }
   #library {
     left: 4px;
@@ -551,7 +552,9 @@ body #inspector {
   }
   #mobile button {
     min-height: 30px;
-    padding: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+    gap: 5px;
   }
   #monitorBar {
     position: absolute;
@@ -561,12 +564,20 @@ body #inspector {
     z-index: 1;
     opacity: 0.87;
   }
+  #playStats {
+    top: 38px;
+  }
   #monitorBar #timeGroup {
-    background: #121721ab;
+    background: #121721d9;
+    color: #f5f7ff;
     flex: none;
     padding: 4px 8px;
     border-radius: 6px;
     margin: auto;
+  }
+  [data-theme="light"] #monitorBar #timeGroup,
+  [data-theme="light"] #monitorBar #timeGroup * {
+    color: #f5f7ff;
   }
   #viewer {
     position: relative;
@@ -2052,7 +2063,7 @@ body #inspector {
 }
 #micBar {
   height: 100%;
-  box-shadow: 440px 0 0 440px var(--desk-raised);
+  box-shadow: 100vw 0 0 100vw var(--desk-raised);
   width: 0;
 }
 #takeStudio output {
@@ -2230,3 +2241,113 @@ body #inspector {
 #cubeGrid .row {
   flex-wrap: wrap;
 }
+/* User-testing polish rules */
+#modal #colourTabs,
+#colourDesk #colourTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#colourDesk #colourTabs button {
+  flex: 0 1 auto;
+  white-space: nowrap;
+  min-width: max-content;
+}
+.drawerClose {
+  display: none;
+}
+@media (max-width: 930px), (max-height: 515px) {
+  .drawerClose {
+    display: inline-flex;
+    position: sticky;
+    top: 0;
+    float: right;
+    z-index: 5;
+    min-width: 36px;
+    min-height: 36px;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    margin-bottom: 6px;
+    border-radius: 999px;
+    background: var(--desk-raised);
+    border: 1px solid var(--desk-hair);
+  }
+}
+.keyMeta {
+  align-items: center;
+  gap: 8px;
+  margin-block: 4px 8px;
+}
+.keyMeta #ease {
+  white-space: nowrap;
+  flex: none;
+}
+#recent .delProject {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 5px 8px;
+  color: #f8fafc;
+  background: #121727cc;
+  border: 1px solid #ffffff30;
+  border-radius: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 30px;
+  font-size: 11px;
+}
+#recent .delProject.danger {
+  background: #c73249;
+  border-color: #f87171;
+  color: #fff;
+  font-weight: 600;
+}
+.mediaName {
+  display: block;
+  width: 100%;
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  margin-top: 2px;
+  opacity: 0.9;
+}
+#shelf[data-thumbs="listView"] .mediaName {
+  display: none;
+}
+dialog label:has(> input[type="checkbox"]) input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: auto;
+  margin-right: 6px;
+}
+@media (max-height: 760px) and (min-width: 931px) {
+  #timeline {
+    height: 33dvh;
+  }
+  #workDock {
+    padding-block: 2px;
+  }
+}
+@media (pointer: coarse) {
+  #mobile button,
+  #tools button,
+  #viewer .controls button {
+    min-height: 40px;
+  }
+}
+@media (max-width: 520px) {
+  body header button,
+  #mobile button,
+  #tools button {
+    min-height: 40px;
+  }
+  #viewer .controls button {
+    min-height: 40px;
+  }
+}
+

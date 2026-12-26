@@ -242,7 +242,7 @@ function trackSubject(mode = "Title") {
         ? "Manual key"
         : (p.guided ? "Guided · " : "") + p.score + "% confidence"
       : "";
-    quality.style.color = p && !p.manual && p.score < 40 ? "#f49437" : "";
+    quality.classList.toggle("warnText", Boolean(p && !p.manual && p.score < 40));
     if (p) {
       const x = (p.x * w) / 100,
         y = (p.y * h) / 100;

@@ -1,11 +1,19 @@
-# Omega Motion 5.5.0-preview.1 • developer preview
+# Omega Motion 5.5.0-preview.2 • developer preview
 
 A free offline editor for short projects. Original application code and artwork are GPL-3.0-or-later. See LICENSE and THIRD_PARTY.md.
 [Version history](CHANGELOG.md) · [Light theme](docs/Light.png)
 
-[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v5.5.0-preview.1) · [Phone layout](docs/Touch52.png) · [Third-party sources and notices](THIRD_PARTY.md)
+[Download the developer preview](https://github.com/pastemedia/Omega-Motion/releases/tag/v5.5.0-preview.2) · [Phone layout](docs/Touch52.png) · [Third-party sources and notices](THIRD_PARTY.md)
 
 ![Omega Motion multitrack workspace](docs/Workspace44.png)
+
+## 5.5.0-preview.2 • Reliability, usability, themes and accessibility
+
+- **Modal cleanup & stability**: Centralized `#modal` close handling with focus restoration and deferred `Creator tools` launches so Equaliser preview, Layer compositor, Signal monitor, Voice cleanup, Voice-over and Sound collection clean up reliably on close. Guarded `localStorage` and IndexedDB boot failures so corrupted state no longer blocks startup, and allowed Deflate-compressed entries when unpacking `.omotion` archives.
+- **Data safety & undo**: Added two-click **Delete** on Projects dashboard cards (removing associated recovery backups) and **Clean unused media** in **Storage and recovery**. Debounced slider saves, fixed undo/redo checkpoints on audio sliders and colour wheels, made project cover pinning toggleable, and preserved clip selection when undoing trims and splits.
+- **Cross-platform shortcuts & export**: Added `Cmd/Ctrl+Z`, `Cmd/Ctrl+Shift+Z`, `Cmd/Ctrl+Y`, `Backspace` delete, `?` shortcuts reference, `Escape` deselect, arrow/`\` rebinding, and strict modifier guards. Removed the `MediaRecorder` gate when WebCodecs `VideoEncoder` is available, terminated the FFmpeg worker on export cancel, and hardened WebGL/WASM grading fallbacks.
+- **Editing & Creator tools**: Non-overlapping `Duplicate`, final-frame playback hold (no black end frame), RTL auto-detection, Caption Studio clearing conflicting `titleDesign`/`motionStyle` flags, `insideSequence` scoping across caption/adjustment/motion-pack tools, fixed `frameTrim` word timing and keyframe pruning, widened Inspector Bézier curves to `−50%..150%`, and registered 14 missing v4.x/v5.x tools in **Creator tools** (`Ctrl+K`). Added filenames on Project Media cards and a **Track mixer** shortcut in the Audio tab.
+- **Themes, mobile & accessibility**: Fixed Light theme contrast (`#toast`, `#play`, primary/active buttons, Inspector borders, high-contrast focus outlines, and landscape timecode pills). Wrapped Colour studio tabs cleanly on `390px` phones, widened the mobile mode selector, added close buttons inside mobile drawers, fixed Inspector keyframe/Ease spacing and dialog scroll capping, raised touch targets, paused idle canvas `requestAnimationFrame` loops under reduced motion, and added `<h1>`, tablist/ARIA labels, and keyboard controls for colour wheels, scopes, and keyframe graphs.
 
 ## 5.5 • Signal monitoring, colour matching and LUTs
 

@@ -213,7 +213,7 @@ button:focus-visible {
 }
 [data-theme="light"]
   :is(
-    button:not(.primary, .clip, .active),
+    button:not(.primary, .clip, .active, .tile, .undock, .drawerClose, #play),
     select,
     input:not([type="range"]),
     .lane b,
@@ -222,6 +222,41 @@ button:focus-visible {
   ) {
   background: #fff;
   color: #243047;
+}
+[data-theme="light"] :is(nav button, .binHeading button, header button:not(.primary)) {
+  background: transparent;
+}
+[data-theme="light"] #toast {
+  background: #1e293b;
+  color: #f8fafc;
+}
+[data-theme="light"] #viewer #play {
+  background: #172338;
+  color: #f8fafc;
+}
+[data-theme="light"] button.primary {
+  background: #1d63cc;
+  color: #ffffff;
+}
+[data-theme="light"] button.active {
+  background: #dce9ff;
+  color: #124699;
+  border-color: #93b8f5;
+}
+[data-theme="light"] #inspector button:not(.primary) {
+  border: 1px solid #b8c4d9;
+}
+[data-theme="light"] #labBefore[aria-pressed="true"] {
+  color: #124ea6;
+}
+[data-theme="light"] #packError {
+  color: #b42318;
+}
+.warnText {
+  color: #f49437;
+}
+[data-theme="light"] .warnText {
+  color: #9a4700;
 }
 [data-theme="light"] :is(label, output, .ruler span) {
   color: #465573;

@@ -267,6 +267,114 @@ function actions() {
     ["Device link", linkPanel, "Project", "folders", "share transfer wifi"],
     ["Extensions", pluginMenu, "Project", "folders", ""],
     ["Accessibility", accessPanel, "Project", "folders", ""],
+    [
+      "Frame trim",
+      frameTrim,
+      "Edit",
+      "scissors",
+      "trim ripple frames exact cut",
+    ],
+    [
+      "Snap settings",
+      snapStudio,
+      "Edit",
+      "magnet",
+      "snapping markers beats edges distance",
+    ],
+    [
+      "Edit multiple tracks",
+      trackEditor,
+      "Edit",
+      "layers",
+      "tracks rename shift move",
+    ],
+    [
+      "Kinetic type",
+      () => motionStudio(true),
+      "Text",
+      "type",
+      "animated title stagger bounce fan word",
+    ],
+    [
+      "Clip effects",
+      () => motionStudio(false),
+      "Colour",
+      "sparkles",
+      "bloom zoom echo analogue light leak",
+    ],
+    [
+      "Lighting",
+      () => colourStudio("Lighting"),
+      "Colour",
+      "sparkles",
+      "golden hour moonlight studio key vignette",
+    ],
+    [
+      "Signal monitor",
+      () => colourStudio("Signal"),
+      "Colour",
+      "sparkles",
+      "hdr pq hlg histogram clipping zebra",
+    ],
+    [
+      "Layer effects",
+      () =>
+        current() && visualClip(current())
+          ? layerStudio(current())
+          : toast("Select a visual clip"),
+      "Colour",
+      "layers",
+      "blend modes feather mask shadow composite",
+    ],
+    [
+      "Animation presets",
+      () =>
+        current()
+          ? animationLibrary(current())
+          : toast("Select a clip"),
+      "Motion",
+      "diamond",
+      "push in float up swing pulse keyframes preset",
+    ],
+    [
+      "Voice cleanup",
+      voiceDesk,
+      "Audio",
+      "mic",
+      "rnnoise denoise speech rumble gate",
+    ],
+    [
+      "Record voice-over",
+      voiceOver,
+      "Audio",
+      "mic",
+      "microphone narration take count-in",
+    ],
+    [
+      "Audio transitions",
+      crossfadeStudio,
+      "Audio",
+      "audio",
+      "fade crossfade equal power smooth",
+    ],
+    [
+      "Performance",
+      performanceDesk,
+      "Project",
+      "sliders-horizontal",
+      "webgl wasm encoder memory stats",
+    ],
+    [
+      "Smart collections",
+      () => {
+        tab = "Media";
+        library();
+        $("#collection")?.focus();
+      },
+      "Project",
+      "folders",
+      "filter media bin proxies unused orientation",
+    ],
   ];
   modal(
     "Creator tools",
@@ -340,11 +448,13 @@ function actions() {
           );
         } catch {}
         $("#modal").close();
-        try {
-          await fn();
-        } catch (e) {
-          toast(e.message);
-        }
+        queueMicrotask(async () => {
+          try {
+            await fn();
+          } catch (e) {
+            toast(e.message);
+          }
+        });
       };
       panel.append(b);
     }
@@ -831,7 +941,11 @@ function effects() {
         spec[0] +
         '" max="' +
         spec[1] +
-        '"><button>↑</button><button>×</button>';
+        '"><button aria-label="Move ' +
+        escapeHTML(n.type) +
+        ' up" title="Move up">↑</button><button aria-label="Remove ' +
+        escapeHTML(n.type) +
+        '" title="Remove">×</button>';
       row.children[1].onpointerdown = checkpoint;
       row.children[1].oninput = (e) => {
         n.value = +e.target.value;

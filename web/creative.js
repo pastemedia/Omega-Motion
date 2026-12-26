@@ -47,7 +47,7 @@ function creativeUI(c) {
       compactFootage();
       timeline();
       draw();
-      save();
+      scheduleSave();
     };
     field.onchange = () => {
       delete field.dataset.drag;
@@ -67,7 +67,7 @@ function creativeUI(c) {
     add("Entrance", c.intro ?? 0.55, 0.05, 3, 0.05, (v) => (c.intro = v));
     add("Shutter", c.shutter || 0, 0, 1, 0.05, (v) => (c.shutter = v));
     for (let i = 0; i < 2; i++)
-      add(i ? "Bézier B" : "Bézier A", c.curve?.[i] ?? i, 0, 1, 0.01, (v) => {
+      add(i ? "Bézier B" : "Bézier A", c.curve?.[i] ?? i, -0.5, 1.5, 0.01, (v) => {
         c.smooth = true;
         c.curve ??= [0, 1];
         c.curve[i] = v;

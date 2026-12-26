@@ -602,6 +602,10 @@ function motionPacks(original = null) {
     else {
       if (draft.track === project.tracks.length)
         project.tracks.push("Graphics");
+      if (insideSequence) {
+        draft.sequence = insideSequence;
+        draft.sequenceName = seqName(insideSequence);
+      }
       project.clips.push(draft);
     }
     selected = draft.id;

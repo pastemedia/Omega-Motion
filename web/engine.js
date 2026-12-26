@@ -9,6 +9,9 @@ const canvas = $("canvas"),
 const escapeHTML = (x) =>
   String(x).replace(/[&<>"']/g, (s) => "&#" + s.charCodeAt(0) + ";");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const prefersStill = () =>
+  matchMedia("(prefers-reduced-motion: reduce)").matches ||
+  document.documentElement.classList.contains("still");
 let project,
   selected,
   t = 0,
@@ -304,7 +307,8 @@ function draw(preparedPlan, preparedLayers, preview) {
         : targetLayer;
       g = c.finish ? compositePad(0, w, h) : output;
       g.save();
-      if (c.language) g.direction = isRTL(c.text) ? "rtl" : "ltr";
+      if (c.language || /[\u0590-\u08FF\uFB1D-\uFDFD\uFE70-\uFEFC]/.test(c.text || ""))
+        g.direction = isRTL(c.text) ? "rtl" : "ltr";
       const enter =
           c.join && plan.has(original)
             ? 1
@@ -456,7 +460,7 @@ function draw(preparedPlan, preparedLayers, preview) {
           for (let i = copies - 1; i >= 0; i--) {
             const earlier = motion(
               c,
-              Math.max(0, local - (i * c.shutter) / 150 || local),
+              Math.max(0, local - (i * c.shutter) / 150),
             );
             g.save();
             if (i) {
@@ -521,6 +525,7 @@ function tick() {
     }
   }
   if (t >= index.duration) {
+    t = Math.max(0, index.duration - 0.001);
     pause();
     return;
   }
@@ -536,6 +541,8 @@ function pause() {
   resetPreview();
   cancelAnimationFrame(frame);
   $("#play").innerHTML = icon("play");
+  $("#play").setAttribute("aria-label", "Play");
+  $("#play").setAttribute("aria-pressed", "false");
   for (const p of players.values()) p.el.pause();
   if (!rendering) draw();
 }
@@ -555,5 +562,7 @@ function play() {
   origin = performance.now() - t * 1000;
   playing = true;
   $("#play").innerHTML = icon("pause");
+  $("#play").setAttribute("aria-label", "Pause");
+  $("#play").setAttribute("aria-pressed", "true");
   tick();
 }
